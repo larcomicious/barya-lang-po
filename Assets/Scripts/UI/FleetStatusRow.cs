@@ -1,0 +1,26 @@
+using UnityEngine;
+using TMPro;
+
+public class FleetStatusRow : MonoBehaviour
+{
+    [SerializeField] private TMP_Text jeepNameText;
+    [SerializeField] private TMP_Text driverNameText;
+    [SerializeField] private TMP_Text conditionText;
+    [SerializeField] private TMP_Text budgetText;
+
+    private Jeepney jeep;
+
+    public void Initialize(Jeepney assignedJeep)
+    {
+        jeep = assignedJeep;
+        Refresh();
+    }
+    
+    public void Refresh()
+    {
+        jeepNameText.text = jeep.Name;
+        driverNameText.text = jeep.AssignedDriver.Name;
+        conditionText.text = jeep.Condition.ToString();
+        budgetText.text = $"₱{jeep.OperatingBudget:0}";
+    }
+}
