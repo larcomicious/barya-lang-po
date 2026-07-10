@@ -1,5 +1,11 @@
 [System.Serializable]
 
+public enum DriverAgreement
+{
+    PushCollections,
+    Balanced,
+    ProtectJeep
+}
 public class Driver
 {
     public string Name;

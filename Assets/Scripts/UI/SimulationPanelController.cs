@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System;
 
 public class SimulationPanelController : MonoBehaviour
 {
@@ -28,6 +29,8 @@ public class SimulationPanelController : MonoBehaviour
 
     public void SetRemainingTime(float seconds)
     {
-        timerText.text = Mathf.CeilToInt(seconds).ToString();
+        TimeSpan time = TimeSpan.FromSeconds(seconds);
+            
+        timerText.text = time.ToString(@"mm\:ss");
     }
 }
