@@ -1,3 +1,6 @@
+using System;
+using System.Diagnostics;
+
 [System.Serializable]
 
 public enum Condition
@@ -18,9 +21,9 @@ public class Jeepney // data container for jeepney
 
     public Driver AssignedDriver;
 
-    public float IncomeRate;
+    public float EarningsRate;
 
-    public float CurrentEarnings { get; private set; }
+    public float CurrentEarnings;
 
     public Jeepney(string id, string name)
     {
@@ -31,14 +34,19 @@ public class Jeepney // data container for jeepney
 
         Condition = Condition.Good;
 
-        IncomeRate = 1.0f;
+        EarningsRate = 0.5f;
 
         CurrentEarnings = 0f;
     }
 
     public void GenerateIncome()
     {
-        CurrentEarnings += IncomeRate;
+        float randomFactor = UnityEngine.Random.Range(0, 10);
+
+        if (randomFactor/10.0f <= EarningsRate)
+        {
+            CurrentEarnings += 100;
+        }
     }
 
     public float GetEarnings()

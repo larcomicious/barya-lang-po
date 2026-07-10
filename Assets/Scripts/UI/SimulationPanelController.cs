@@ -24,7 +24,9 @@ public class SimulationPanelController : MonoBehaviour
     public void RefreshFleet()
     {
         foreach (FleetStatusRow row in fleetRows)
+        {
             row.Refresh();
+        }
     }
 
     public void SetRemainingTime(float seconds)
@@ -32,5 +34,13 @@ public class SimulationPanelController : MonoBehaviour
         TimeSpan time = TimeSpan.FromSeconds(seconds);
             
         timerText.text = time.ToString(@"mm\:ss");
+    }
+
+    public void RefreshEarnings()
+    {
+        foreach (FleetStatusRow row in fleetRows)
+        {
+            row.RefreshEarnings();
+        }
     }
 }

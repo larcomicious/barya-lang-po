@@ -13,6 +13,7 @@ public class SimulationManager : MonoBehaviour
     [SerializeField] private float simulationDuration = 75f;
     private float remainingTime;
     private bool isRunning = false; 
+    private float earningInterval = 5f;
 
     public void StartSimulation()
     {
@@ -21,7 +22,6 @@ public class SimulationManager : MonoBehaviour
 
         simulationPanel.Initialize(gameManager);
         simulationPanel.RefreshFleet();
-
     }
 
 
@@ -38,6 +38,12 @@ public class SimulationManager : MonoBehaviour
             return;
         }
 
+        if (remainingTime % earningInterval < Time.deltaTime)
+        {
+            EarningOpportunity();
+            simulationPanel.RefreshEarnings();
+            Debug.Log("Earning Opportunity Triggered");
+        }
 
 
         simulationPanel.SetRemainingTime(remainingTime);
@@ -47,5 +53,13 @@ public class SimulationManager : MonoBehaviour
     {
         isRunning = false;
         gameManager.OnSimulationEnded();
+    }
+
+    private void EarningOpportunity()
+    {
+        foreach (Jeepney jeepney in gameManager.Fleet)
+        {
+            jeepney.GenerateIncome();
+        }
     }
 }
