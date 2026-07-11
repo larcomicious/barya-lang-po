@@ -31,10 +31,10 @@ public class FleetStatusRow : MonoBehaviour
 
     public void RefreshEarnings()
     {
-        earningsText.text = $"Earnings: ₱{jeep.CurrentEarnings:0}";
+        earningsText.text = $"Earnings: ₱{jeep.GetCurrentEarnings():0}";
     }
 
-    private String AssignDriverAgreement(DriverAgreement agreement)
+    private string AssignDriverAgreement(DriverAgreement agreement)
     {
         switch (agreement)
         {

@@ -987,7 +987,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SimulationManager
   gameManager: {fileID: 661080813}
   simulationPanel: {fileID: 1399381350}
-  dayDuration: 60
+  dayDuration: 20
   numberOfDaysInWeek: 3
   boundary: 500
   earningInterval: 7

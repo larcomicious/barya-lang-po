@@ -3,7 +3,7 @@ using System.Diagnostics;
 
 [System.Serializable]
 
-public enum Condition
+public enum JeepCondition
 {
     Excellent, 
     Good, 
@@ -17,13 +17,15 @@ public class Jeepney // data container for jeepney
     public string Name;
     public int OperatingBudget;
 
-    public Condition Condition;
+    public JeepCondition Condition;
 
     public Driver AssignedDriver;
 
     public float EarningsChance;
 
     public float CurrentEarnings { get; private set; }
+
+    public float DegradeChance;
 
     public Jeepney(string id, string name)
     {
@@ -32,11 +34,13 @@ public class Jeepney // data container for jeepney
 
         OperatingBudget = 1000;
 
-        Condition = Condition.Good;
+        Condition = JeepCondition.Good;
 
         EarningsChance = 1.0f;
 
         CurrentEarnings = 0f;
+
+        DegradeChance = 0.1f;
     }
 
     public void GenerateIncome()
@@ -57,8 +61,23 @@ public class Jeepney // data container for jeepney
         return Earnings;
     }
 
-    public float getCurrentEarnings()
+    public float GetCurrentEarnings()
     {
         return CurrentEarnings;
+    }
+
+    public void DegradeJeep()
+    {
+        float randomFactor = UnityEngine.Random.Range(0, 10);
+
+        if (AssignedDriver.Agreement == DriverAgreement.PushCollections)
+        {
+            DegradeChance = 0.2f;
+        }
+
+        if (((int)Condition < 5) && randomFactor/10.0f <= DegradeChance)
+        {
+            Condition = (JeepCondition)((int) Condition + 1); // decrement condition
+        }
     }
 }

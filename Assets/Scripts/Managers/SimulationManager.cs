@@ -64,14 +64,19 @@ public class SimulationManager : MonoBehaviour
         if (remainingTime % dayDuration < Time.deltaTime)
         {
             Debug.Log("Day Ended, Paying Out Earnings");
-            HandleCurrentTotalEarnings();
+            EndOfDayPayOutEarnings();
+            simulationPanel.RefreshRowEarnings();
+
+            Debug.Log("Degrade Jeeps");
+            DegradeJeeps();
+
         }
 
-
+        simulationPanel.RefreshFleet();
         simulationPanel.SetRemainingTime(remainingTime);
     }
 
-    private void HandleCurrentTotalEarnings()
+    private void EndOfDayPayOutEarnings()
     {
         float totalExpectedEarnings = 0;
         foreach (Jeepney jeep in gameManager.Fleet)
@@ -81,14 +86,8 @@ public class SimulationManager : MonoBehaviour
 
         currentTotalEarnings += totalExpectedEarnings;
 
-        simulationPanel.RefreshRowEarnings();
+        // simulationPanel.RefreshRowEarnings();
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
-    }
-
-    private void EndSimulation()
-    {
-        isRunning = false;
-        gameManager.OnSimulationEnded();
     }
 
     private void EarningOpportunity()
@@ -97,5 +96,21 @@ public class SimulationManager : MonoBehaviour
         {
             jeepney.GenerateIncome();
         }
+    }
+
+    private void DegradeJeeps()
+    {
+        foreach (Jeepney jeepney in gameManager.Fleet)
+        {
+            jeepney.DegradeJeep();
+            Debug.Log($"{jeepney.Name}'s condition is: {jeepney.Condition}");
+        }
+    }
+
+
+    private void EndSimulation()
+    {
+        isRunning = false;
+        gameManager.OnSimulationEnded();
     }
 }
