@@ -29,17 +29,33 @@ public class PlanningManager : MonoBehaviour
         foreach (BudgetRow row in budgetRows)
         {
             row.Jeep.OperatingBudget = row.SelectedBudget; // only save selected budget after confirming
+            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
         }
 
         // debug
         foreach (var jeep in gameManager.Fleet)
         {
             Debug.Log($"Jeepney {jeep.Name} has an operating budget of {jeep.OperatingBudget}");
+            Debug.Log($"Jeepney {jeep.Name} has a driver agreement of {jeep.AssignedDriver.Agreement}");
         }
 
         gameManager.OnPlanningConfirmed();
-        // gameManager.ChangePhase(GamePhase.Simulation);
-        // uiManager.ShowSimulation();
     }
 
+    private DriverAgreement AssignDriverAgreement(int index)
+    {
+        // Debug.Log($"Assigning driver agreement for {Jeep.AssignedDriver.Name} to index {index}");
+        switch (index)
+        {
+            case 0:
+                return DriverAgreement.Balanced;
+            case 1:
+                return DriverAgreement.PushCollections;
+            case 2:
+                return DriverAgreement.ProtectJeep;
+            default:
+                return DriverAgreement.Balanced;
+
+        }
+    }
 }

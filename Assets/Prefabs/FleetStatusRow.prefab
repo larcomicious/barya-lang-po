@@ -192,8 +192,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FleetStatusRow
   jeepNameText: {fileID: 2318413350648658747}
-  driverNameText: {fileID: 3627072650230552549}
   conditionText: {fileID: 1691817157269541615}
+  driverNameText: {fileID: 3627072650230552549}
+  driverAgreementText: {fileID: 4165804887692262857}
   budgetText: {fileID: 2295782442737455755}
   earningsText: {fileID: 8880725842763764440}
 --- !u!1 &4519227224257957355

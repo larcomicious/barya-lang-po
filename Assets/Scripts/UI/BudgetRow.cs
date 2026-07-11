@@ -8,6 +8,7 @@ public class BudgetRow : MonoBehaviour
     [SerializeField] private TMP_Text jeepNameText;
     [SerializeField] private Slider slider;
     [SerializeField] private TMP_Text valueDisplay;
+    public TMP_Dropdown driverAgreementDropdown;
 
     public Jeepney Jeep { get; private set; }
 
@@ -21,15 +22,19 @@ public class BudgetRow : MonoBehaviour
 
         slider.value = Jeep.OperatingBudget;
 
+
         UpdateDisplay(slider.value);
 
         slider.onValueChanged.AddListener(UpdateDisplay); // listen to change in slider
+        // driverAgreementDropdown.onValueChanged.AddListener(AssignDriverAgreement); // listen to change in dropdown
     }
 
     private void UpdateDisplay(float value)
     {
         valueDisplay.text = $"₱{value:0}";
     }
+
+
 
     // public void Save()
     // {
