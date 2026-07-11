@@ -30,6 +30,21 @@ public class PlanningManager : MonoBehaviour
         {
             row.Jeep.OperatingBudget = row.SelectedBudget; // only save selected budget after confirming
             row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
+
+            // change variables
+            if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
+            {
+                row.Jeep.DegradeChance = 0.3f;
+                row.Jeep.EarningsVarianceMin = 5;
+                row.Jeep.EarningsVarianceMax = 20;
+            }
+            else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
+            {
+                row.Jeep.DegradeChance = 0.05f;
+                row.Jeep.EarningsVarianceMin = -15;
+                row.Jeep.EarningsVarianceMax = 0;
+            }
+
         }
 
         // debug

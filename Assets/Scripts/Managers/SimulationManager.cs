@@ -95,6 +95,7 @@ public class SimulationManager : MonoBehaviour
         foreach (Jeepney jeepney in gameManager.Fleet)
         {
             jeepney.GenerateIncome();
+            // Debug.Log($"{jeepney.AssignedDriver.Agreement}, min: {jeepney.EarningsVarianceMin}, max: {jeepney.EarningsVarianceMax}, degradeChance: {jeepney.DegradeChance}");
         }
     }
 
@@ -103,7 +104,7 @@ public class SimulationManager : MonoBehaviour
         foreach (Jeepney jeepney in gameManager.Fleet)
         {
             jeepney.DegradeJeep();
-            Debug.Log($"{jeepney.Name}'s condition is: {jeepney.Condition}");
+            // Debug.Log($"{jeepney.Name}'s condition is: {jeepney.Condition}");
         }
     }
 
