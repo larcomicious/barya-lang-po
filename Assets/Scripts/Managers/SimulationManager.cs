@@ -8,18 +8,33 @@ public class SimulationManager : MonoBehaviour
 
     [SerializeField] private SimulationPanelController simulationPanel;
 
-    [SerializeField] private float simulationDuration = 75f;
+
+    [SerializeField] private float dayDuration;
+    [SerializeField] private float numberOfDaysInWeek;
+    private float simulationDuration;
     private float remainingTime;
     private bool isRunning = false; 
-    private float earningInterval = 5f;
+
+
+    public float boundary = 500f; // will get changed somewhere in the future
+    public float earningInterval = 5f; // here for now, but ideally jeeps have their own rate as well
+    private float currentTotalEarnings;
+    private float expectedTotalEarnings; // can also possibly change in the future
+
 
     public void StartSimulation()
     {
+        simulationDuration = dayDuration * numberOfDaysInWeek;
         remainingTime = simulationDuration;
+
+        currentTotalEarnings = 0f;
+        expectedTotalEarnings = boundary * numberOfDaysInWeek * gameManager.Fleet.Count; // expected earnings for the week
+
         isRunning = true;
 
         simulationPanel.Initialize(gameManager);
         simulationPanel.RefreshFleet();
+        simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
 
@@ -39,12 +54,35 @@ public class SimulationManager : MonoBehaviour
         if (remainingTime % earningInterval < Time.deltaTime)
         {
             EarningOpportunity();
-            simulationPanel.RefreshEarnings();
+            simulationPanel.RefreshRowEarnings();
             Debug.Log("Earning Opportunity Triggered");
+
+            // update total expected earnings display
+        }
+
+        // payout whenever a day ends
+        if (remainingTime % dayDuration < Time.deltaTime)
+        {
+            Debug.Log("Day Ended, Paying Out Earnings");
+            HandleCurrentTotalEarnings();
         }
 
 
         simulationPanel.SetRemainingTime(remainingTime);
+    }
+
+    private void HandleCurrentTotalEarnings()
+    {
+        float totalExpectedEarnings = 0;
+        foreach (Jeepney jeep in gameManager.Fleet)
+        {
+            totalExpectedEarnings += jeep.PayOutEarnings();
+        }
+
+        currentTotalEarnings += totalExpectedEarnings;
+
+        simulationPanel.RefreshRowEarnings();
+        simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
     private void EndSimulation()

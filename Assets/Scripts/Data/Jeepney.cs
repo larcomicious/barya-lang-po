@@ -21,9 +21,9 @@ public class Jeepney // data container for jeepney
 
     public Driver AssignedDriver;
 
-    public float EarningsRate;
+    public float EarningsChance;
 
-    public float CurrentEarnings;
+    public float CurrentEarnings { get; private set; }
 
     public Jeepney(string id, string name)
     {
@@ -34,7 +34,7 @@ public class Jeepney // data container for jeepney
 
         Condition = Condition.Good;
 
-        EarningsRate = 0.5f;
+        EarningsChance = 1.0f;
 
         CurrentEarnings = 0f;
     }
@@ -43,17 +43,22 @@ public class Jeepney // data container for jeepney
     {
         float randomFactor = UnityEngine.Random.Range(0, 10);
 
-        if (randomFactor/10.0f <= EarningsRate)
+        if (randomFactor/10.0f <= EarningsChance)
         {
-            CurrentEarnings += 100;
+            CurrentEarnings += 60 + UnityEngine.Random.Range(-10, 10); // base fare of 60 with some random variation
         }
     }
 
-    public float GetEarnings()
+    public float PayOutEarnings()
     {
         float Earnings = CurrentEarnings;
         CurrentEarnings = 0f; 
         
         return Earnings;
+    }
+
+    public float getCurrentEarnings()
+    {
+        return CurrentEarnings;
     }
 }

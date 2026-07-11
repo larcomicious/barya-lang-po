@@ -30,7 +30,7 @@ public class GameManager : MonoBehaviour
     {
         Fleet.Clear();
 
-        Capital = 100000; // initial capital
+        Capital = 15000; // initial capital
         CurrentWeek = 1; // initial week
 
         CreateFleet();

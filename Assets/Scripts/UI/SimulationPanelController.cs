@@ -11,6 +11,9 @@ public class SimulationPanelController : MonoBehaviour
     [Header("Fleet")]
     [SerializeField] private FleetStatusRow[] fleetRows;
 
+    [Header("Economy")] 
+    [SerializeField] private TMP_Text expectedEarningsText;
+
     public void Initialize(GameManager gameManager)
     {
         weekText.text = $"Week {gameManager.CurrentWeek}";
@@ -36,11 +39,16 @@ public class SimulationPanelController : MonoBehaviour
         timerText.text = time.ToString(@"mm\:ss");
     }
 
-    public void RefreshEarnings()
+    public void RefreshRowEarnings()
     {
         foreach (FleetStatusRow row in fleetRows)
         {
             row.RefreshEarnings();
         }
+    }
+
+    public void SetCurrentTotalEarnings(float totalEarnings, float expectedTotalEarnings)
+    {
+        expectedEarningsText.text = $"Current Total Earnings: ₱{totalEarnings:0} / ₱{expectedTotalEarnings:0}";
     }
 }
