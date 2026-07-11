@@ -23,15 +23,15 @@ public class FleetStatusRow : MonoBehaviour
     public void Refresh()
     {
         jeepNameText.text = jeep.Name;
-        conditionText.text = jeep.Condition.ToString();
-        driverNameText.text = jeep.AssignedDriver.Name;
-        driverAgreementText.text = AssignDriverAgreement(jeep.AssignedDriver.Agreement);
-        budgetText.text = $"₱{jeep.OperatingBudget:0}";
+        conditionText.text = "Condition: " + jeep.Condition.ToString();
+        driverNameText.text = "Driver: " + jeep.AssignedDriver.Name;
+        driverAgreementText.text = "Agreement: " + AssignDriverAgreement(jeep.AssignedDriver.Agreement);
+        budgetText.text = "Budget: " + $"₱{jeep.OperatingBudget:0}";
     }
 
     public void RefreshEarnings()
     {
-        earningsText.text = $"Earnings: ₱{jeep.GetCurrentEarnings():0}";
+        earningsText.text = $"Earnings: ₱{jeep.CurrentEarnings:0}";
     }
 
     private string AssignDriverAgreement(DriverAgreement agreement)
