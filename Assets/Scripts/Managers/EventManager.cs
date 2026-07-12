@@ -30,11 +30,13 @@ public class EventManager : MonoBehaviour
 
         EventChoice payFine = new EventChoice(
             "Pay Fine.",
-            new List<EventConsequence> {loseCapital}
+            new List<EventConsequence> {loseCapital},
+            "Paid an LTFRB fine."
         );
         EventChoice dispute = new EventChoice(
             "Dispute.",
-            new List<EventConsequence> {loseTrust}
+            new List<EventConsequence> {loseTrust},
+            "Disputed the LTFRB checkpoint."
         );
         GameEvent LTFRBCheckpoint = new GameEvent(
             "e1", 
@@ -68,11 +70,11 @@ public class EventManager : MonoBehaviour
         return currentEvent;
     }
 
-    public List<EventConsequence> ChooseOption(int index)
+    public (List<EventConsequence>, string) ChooseOption(int index)
     {
         Debug.Log($"Player selected: {currentEvent.Choices[index].Text}");
         // return option consequences
-        return currentEvent.Choices[index].Consequences;
+        return (currentEvent.Choices[index].Consequences, currentEvent.Choices[index].Summary);
 
     }
 
