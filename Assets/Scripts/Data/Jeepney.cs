@@ -25,7 +25,7 @@ public class Jeepney // data container for jeepney
     public int EarningsVarianceMin;
     public int EarningsVarianceMax;
 
-    public float CurrentEarnings { get; private set; }
+    public int CurrentEarnings { get; private set; }
 
     public float DegradeChance;
 
@@ -40,7 +40,7 @@ public class Jeepney // data container for jeepney
 
         EarningsChance = 1.0f;
 
-        CurrentEarnings = 0f;
+        CurrentEarnings = 0;
 
         DegradeChance = 0.1f;
 
@@ -58,10 +58,10 @@ public class Jeepney // data container for jeepney
         }
     }
 
-    public float PayOutEarnings()
+    public int PayOutEarnings()
     {
-        float Earnings = CurrentEarnings;
-        CurrentEarnings = 0f; 
+        int Earnings = CurrentEarnings;
+        CurrentEarnings = 0; 
         
         return Earnings;
     }
