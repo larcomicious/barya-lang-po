@@ -1792,6 +1792,7 @@ GameObject:
   - component: {fileID: 661080815}
   - component: {fileID: 661080817}
   - component: {fileID: 661080818}
+  - component: {fileID: 661080819}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -1814,6 +1815,7 @@ MonoBehaviour:
   uiManager: {fileID: 661080816}
   planningManager: {fileID: 661080815}
   simulationManager: {fileID: 661080817}
+  settlementManager: {fileID: 661080819}
   eventManager: {fileID: 661080818}
 --- !u!4 &661080814
 Transform:
@@ -1878,7 +1880,7 @@ MonoBehaviour:
   gameManager: {fileID: 661080813}
   eventManager: {fileID: 661080818}
   simulationPanel: {fileID: 1399381350}
-  dayDuration: 4
+  dayDuration: 60
   numberOfDaysInWeek: 3
   boundary: 500
   earningInterval: 7
@@ -1894,6 +1896,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f9e69b1d570c5c439fd9c64e52042a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventManager
+--- !u!114 &661080819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 661080812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d793f5e7b2863f640ae247ab86ea18de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettlementManager
+  gameManager: {fileID: 661080813}
+  weekReportTitleText: {fileID: 1226274869}
+  boundaryText: {fileID: 528718856}
+  maintenanceText: {fileID: 1634454313}
+  eventsCostText: {fileID: 1422905889}
+  netIncomeText: {fileID: 746099527}
+  startCapitalText: {fileID: 1010324947}
+  endCapitalText: {fileID: 901777973}
+  jeep1Text: {fileID: 481474676}
+  jeep2Text: {fileID: 1745966277}
+  jeep3Text: {fileID: 1081926223}
+  condition1Text: {fileID: 1782634592}
+  condition2Text: {fileID: 1814240903}
+  condition3Text: {fileID: 2031762412}
+  summaryText: {fileID: 1738430028}
 --- !u!1 &704857211
 GameObject:
   m_ObjectHideFlags: 0
