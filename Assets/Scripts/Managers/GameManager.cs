@@ -111,4 +111,10 @@ public class GameManager : MonoBehaviour
     {
         StartSettlement();
     }
+
+    // for events
+    public void ChangeCapital(int amount)
+    {
+        Capital += amount;
+    }
 }

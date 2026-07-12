@@ -75,4 +75,10 @@ public class Jeepney // data container for jeepney
             Condition = (JeepCondition)((int) Condition + 1); // decrement condition
         }
     }
+
+    // for events
+    public void ChangeCondition(int amount) // 0 - excellent, 4 - critical
+    {
+        Condition = (JeepCondition)amount;
+    }
 }

@@ -48,12 +48,19 @@ public class EventManager : MonoBehaviour
         events.Add(LTFRBCheckpoint);
     }
 
-    public GameEvent GetNextEvent()
+    public GameEvent GetNextEvent(Jeepney targetJeepney)
     {
         if (events.Count == 0)
             return null;
         
-        currentEvent = events[0];
+        // choose an event
+        currentEvent = events[0]; // for now, speific event
+
+        if (targetJeepney != null)
+        {
+            currentEvent.TargetJeepney = targetJeepney;
+        }
+        
         eventActive = true;
         
         Debug.Log("curent event: " + currentEvent.Title);
@@ -61,11 +68,17 @@ public class EventManager : MonoBehaviour
         return currentEvent;
     }
 
-    public void ChooseOption(int index)
+    public List<EventConsequence> ChooseOption(int index)
     {
         Debug.Log($"Player selected: {currentEvent.Choices[index].Text}");
-        // apply option consequences
+        // return option consequences
+        return currentEvent.Choices[index].Consequences;
 
+    }
+
+    public void ApplyConsequence(EventConsequence consequence)
+    {
+        
     }
 
     public void Pause()

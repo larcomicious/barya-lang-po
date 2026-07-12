@@ -18,4 +18,9 @@ public class Driver
         Trust = 50; // starting value for now
         Agreement = DriverAgreement.Balanced;
     }
+
+    public void ChangeTrust(int amount)
+    {
+        Trust += amount;
+    }
 }

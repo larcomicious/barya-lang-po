@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SimulationManager : MonoBehaviour
@@ -88,7 +89,8 @@ public class SimulationManager : MonoBehaviour
         {
             hasTriggeredMidWeekEvent = true;
 
-            currentEvent = eventManager.GetNextEvent();
+            // choose a target jeepney first
+            currentEvent = eventManager.GetNextEvent(gameManager.Fleet[0]); // for now, jeepney1 harcoded
 
             PauseSimulation();
 
@@ -148,8 +150,30 @@ public class SimulationManager : MonoBehaviour
     }
 
     public void OnEventChoiceSelected(int index)
-    {
-        eventManager.ChooseOption(index);
+    {   
+        // get consequences
+        List<EventConsequence> chosenConsequences = eventManager.ChooseOption(index);
+
+        // apply consequences
+        foreach (EventConsequence consequence in chosenConsequences)
+        {
+            if (consequence.CapitalChange != default)
+            {
+                gameManager.ChangeCapital(consequence.CapitalChange);
+                Debug.Log($"Applied change in capital: {consequence.CapitalChange}");
+            }
+            if (consequence.ConditionChange != -1)
+            {
+                currentEvent.TargetJeepney.ChangeCondition(consequence.ConditionChange);
+                Debug.Log($"Applied change in condition: {consequence.ConditionChange} for {currentEvent.TargetJeepney.Name}");
+            }
+
+            if (consequence.TrustChange != default)
+            {
+                currentEvent.TargetJeepney.AssignedDriver.ChangeTrust(consequence.TrustChange);
+                Debug.Log($"Applied change in trust: {consequence.TrustChange} for {currentEvent.TargetJeepney.AssignedDriver.Name}");
+            }
+        }
 
         simulationPanel.HideEvent();
 
