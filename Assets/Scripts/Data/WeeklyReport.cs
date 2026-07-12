@@ -15,4 +15,6 @@ public class WeeklyReport
     public int EndingCapital;
 
     public List<string> Summary = new List<string>();
+
+    public List<Jeepney> FleetSnapshot = new();
 }
