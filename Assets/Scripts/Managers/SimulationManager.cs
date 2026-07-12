@@ -145,7 +145,7 @@ public class SimulationManager : MonoBehaviour
     private void EndSimulation()
     {
         isRunning = false;
-        gameManager.OnSimulationEnded();
+        gameManager.OnSimulationEnded(weeklyReport);
     }
 
     public void PauseSimulation()
@@ -160,8 +160,9 @@ public class SimulationManager : MonoBehaviour
 
     public void OnEventChoiceSelected(int index)
     {   
-        // get consequences
-        List<EventConsequence> chosenConsequences = eventManager.ChooseOption(index);
+        // get consequences and summary
+        (List<EventConsequence> chosenConsequences, string summary) = eventManager.ChooseOption(index);
+        weeklyReport.Summary.Add(summary);
 
         // apply consequences
         foreach (EventConsequence consequence in chosenConsequences)
@@ -197,8 +198,15 @@ public class SimulationManager : MonoBehaviour
     private void GenerateWeeklyReport()
     {
         weeklyReport.BoundaryIncome = currentTotalEarnings;
-        // event expenses as soon as events are confirmed
+        // event expenses added as soon as events are confirmed
         weeklyReport.EndingCapital = gameManager.Capital;
         weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
+
+        weeklyReport.FleetSnapshot.Clear();
+        foreach (Jeepney jeep in gameManager.Fleet)
+        {
+            weeklyReport.FleetSnapshot.Add(jeep);
+        }
+        // weekly summaries added before consequences get reflected
     }
 }
