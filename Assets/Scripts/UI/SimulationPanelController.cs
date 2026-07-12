@@ -4,15 +4,14 @@ using System;
 
 public class SimulationPanelController : MonoBehaviour
 {
-    [Header("Header")]
     [SerializeField] private TMP_Text weekText;
     [SerializeField] private TMP_Text timerText;
 
-    [Header("Fleet")]
     [SerializeField] private FleetStatusRow[] fleetRows;
 
-    [Header("Economy")] 
     [SerializeField] private TMP_Text expectedEarningsText;
+    [SerializeField] private EventPanelController eventPanel;
+    // [SerializeField] private GameObject eventPanel;
 
     public void Initialize(GameManager gameManager)
     {
@@ -22,6 +21,8 @@ public class SimulationPanelController : MonoBehaviour
         {
             fleetRows[i].Initialize(gameManager.Fleet[i]);
         }
+
+        eventPanel.Initialize();
     }
 
     public void RefreshFleet()
@@ -50,5 +51,15 @@ public class SimulationPanelController : MonoBehaviour
     public void SetCurrentTotalEarnings(float totalEarnings, float expectedTotalEarnings)
     {
         expectedEarningsText.text = $"Current Total Earnings: ₱{totalEarnings:0} / ₱{expectedTotalEarnings:0}";
+    }
+
+    public void ShowEvent(GameEvent gameEvent, SimulationManager manager)
+    {
+        eventPanel.Show(gameEvent, manager);
+    }
+
+    public void HideEvent()
+    {
+        eventPanel.Hide();
     }
 }

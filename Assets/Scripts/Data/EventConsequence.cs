@@ -1,0 +1,12 @@
+public class EventConsequence
+{
+    public int CapitalChange;
+
+    public int ConditionChange;
+
+    public int TrustChange;
+
+    public bool AffectDriver;
+
+    public bool AffectJeepney;
+}

@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlanningManager planningManager;
     [SerializeField] private SimulationManager simulationManager;
     // [SerializeField] private SettlementManager settlementManager;
+    [SerializeField] private EventManager eventManager;
     public GamePhase CurrentPhase { get; private set;}
 
     public List<Jeepney> Fleet { get; private set;} = new();
@@ -35,6 +36,10 @@ public class GameManager : MonoBehaviour
 
         CreateFleet();
         
+        eventManager.Initialize();
+        planningManager.Initialize();
+        simulationManager.Initialize();
+        // settlementManager.Initialize();
     }
 
     private void CreateFleet()
@@ -82,6 +87,7 @@ public class GameManager : MonoBehaviour
 
     private void StartPlanning() {
         CurrentPhase = GamePhase.Planning;
+        planningManager.StartPlanning();
         uiManager.ShowPlanning();
     }
 

@@ -11,17 +11,17 @@ public class PlanningManager : MonoBehaviour
     [SerializeField] private GameManager gameManager;
     // [SerializeField] private UIManager uiManager;
     
-    void Start()
-    {
-        InitializePlanningUI();
-    }
-
-    private void InitializePlanningUI()
+    public void Initialize()
     {
         for (int i = 0; i < budgetRows.Count; i++)
         {
             budgetRows[i].Initialize(gameManager.Fleet[i]);
         }
+    }
+
+    public void StartPlanning()
+    {
+        // does nothing for now
     }
 
     public void OnConfirmPlan()

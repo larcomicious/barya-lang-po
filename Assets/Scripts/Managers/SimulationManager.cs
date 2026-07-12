@@ -6,41 +6,52 @@ public class SimulationManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameManager gameManager;
 
+    [SerializeField] private EventManager eventManager;
     [SerializeField] private SimulationPanelController simulationPanel;
-
 
     [SerializeField] private float dayDuration;
     [SerializeField] private float numberOfDaysInWeek;
     private float simulationDuration;
     private float remainingTime;
     private bool isRunning = false; 
+    private bool isPaused = false; 
 
-
+    private bool hasTriggeredMidWeekEvent;
+    
     public float boundary = 500f; // will get changed somewhere in the future
     public float earningInterval = 5f; // here for now, but ideally jeeps have their own rate as well
     private float currentTotalEarnings;
     private float expectedTotalEarnings; // can also possibly change in the future
 
+    private GameEvent currentEvent;
 
-    public void StartSimulation()
+    public void Initialize()
     {
         simulationDuration = dayDuration * numberOfDaysInWeek;
         remainingTime = simulationDuration;
 
         currentTotalEarnings = 0f;
         expectedTotalEarnings = boundary * numberOfDaysInWeek * gameManager.Fleet.Count; // expected earnings for the week
-
-        isRunning = true;
+        hasTriggeredMidWeekEvent = false;
 
         simulationPanel.Initialize(gameManager);
         simulationPanel.RefreshFleet();
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
+    public void StartSimulation()
+    {
+        isRunning = true;
+        
+    }
+
 
     private void Update()
     {
-        if (!isRunning) 
+        if (!isRunning)
+            return;
+
+        if (isPaused)
             return;
 
         remainingTime -= Time.deltaTime;
@@ -70,6 +81,18 @@ public class SimulationManager : MonoBehaviour
             Debug.Log("Degrade Jeeps");
             DegradeJeeps();
 
+        }
+
+        // do event
+        if (!hasTriggeredMidWeekEvent && remainingTime <= simulationDuration/2.0f)
+        {
+            hasTriggeredMidWeekEvent = true;
+
+            currentEvent = eventManager.GetNextEvent();
+
+            PauseSimulation();
+
+            simulationPanel.ShowEvent(currentEvent, this);
         }
 
         simulationPanel.RefreshFleet();
@@ -108,10 +131,30 @@ public class SimulationManager : MonoBehaviour
         }
     }
 
-
     private void EndSimulation()
     {
         isRunning = false;
         gameManager.OnSimulationEnded();
+    }
+
+    public void PauseSimulation()
+    {
+        isPaused = true;
+    }
+
+    public void ResumeSimulation()
+    {
+        isPaused = false;
+    }
+
+    public void OnEventChoiceSelected(int index)
+    {
+        eventManager.ChooseOption(index);
+
+        simulationPanel.HideEvent();
+
+        simulationPanel.RefreshFleet();
+
+        ResumeSimulation();
     }
 }
