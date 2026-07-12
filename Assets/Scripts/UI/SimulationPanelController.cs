@@ -6,6 +6,7 @@ public class SimulationPanelController : MonoBehaviour
 {
     [SerializeField] private TMP_Text weekText;
     [SerializeField] private TMP_Text timerText;
+    [SerializeField] private TMP_Text capitalText;
 
     [SerializeField] private FleetStatusRow[] fleetRows;
 
@@ -46,6 +47,11 @@ public class SimulationPanelController : MonoBehaviour
         {
             row.RefreshEarnings();
         }
+    }
+
+    public void RefreshCapital(int newCapital)
+    {
+        capitalText.text = $"Capital: {newCapital}";
     }
 
     public void SetCurrentTotalEarnings(float totalEarnings, float expectedTotalEarnings)

@@ -7,6 +7,7 @@ public class FleetStatusRow : MonoBehaviour
     [SerializeField] private TMP_Text jeepNameText;
     [SerializeField] private TMP_Text conditionText;
     [SerializeField] private TMP_Text driverNameText;
+    [SerializeField] private TMP_Text driverTrustText;
     [SerializeField] private TMP_Text driverAgreementText;
     [SerializeField] private TMP_Text budgetText;
     [SerializeField] private TMP_Text earningsText;
@@ -25,6 +26,7 @@ public class FleetStatusRow : MonoBehaviour
         jeepNameText.text = jeep.Name;
         conditionText.text = "Condition: " + jeep.Condition.ToString();
         driverNameText.text = "Driver: " + jeep.AssignedDriver.Name;
+        driverTrustText.text = "Trust: " + jeep.AssignedDriver.Trust;
         driverAgreementText.text = "Agreement: " + AssignDriverAgreement(jeep.AssignedDriver.Agreement);
         budgetText.text = "Budget: " + $"₱{jeep.OperatingBudget:0}";
     }

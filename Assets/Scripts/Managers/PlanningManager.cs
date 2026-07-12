@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using TMPro;
+using System.Xml.Schema;
 
 public class PlanningManager : MonoBehaviour
 {
@@ -7,8 +9,10 @@ public class PlanningManager : MonoBehaviour
     // [SerializeField] private Slider jeepney2Slider;
     // [SerializeField] private Slider jeepney3Slider;
 
-    [SerializeField] private List<BudgetRow> budgetRows;
     [SerializeField] private GameManager gameManager;
+    [SerializeField] private List<BudgetRow> budgetRows;
+
+    [SerializeField] private TMP_Text capitalText;
     // [SerializeField] private UIManager uiManager;
     
     public void Initialize()
@@ -26,6 +30,7 @@ public class PlanningManager : MonoBehaviour
 
     public void OnConfirmPlan()
     {
+        int totalCost = 0;
         foreach (BudgetRow row in budgetRows)
         {
             row.Jeep.OperatingBudget = row.SelectedBudget; // only save selected budget after confirming
@@ -45,7 +50,11 @@ public class PlanningManager : MonoBehaviour
                 row.Jeep.EarningsVarianceMax = 0;
             }
 
+            totalCost += row.Jeep.OperatingBudget;
         }
+
+        gameManager.ChangeCapital(-totalCost);
+        Debug.Log($"total cost: {totalCost} deducted, capital: {gameManager.Capital}");
 
         // debug
         foreach (var jeep in gameManager.Fleet)

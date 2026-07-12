@@ -36,14 +36,14 @@ public class SimulationManager : MonoBehaviour
         hasTriggeredMidWeekEvent = false;
 
         simulationPanel.Initialize(gameManager);
-        simulationPanel.RefreshFleet();
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
     public void StartSimulation()
     {
         isRunning = true;
-        
+        simulationPanel.RefreshFleet();
+        simulationPanel.RefreshCapital(gameManager.Capital);
     }
 
 
@@ -178,6 +178,7 @@ public class SimulationManager : MonoBehaviour
         simulationPanel.HideEvent();
 
         simulationPanel.RefreshFleet();
+        simulationPanel.RefreshCapital(gameManager.Capital);
 
         ResumeSimulation();
     }
