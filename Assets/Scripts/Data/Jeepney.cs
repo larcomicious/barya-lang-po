@@ -1,8 +1,3 @@
-using System;
-using System.Diagnostics;
-
-[System.Serializable]
-
 public enum JeepCondition
 {
     Excellent, 
@@ -11,6 +6,8 @@ public enum JeepCondition
     Poor, 
     Critical
 }
+
+[System.Serializable]
 public class Jeepney // data container for jeepney
 {
     public string Id;
