@@ -53,6 +53,7 @@ public class PlanningManager : MonoBehaviour
             totalCost += row.Jeep.OperatingBudget;
         }
 
+        int startingCapital = gameManager.Capital; 
         gameManager.ChangeCapital(-totalCost);
         Debug.Log($"total cost: {totalCost} deducted, capital: {gameManager.Capital}");
 
@@ -63,7 +64,7 @@ public class PlanningManager : MonoBehaviour
             Debug.Log($"Jeepney {jeep.Name} has a driver agreement of {jeep.AssignedDriver.Agreement}");
         }
 
-        gameManager.OnPlanningConfirmed();
+        gameManager.OnPlanningConfirmed(startingCapital);
     }
 
     private DriverAgreement AssignDriverAgreement(int index)

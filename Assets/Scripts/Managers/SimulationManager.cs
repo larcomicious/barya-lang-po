@@ -20,7 +20,7 @@ public class SimulationManager : MonoBehaviour
 
     private bool hasTriggeredMidWeekEvent;
     
-    public float boundary = 500f; // will get changed somewhere in the future
+    public int boundary = 500; // will get changed somewhere in the future
     public float earningInterval = 5f; // here for now, but ideally jeeps have their own rate as well
     private int currentTotalEarnings;
     private float expectedTotalEarnings; // can also possibly change in the future
@@ -42,11 +42,11 @@ public class SimulationManager : MonoBehaviour
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
-    public void StartSimulation()
+    public void StartSimulation(int startingCapital)
     {
         weeklyReport = new WeeklyReport
         {
-            StartingCapital = gameManager.Capital,
+            StartingCapital = startingCapital,
             WeekNumber = gameManager.CurrentWeek
         };
         isRunning = true;
@@ -115,12 +115,19 @@ public class SimulationManager : MonoBehaviour
         int totalExpectedEarnings = 0;
         foreach (Jeepney jeep in gameManager.Fleet)
         {
-            totalExpectedEarnings += jeep.PayOutEarnings();
+            int earningsToday = jeep.PayOutEarnings();
+            if (earningsToday >= boundary)
+            {
+                totalExpectedEarnings += boundary;
+            } 
+            else
+            {
+                totalExpectedEarnings += earningsToday; // to be determined what if boundary not met
+            }
         }
 
         currentTotalEarnings += totalExpectedEarnings;
 
-        // simulationPanel.RefreshRowEarnings();
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
@@ -199,8 +206,8 @@ public class SimulationManager : MonoBehaviour
     {
         weeklyReport.BoundaryIncome = currentTotalEarnings;
         // event expenses added as soon as events are confirmed
-        weeklyReport.EndingCapital = gameManager.Capital;
         weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
+        weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
 
         weeklyReport.FleetSnapshot.Clear();
         foreach (Jeepney jeep in gameManager.Fleet)

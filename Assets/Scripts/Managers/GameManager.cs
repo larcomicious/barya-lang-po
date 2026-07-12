@@ -13,7 +13,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private UIManager uiManager;
     [SerializeField] private PlanningManager planningManager;
     [SerializeField] private SimulationManager simulationManager;
-    // [SerializeField] private SettlementManager settlementManager;
+    [SerializeField] private SettlementManager settlementManager;
     [SerializeField] private EventManager eventManager;
     public GamePhase CurrentPhase { get; private set;}
 
@@ -21,6 +21,8 @@ public class GameManager : MonoBehaviour
 
     public int Capital { get; private set;}
     public int CurrentWeek { get; private set;}
+    private WeeklyReport currentWeekReport;
+    private int currentWeekStartingCapital;
 
     void Awake()
     {
@@ -39,7 +41,7 @@ public class GameManager : MonoBehaviour
         eventManager.Initialize();
         planningManager.Initialize();
         simulationManager.Initialize();
-        // settlementManager.Initialize();
+        settlementManager.Initialize();
     }
 
     private void CreateFleet()
@@ -93,22 +95,25 @@ public class GameManager : MonoBehaviour
 
     private void StartSimulation() {
         CurrentPhase = GamePhase.Simulation;
-        simulationManager.StartSimulation();
+        simulationManager.StartSimulation(currentWeekStartingCapital);
         uiManager.ShowSimulation();
     }
 
     private void StartSettlement() {
         CurrentPhase = GamePhase.Settlement;
+        settlementManager.StartSettlement(currentWeekReport);
         uiManager.ShowSettlement();
     }
 
-    public void OnPlanningConfirmed()
+    public void OnPlanningConfirmed(int startingCapital)
     {
+        currentWeekStartingCapital = startingCapital;
         StartSimulation();
     }
 
-    public void OnSimulationEnded()
+    public void OnSimulationEnded(WeeklyReport report)
     {
+        currentWeekReport = report;
         StartSettlement();
     }
 
