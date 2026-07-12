@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class SimulationManager : MonoBehaviour
@@ -21,17 +22,19 @@ public class SimulationManager : MonoBehaviour
     
     public float boundary = 500f; // will get changed somewhere in the future
     public float earningInterval = 5f; // here for now, but ideally jeeps have their own rate as well
-    private float currentTotalEarnings;
+    private int currentTotalEarnings;
     private float expectedTotalEarnings; // can also possibly change in the future
 
     private GameEvent currentEvent;
+
+    private WeeklyReport weeklyReport;
 
     public void Initialize()
     {
         simulationDuration = dayDuration * numberOfDaysInWeek;
         remainingTime = simulationDuration;
 
-        currentTotalEarnings = 0f;
+        currentTotalEarnings = 0;
         expectedTotalEarnings = boundary * numberOfDaysInWeek * gameManager.Fleet.Count; // expected earnings for the week
         hasTriggeredMidWeekEvent = false;
 
@@ -41,6 +44,11 @@ public class SimulationManager : MonoBehaviour
 
     public void StartSimulation()
     {
+        weeklyReport = new WeeklyReport
+        {
+            StartingCapital = gameManager.Capital,
+            WeekNumber = gameManager.CurrentWeek
+        };
         isRunning = true;
         simulationPanel.RefreshFleet();
         simulationPanel.RefreshCapital(gameManager.Capital);
@@ -59,6 +67,7 @@ public class SimulationManager : MonoBehaviour
         
         if (remainingTime <= 0f)
         {
+            GenerateWeeklyReport();
             EndSimulation();
             return;
         }
@@ -103,7 +112,7 @@ public class SimulationManager : MonoBehaviour
 
     private void EndOfDayPayOutEarnings()
     {
-        float totalExpectedEarnings = 0;
+        int totalExpectedEarnings = 0;
         foreach (Jeepney jeep in gameManager.Fleet)
         {
             totalExpectedEarnings += jeep.PayOutEarnings();
@@ -161,6 +170,8 @@ public class SimulationManager : MonoBehaviour
             {
                 gameManager.ChangeCapital(consequence.CapitalChange);
                 Debug.Log($"Applied change in capital: {consequence.CapitalChange}");
+
+                weeklyReport.EventExpenses += Mathf.Abs(consequence.CapitalChange);
             }
             if (consequence.ConditionChange != -1)
             {
@@ -181,5 +192,13 @@ public class SimulationManager : MonoBehaviour
         simulationPanel.RefreshCapital(gameManager.Capital);
 
         ResumeSimulation();
+    }
+
+    private void GenerateWeeklyReport()
+    {
+        weeklyReport.BoundaryIncome = currentTotalEarnings;
+        // event expenses as soon as events are confirmed
+        weeklyReport.EndingCapital = gameManager.Capital;
+        weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
     }
 }
