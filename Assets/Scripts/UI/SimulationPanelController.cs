@@ -51,7 +51,7 @@ public class SimulationPanelController : MonoBehaviour
 
     public void RefreshCapital(int newCapital)
     {
-        capitalText.text = $"Capital: {newCapital}";
+        capitalText.text = $"Capital: ₱{newCapital}";
     }
 
     public void SetCurrentTotalEarnings(float totalEarnings, float expectedTotalEarnings)
