@@ -26,6 +26,7 @@ public class PlanningManager : MonoBehaviour
     public void StartPlanning()
     {
         // does nothing for now
+        capitalText.text = $"Captial: ₱{gameManager.Capital}";
     }
 
     public void OnConfirmPlan()

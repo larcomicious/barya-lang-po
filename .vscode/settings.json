@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Barya Lang Po.slnx"
+    "dotnet.defaultSolution": "Barya-Lang-Po.slnx"
 }

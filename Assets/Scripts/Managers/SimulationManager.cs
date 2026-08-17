@@ -207,6 +207,7 @@ public class SimulationManager : MonoBehaviour
         weeklyReport.BoundaryIncome = currentTotalEarnings;
         // event expenses added as soon as events are confirmed
         weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
+        Debug.Log($"net income {weeklyReport.NetIncome}");
         weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
 
         weeklyReport.FleetSnapshot.Clear();

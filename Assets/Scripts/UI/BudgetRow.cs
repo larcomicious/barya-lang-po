@@ -31,7 +31,7 @@ public class BudgetRow : MonoBehaviour
 
     private void UpdateDisplay(float value)
     {
-        valueDisplay.text = $"₱{value:0}";
+        valueDisplay.text = $"Budget: ₱{value:0}";
     }
 
 
