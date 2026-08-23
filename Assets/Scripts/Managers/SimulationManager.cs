@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class SimulationManager : MonoBehaviour
@@ -42,12 +41,13 @@ public class SimulationManager : MonoBehaviour
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
 
-    public void StartSimulation(int startingCapital)
+    public void StartSimulation(int startingCapital, int maintenanceCost)
     {
         weeklyReport = new WeeklyReport
         {
             StartingCapital = startingCapital,
-            WeekNumber = gameManager.CurrentWeek
+            WeekNumber = gameManager.CurrentWeek,
+            MaintenanceExpenses = maintenanceCost
         };
         isRunning = true;
         simulationPanel.RefreshFleet();
@@ -112,21 +112,25 @@ public class SimulationManager : MonoBehaviour
 
     private void EndOfDayPayOutEarnings()
     {
-        int totalExpectedEarnings = 0;
+        int totalBoundaryIncomeToday  = 0;
         foreach (Jeepney jeep in gameManager.Fleet)
         {
             int earningsToday = jeep.PayOutEarnings();
             if (earningsToday >= boundary)
             {
-                totalExpectedEarnings += boundary;
+                totalBoundaryIncomeToday  += boundary;
             } 
             else
             {
-                totalExpectedEarnings += earningsToday; // to be determined what if boundary not met
+                totalBoundaryIncomeToday  += earningsToday; // to be determined what if boundary not met
             }
         }
 
-        currentTotalEarnings += totalExpectedEarnings;
+        gameManager.ChangeCapital(totalBoundaryIncomeToday);
+
+        currentTotalEarnings += totalBoundaryIncomeToday ;
+
+        weeklyReport.BoundaryIncome = currentTotalEarnings;
 
         simulationPanel.SetCurrentTotalEarnings(currentTotalEarnings, expectedTotalEarnings);
     }
@@ -204,17 +208,24 @@ public class SimulationManager : MonoBehaviour
 
     private void GenerateWeeklyReport()
     {
-        weeklyReport.BoundaryIncome = currentTotalEarnings;
+        // weeklyReport.BoundaryIncome = currentTotalEarnings;
         // event expenses added as soon as events are confirmed
         weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
         Debug.Log($"net income {weeklyReport.NetIncome}");
-        weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
+        // weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
+        weeklyReport.EndingCapital = gameManager.Capital;
 
         weeklyReport.FleetSnapshot.Clear();
         foreach (Jeepney jeep in gameManager.Fleet)
         {
             weeklyReport.FleetSnapshot.Add(jeep);
         }
+
+        Debug.Log($"Boundary income: ₱{weeklyReport.BoundaryIncome}");
+        Debug.Log($"Maintenance: ₱{weeklyReport.MaintenanceExpenses}");
+        Debug.Log($"Event expenses: ₱{weeklyReport.EventExpenses}");
+        Debug.Log($"Net income: ₱{weeklyReport.NetIncome}");
+        Debug.Log($"Ending capital: ₱{weeklyReport.EndingCapital}");
         // weekly summaries added before consequences get reflected
     }
 }

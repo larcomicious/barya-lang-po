@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using TMPro;
-using System.Xml.Schema;
 
 public class PlanningManager : MonoBehaviour
 {
@@ -13,6 +12,7 @@ public class PlanningManager : MonoBehaviour
     [SerializeField] private List<BudgetRow> budgetRows;
 
     [SerializeField] private TMP_Text capitalText;
+    // private int currentWeekMaintenanceCost;
     // [SerializeField] private UIManager uiManager;
     
     public void Initialize()
@@ -29,15 +29,55 @@ public class PlanningManager : MonoBehaviour
         capitalText.text = $"Captial: ₱{gameManager.Capital}";
     }
 
+    // public void OnConfirmPlan(int startingCapital, int totalCost)
+    // {
+    //     foreach (BudgetRow row in budgetRows)
+    //     {
+    //         row.Jeep.OperatingBudget = row.SelectedBudget; // only save selected budget after confirming
+    //         row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
+
+    //         // change variables
+    //         if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
+    //         {
+    //             row.Jeep.DegradeChance = 0.3f;
+    //             row.Jeep.EarningsVarianceMin = 5;
+    //             row.Jeep.EarningsVarianceMax = 20;
+    //         }
+    //         else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
+    //         {
+    //             row.Jeep.DegradeChance = 0.05f;
+    //             row.Jeep.EarningsVarianceMin = -15;
+    //             row.Jeep.EarningsVarianceMax = 0;
+    //         }
+
+    //         totalCost += row.Jeep.OperatingBudget;
+    //     }
+
+    //     // int startingCapital = gameManager.Capital; 
+    //     gameManager.ChangeCapital(-totalCost);
+    //     Debug.Log($"total cost: {totalCost} deducted, capital: {gameManager.Capital}");
+
+    //     // debug
+    //     foreach (var jeep in gameManager.Fleet)
+    //     {
+    //         Debug.Log($"Jeepney {jeep.Name} has an operating budget of {jeep.OperatingBudget}");
+    //         Debug.Log($"Jeepney {jeep.Name} has a driver agreement of {jeep.AssignedDriver.Agreement}");
+    //     }
+    //     // currentWeekMaintenanceCost = totalCost;
+    //     Debug.Log($"Current week maintenance cost: {totalCost}");
+    //     gameManager.OnPlanningConfirmed(startingCapital, totalCost);
+    // }
+
     public void OnConfirmPlan()
     {
         int totalCost = 0;
+
         foreach (BudgetRow row in budgetRows)
         {
-            row.Jeep.OperatingBudget = row.SelectedBudget; // only save selected budget after confirming
-            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
+            row.Jeep.OperatingBudget = row.SelectedBudget;
+            row.Jeep.AssignedDriver.Agreement =
+                AssignDriverAgreement(row.driverAgreementDropdown.value);
 
-            // change variables
             if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
             {
                 row.Jeep.DegradeChance = 0.3f;
@@ -54,18 +94,14 @@ public class PlanningManager : MonoBehaviour
             totalCost += row.Jeep.OperatingBudget;
         }
 
-        int startingCapital = gameManager.Capital; 
+        int startingCapital = gameManager.Capital;
+
         gameManager.ChangeCapital(-totalCost);
-        Debug.Log($"total cost: {totalCost} deducted, capital: {gameManager.Capital}");
 
-        // debug
-        foreach (var jeep in gameManager.Fleet)
-        {
-            Debug.Log($"Jeepney {jeep.Name} has an operating budget of {jeep.OperatingBudget}");
-            Debug.Log($"Jeepney {jeep.Name} has a driver agreement of {jeep.AssignedDriver.Agreement}");
-        }
+        Debug.Log($"Maintenance cost: ₱{totalCost}");
+        Debug.Log($"Capital after planning: ₱{gameManager.Capital}");
 
-        gameManager.OnPlanningConfirmed(startingCapital);
+        gameManager.OnPlanningConfirmed(startingCapital, totalCost);
     }
 
     private DriverAgreement AssignDriverAgreement(int index)

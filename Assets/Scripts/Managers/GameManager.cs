@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
     public int CurrentWeek { get; private set;}
     private WeeklyReport currentWeekReport;
     private int currentWeekStartingCapital;
+    private int currentWeekMaintenanceCost;
 
     void Awake()
     {
@@ -95,7 +96,7 @@ public class GameManager : MonoBehaviour
 
     private void StartSimulation() {
         CurrentPhase = GamePhase.Simulation;
-        simulationManager.StartSimulation(currentWeekStartingCapital);
+        simulationManager.StartSimulation(currentWeekStartingCapital, currentWeekMaintenanceCost);
         uiManager.ShowSimulation();
     }
 
@@ -105,9 +106,10 @@ public class GameManager : MonoBehaviour
         uiManager.ShowSettlement();
     }
 
-    public void OnPlanningConfirmed(int startingCapital)
+    public void OnPlanningConfirmed(int startingCapital, int maintenanceCost)
     {
         currentWeekStartingCapital = startingCapital;
+        currentWeekMaintenanceCost = maintenanceCost;
         StartSimulation();
     }
 
