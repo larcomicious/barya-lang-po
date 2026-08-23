@@ -3,7 +3,7 @@ using TMPro;
 
 public class SettlementManager : MonoBehaviour
 {
-    [SerializeField] private GameManager gameManager;
+    // [SerializeField] private GameManager gameManager;
     [SerializeField] private TMP_Text weekReportTitleText;  
     [SerializeField] private TMP_Text boundaryText;  
     [SerializeField] private TMP_Text maintenanceText;  
@@ -18,13 +18,20 @@ public class SettlementManager : MonoBehaviour
     [SerializeField] private TMP_Text condition2Text;  
     [SerializeField] private TMP_Text condition3Text;  
     [SerializeField] private TMP_Text summaryText;
+    [SerializeField] private TMP_Text financialReflectionText;
 
     public void Initialize()
     {
-        summaryText.text = "";
+        ClearReport();
     }
     public void StartSettlement(WeeklyReport report)
     {
+        if (report == null)
+        {
+            Debug.LogError("Settlement received a null WeeklyReport.");
+            return;
+        }
+
         weekReportTitleText.text = $"WEEK {report.WeekNumber} REPORT";
         boundaryText.text = $"₱{report.BoundaryIncome:0}";
         maintenanceText.text = $"₱{report.MaintenanceExpenses:0}";
@@ -45,5 +52,49 @@ public class SettlementManager : MonoBehaviour
         {
             summaryText.text += $"• {line}\n";
         }
+        financialReflectionText.text = GetFinancialReflection(report);
+    }
+
+    private void ClearReport()
+    {
+        weekReportTitleText.text = "";
+        boundaryText.text = "";
+        maintenanceText.text = "";
+        eventsCostText.text = "";
+        netIncomeText.text = "";
+        startCapitalText.text = "";
+        endCapitalText.text = "";
+
+        jeep1Text.text = "";
+        jeep2Text.text = "";
+        jeep3Text.text = "";
+
+        condition1Text.text = "";
+        condition2Text.text = "";
+        condition3Text.text = "";
+
+        summaryText.text = "";
+        financialReflectionText.text = "";
+    }
+
+    private void DisplayFleet()
+    {
+        
+    }
+
+    private void DisplaySummary()
+    {
+        
+    }
+
+    private string GetFinancialReflection(WeeklyReport report)
+    {
+        if (report.NetIncome > 0)
+            return "The operation remained profitable this week.";
+
+        if (report.NetIncome == 0)
+            return "The operation broke even this week.";
+
+        return "The operation lost money this week.";
     }
 }
