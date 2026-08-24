@@ -23,13 +23,11 @@ public class PlanningManager : MonoBehaviour
         {
             budgetRows[i].Initialize(gameManager.Fleet[i]);
         }
-        weekText.text = $"Week {gameManager.CurrentWeek}";
     }
 
     public void StartPlanning()
     {
-        // does nothing for now
-        capitalText.text = $"Captial: ₱{gameManager.Capital}";
+        UpdateHeader();
     }
 
     // public void OnConfirmPlan(int startingCapital, int totalCost)
@@ -70,6 +68,11 @@ public class PlanningManager : MonoBehaviour
     //     Debug.Log($"Current week maintenance cost: {totalCost}");
     //     gameManager.OnPlanningConfirmed(startingCapital, totalCost);
     // }
+    public void UpdateHeader()
+    {
+        weekText.text = $"Week {gameManager.CurrentWeek}";
+        capitalText.text = $"Captial: ₱{gameManager.Capital}";
+    }
 
     public void OnConfirmPlan()
     {

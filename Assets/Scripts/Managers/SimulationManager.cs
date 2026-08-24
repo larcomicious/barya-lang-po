@@ -51,12 +51,12 @@ public class SimulationManager : MonoBehaviour
             MaintenanceExpenses = maintenanceCost
         };
         isRunning = true;
-        simulationPanel.RefreshFleet();
-        simulationPanel.RefreshCapital(gameManager.Capital);
+        // simulationPanel.RefreshFleet();
+        // simulationPanel.RefreshCapital(gameManager.Capital);
+        simulationPanel.UpdateHeader(gameManager);
 
         Debug.Log("IN SIMULATION PHASE");
     }
-
 
     private void Update()
     {

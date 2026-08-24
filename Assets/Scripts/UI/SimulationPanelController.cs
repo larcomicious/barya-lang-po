@@ -16,14 +16,20 @@ public class SimulationPanelController : MonoBehaviour
 
     public void Initialize(GameManager gameManager)
     {
-        weekText.text = $"Week {gameManager.CurrentWeek}";
-
         for (int i = 0; i < fleetRows.Length; i++)
         {
             fleetRows[i].Initialize(gameManager.Fleet[i]);
         }
 
         eventPanel.Initialize();
+        UpdateHeader(gameManager);
+    }
+
+    public void UpdateHeader(GameManager gameManager)
+    {
+        weekText.text = $"Week {gameManager.CurrentWeek}";
+        RefreshCapital(gameManager.Capital);
+        RefreshFleet();
     }
 
     public void RefreshFleet()
