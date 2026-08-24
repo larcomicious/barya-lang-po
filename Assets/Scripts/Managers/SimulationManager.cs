@@ -12,6 +12,7 @@ public class SimulationManager : MonoBehaviour
 
     [SerializeField] private float dayDuration;
     [SerializeField] private float numberOfDaysInWeek;
+    
     private float simulationDuration;
     private float remainingTime;
     private bool isRunning = false; 

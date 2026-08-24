@@ -12,6 +12,8 @@ public class PlanningManager : MonoBehaviour
     [SerializeField] private List<BudgetRow> budgetRows;
 
     [SerializeField] private TMP_Text capitalText;
+    [SerializeField] private TMP_Text weekText;
+    
     // private int currentWeekMaintenanceCost;
     // [SerializeField] private UIManager uiManager;
     
@@ -21,6 +23,7 @@ public class PlanningManager : MonoBehaviour
         {
             budgetRows[i].Initialize(gameManager.Fleet[i]);
         }
+        weekText.text = $"Week {gameManager.CurrentWeek}";
     }
 
     public void StartPlanning()
