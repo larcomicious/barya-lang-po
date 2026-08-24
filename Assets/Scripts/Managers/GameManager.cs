@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 public enum GamePhase
 {
@@ -22,6 +23,7 @@ public class GameManager : MonoBehaviour
     public int Capital { get; private set;}
     public int CurrentWeek { get; private set;}
     private WeeklyReport currentWeekReport;
+    private List<WeeklyReport> weeklyReports;
     private int currentWeekStartingCapital;
     private int currentWeekMaintenanceCost;
 
@@ -43,6 +45,8 @@ public class GameManager : MonoBehaviour
         planningManager.Initialize();
         simulationManager.Initialize();
         settlementManager.Initialize();
+
+        weeklyReports = new List<WeeklyReport>();
     }
 
     private void CreateFleet()
@@ -116,7 +120,14 @@ public class GameManager : MonoBehaviour
     public void OnSimulationEnded(WeeklyReport report)
     {
         currentWeekReport = report;
+        weeklyReports.Append(currentWeekReport);
         StartSettlement();
+    }
+
+    public void OnSettlementConfirmed()
+    {
+        CurrentWeek++;
+        StartPlanning();
     }
 
     // for events

@@ -52,6 +52,8 @@ public class SimulationManager : MonoBehaviour
         isRunning = true;
         simulationPanel.RefreshFleet();
         simulationPanel.RefreshCapital(gameManager.Capital);
+
+        Debug.Log("IN SIMULATION PHASE");
     }
 
 
@@ -156,6 +158,7 @@ public class SimulationManager : MonoBehaviour
     private void EndSimulation()
     {
         isRunning = false;
+        remainingTime = simulationDuration;
         gameManager.OnSimulationEnded(weeklyReport);
     }
 

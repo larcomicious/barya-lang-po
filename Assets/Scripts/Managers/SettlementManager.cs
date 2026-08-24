@@ -1,9 +1,10 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class SettlementManager : MonoBehaviour
 {
-    // [SerializeField] private GameManager gameManager;
+    [SerializeField] private GameManager gameManager;
     [SerializeField] private TMP_Text weekReportTitleText;  
     [SerializeField] private TMP_Text boundaryText;  
     [SerializeField] private TMP_Text maintenanceText;  
@@ -19,10 +20,13 @@ public class SettlementManager : MonoBehaviour
     [SerializeField] private TMP_Text condition3Text;  
     [SerializeField] private TMP_Text summaryText;
     [SerializeField] private TMP_Text financialReflectionText;
+    [SerializeField] private Button continueButton; 
 
     public void Initialize()
     {
         ClearReport();
+        
+        continueButton.onClick.AddListener(() => OnContinueRun());
     }
     public void StartSettlement(WeeklyReport report)
     {
@@ -52,7 +56,10 @@ public class SettlementManager : MonoBehaviour
         {
             summaryText.text += $"• {line}\n";
         }
-        financialReflectionText.text = GetFinancialReflection(report);
+        // financialReflectionText.text = GetFinancialReflection(report);
+
+        Debug.Log("IN SETTLEMENT PHASE");
+        // continue button
     }
 
     private void ClearReport()
@@ -74,7 +81,7 @@ public class SettlementManager : MonoBehaviour
         condition3Text.text = "";
 
         summaryText.text = "";
-        financialReflectionText.text = "";
+        // financialReflectionText.text = "";
     }
 
     private void DisplayFleet()
@@ -96,5 +103,10 @@ public class SettlementManager : MonoBehaviour
             return "The operation broke even this week.";
 
         return "The operation lost money this week.";
+    }
+
+    private void OnContinueRun()
+    {
+        gameManager.OnSettlementConfirmed();
     }
 }
