@@ -191,7 +191,7 @@ public class SimulationManager : MonoBehaviour
             }
             if (consequence.ConditionChange != -1)
             {
-                currentEvent.TargetJeepney.ChangeCondition(consequence.ConditionChange);
+                currentEvent.TargetJeepney.ChangeConditionBy(consequence.ConditionChange);
                 Debug.Log($"Applied change in condition: {consequence.ConditionChange} for {currentEvent.TargetJeepney.Name}");
             }
 

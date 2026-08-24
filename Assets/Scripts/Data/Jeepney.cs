@@ -14,8 +14,8 @@ public class Jeepney // data container for jeepney
     public string Name;
     public int OperatingBudget;
 
-    private float ConditionValue;
-    public float DegradeChance;
+    public float ConditionValue { get; private set; }
+    public float ConditionWearMultiplier;
     public JeepCondition Condition
     {
         get
@@ -50,7 +50,7 @@ public class Jeepney // data container for jeepney
 
         CurrentEarnings = 0;
 
-        DegradeChance = 2.5f;
+        ConditionWearMultiplier = 2.5f;
 
         EarningsVarianceMin = -5;
         EarningsVarianceMax = 5;
@@ -82,7 +82,7 @@ public class Jeepney // data container for jeepney
         {
             // randomFactor can determine severity, scaled by your DegradeChance modifier
             float randomRoll = UnityEngine.Random.Range(1f, 5f);
-            float damage = randomRoll * DegradeChance;
+            float damage = randomRoll * ConditionWearMultiplier;
 
             // Subtract from the value, clamped between 0 and 100
             ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue - damage, 0f, 100f);
@@ -92,8 +92,13 @@ public class Jeepney // data container for jeepney
     }
 
     // for events
-    public void ChangeCondition(int amount)
+    public void SetConditionValue(int value)
     {
-        ConditionValue = amount;
+        ConditionValue = UnityEngine.Mathf.Clamp(value, 0f, 100f);
+    }
+
+    public void ChangeConditionBy(float amount)
+    {
+        ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue + amount, 0f, 100f);
     }
 }
