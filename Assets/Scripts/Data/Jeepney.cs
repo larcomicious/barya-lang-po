@@ -14,7 +14,19 @@ public class Jeepney // data container for jeepney
     public string Name;
     public int OperatingBudget;
 
-    public JeepCondition Condition;
+    private float ConditionValue;
+    public float DegradeChance;
+    public JeepCondition Condition
+    {
+        get
+        {
+            if (ConditionValue > 80f) return JeepCondition.Excellent;
+            if (ConditionValue > 60f) return JeepCondition.Good;
+            if (ConditionValue > 40f) return JeepCondition.Fair;
+            if (ConditionValue > 20f) return JeepCondition.Poor;
+            return JeepCondition.Critical;
+        }
+    }
 
     public Driver AssignedDriver;
 
@@ -24,7 +36,6 @@ public class Jeepney // data container for jeepney
 
     public int CurrentEarnings { get; private set; }
 
-    public float DegradeChance;
 
     public Jeepney(string id, string name)
     {
@@ -33,16 +44,18 @@ public class Jeepney // data container for jeepney
 
         OperatingBudget = 500;
 
-        Condition = JeepCondition.Good;
+        // Condition = JeepCondition.Good;
 
         EarningsChance = 1.0f;
 
         CurrentEarnings = 0;
 
-        DegradeChance = 0.1f;
+        DegradeChance = 2.5f;
 
         EarningsVarianceMin = -5;
         EarningsVarianceMax = 5;
+
+        ConditionValue = 100f;
     }
 
     public void GenerateIncome()
@@ -65,17 +78,22 @@ public class Jeepney // data container for jeepney
 
     public void DegradeJeep()
     {
-        float randomFactor = UnityEngine.Random.Range(0, 10);
-
-        if (((int)Condition < 5) && randomFactor/10.0f <= DegradeChance)
+        if (ConditionValue > 0f)
         {
-            Condition = (JeepCondition)((int) Condition + 1); // decrement condition
+            // randomFactor can determine severity, scaled by your DegradeChance modifier
+            float randomRoll = UnityEngine.Random.Range(1f, 5f);
+            float damage = randomRoll * DegradeChance;
+
+            // Subtract from the value, clamped between 0 and 100
+            ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue - damage, 0f, 100f);
         }
+
+        // Condition = (JeepCondition)(ConditionValue/5);
     }
 
     // for events
-    public void ChangeCondition(int amount) // 0 - excellent, 4 - critical
+    public void ChangeCondition(int amount)
     {
-        Condition = (JeepCondition)amount;
+        ConditionValue = amount;
     }
 }

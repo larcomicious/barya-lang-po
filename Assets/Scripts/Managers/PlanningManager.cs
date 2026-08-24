@@ -83,13 +83,13 @@ public class PlanningManager : MonoBehaviour
 
             if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
             {
-                row.Jeep.DegradeChance = 0.3f;
+                row.Jeep.DegradeChance = 5.0f;
                 row.Jeep.EarningsVarianceMin = 5;
                 row.Jeep.EarningsVarianceMax = 20;
             }
             else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
             {
-                row.Jeep.DegradeChance = 0.05f;
+                row.Jeep.DegradeChance = 0.5f;
                 row.Jeep.EarningsVarianceMin = -15;
                 row.Jeep.EarningsVarianceMax = 0;
             }
