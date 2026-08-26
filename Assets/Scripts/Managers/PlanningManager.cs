@@ -80,10 +80,12 @@ public class PlanningManager : MonoBehaviour
 
         foreach (BudgetRow row in budgetRows)
         {
-            row.Jeep.OperatingBudget = row.SelectedBudget;
-            row.Jeep.AssignedDriver.Agreement =
-                AssignDriverAgreement(row.driverAgreementDropdown.value);
+            // row.Jeep.OperatingBudget = row.SelectedBudget;
+
+            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
             row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
+            
+            
             if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
             {
                 row.Jeep.ConditionWearMultiplier = 5.0f;
@@ -97,7 +99,7 @@ public class PlanningManager : MonoBehaviour
                 row.Jeep.EarningsVarianceMax = 0;
             }
 
-            totalCost += row.Jeep.OperatingBudget;
+            // totalCost += row.Jeep.OperatingBudget;
         }
 
         int startingCapital = gameManager.Capital;
