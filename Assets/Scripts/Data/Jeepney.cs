@@ -7,12 +7,20 @@ public enum JeepCondition
     Critical
 }
 
+public enum JeepOperationBudget
+{
+    Low,
+    Medium,
+    High
+}
+
 [System.Serializable]
 public class Jeepney // data container for jeepney
 {
     public string Id;
     public string Name;
     public int OperatingBudget;
+    public JeepOperationBudget BudgetLevel;
 
     public float ConditionValue { get; private set; }
     public float ConditionWearMultiplier;
@@ -43,6 +51,7 @@ public class Jeepney // data container for jeepney
         Name = name;
 
         OperatingBudget = 500;
+        BudgetLevel = JeepOperationBudget.Medium;
 
         // Condition = JeepCondition.Good;
 

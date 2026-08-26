@@ -9,6 +9,7 @@ public class BudgetRow : MonoBehaviour
     [SerializeField] private Slider slider;
     [SerializeField] private TMP_Text valueDisplay;
     public TMP_Dropdown driverAgreementDropdown;
+    public TMP_Dropdown operationBudgetDropdown;
 
     public Jeepney Jeep { get; private set; }
 

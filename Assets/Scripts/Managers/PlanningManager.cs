@@ -83,7 +83,7 @@ public class PlanningManager : MonoBehaviour
             row.Jeep.OperatingBudget = row.SelectedBudget;
             row.Jeep.AssignedDriver.Agreement =
                 AssignDriverAgreement(row.driverAgreementDropdown.value);
-
+            row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
             if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
             {
                 row.Jeep.ConditionWearMultiplier = 5.0f;
@@ -123,6 +123,22 @@ public class PlanningManager : MonoBehaviour
                 return DriverAgreement.ProtectJeep;
             default:
                 return DriverAgreement.Balanced;
+
+        }
+    }
+
+    private JeepOperationBudget AssignOperationBudget(int index)
+    {
+        switch (index)
+        {
+            case 0:
+                return JeepOperationBudget.Low;
+            case 1:
+                return JeepOperationBudget.Medium;
+            case 2:
+                return JeepOperationBudget.High;
+            default:
+                return JeepOperationBudget.Medium;
 
         }
     }
