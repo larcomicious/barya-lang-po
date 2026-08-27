@@ -14,6 +14,7 @@ public class PlanningManager : MonoBehaviour
     [SerializeField] private TMP_Text capitalText;
     [SerializeField] private TMP_Text weekText;
     
+    private MaintenanceOption maintenanceOption;
     // private int currentWeekMaintenanceCost;
     // [SerializeField] private UIManager uiManager;
     
@@ -80,24 +81,26 @@ public class PlanningManager : MonoBehaviour
 
         foreach (BudgetRow row in budgetRows)
         {
+            row.Jeep.SetMaintenanceTier(row.SelectedTier); // save selected maintenance tier
+            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
             // row.Jeep.OperatingBudget = row.SelectedBudget;
 
-            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
-            row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
+            // row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
+            // row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
             
             
-            if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
-            {
-                row.Jeep.ConditionWearMultiplier = 5.0f;
-                row.Jeep.EarningsVarianceMin = 5;
-                row.Jeep.EarningsVarianceMax = 20;
-            }
-            else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
-            {
-                row.Jeep.ConditionWearMultiplier = 0.5f;
-                row.Jeep.EarningsVarianceMin = -15;
-                row.Jeep.EarningsVarianceMax = 0;
-            }
+            // if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
+            // {
+            //     row.Jeep.ConditionWearMultiplier = 5.0f;
+            //     row.Jeep.EarningsVarianceMin = 5;
+            //     row.Jeep.EarningsVarianceMax = 20;
+            // }
+            // else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
+            // {
+            //     row.Jeep.ConditionWearMultiplier = 0.5f;
+            //     row.Jeep.EarningsVarianceMin = -15;
+            //     row.Jeep.EarningsVarianceMax = 0;
+            // }
 
             // totalCost += row.Jeep.OperatingBudget;
         }
@@ -129,19 +132,21 @@ public class PlanningManager : MonoBehaviour
         }
     }
 
-    private JeepOperationBudget AssignOperationBudget(int index)
-    {
-        switch (index)
-        {
-            case 0:
-                return JeepOperationBudget.Low;
-            case 1:
-                return JeepOperationBudget.Medium;
-            case 2:
-                return JeepOperationBudget.High;
-            default:
-                return JeepOperationBudget.Medium;
+    private 
 
-        }
-    }
+    // private JeepOperationBudget AssignOperationBudget(int index)
+    // {
+    //     switch (index)
+    //     {
+    //         case 0:
+    //             return JeepOperationBudget.Low;
+    //         case 1:
+    //             return JeepOperationBudget.Medium;
+    //         case 2:
+    //             return JeepOperationBudget.High;
+    //         default:
+    //             return JeepOperationBudget.Medium;
+
+    //     }
+    // }
 }

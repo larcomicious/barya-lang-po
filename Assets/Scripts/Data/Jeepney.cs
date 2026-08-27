@@ -7,13 +7,13 @@ public enum JeepCondition
     Critical
 }
 
-public enum MaintenanceTier
-{
-    Minimal,
-    Basic,
-    Standard,
-    Preventative
-}
+// public enum MaintenanceTier
+// {
+//     Minimal,
+//     Basic,
+//     Standard,
+//     Preventative
+// }
 
 [System.Serializable]
 public class Jeepney // data container for jeepney
@@ -22,8 +22,7 @@ public class Jeepney // data container for jeepney
     public string Name;
     // public int OperatingBudget;
     public int MaintenanceCost;
-    public MaintenanceTier MaintenanceTier;
-
+    public MaintenanceOption MaintenanceOption;
     public float ConditionValue { get; private set; }
     public float ConditionWearMultiplier;
     public JeepCondition Condition
@@ -39,7 +38,6 @@ public class Jeepney // data container for jeepney
     }
 
     public Driver AssignedDriver;
-
     public float EarningsChance;
     public int EarningsVarianceMin;
     public int EarningsVarianceMax;
@@ -79,22 +77,47 @@ public class Jeepney // data container for jeepney
             case MaintenanceTier.Minimal:
                 MaintenanceCost = 500;
                 ConditionWearMultiplier = 1.5f;
+                EarningsVarianceMin = -10;
+                EarningsVarianceMax = 10;
                 break;
 
             case MaintenanceTier.Basic:
                 MaintenanceCost = 750;
                 ConditionWearMultiplier = 1.15f;
+                EarningsVarianceMin = -5;
+                EarningsVarianceMax = 5;
                 break;
 
             case MaintenanceTier.Standard:
                 MaintenanceCost = 1000;
                 ConditionWearMultiplier = 0.85f;
+                EarningsVarianceMin = 0;
+                EarningsVarianceMax = 10;
                 break;
 
             case MaintenanceTier.Preventative:
                 MaintenanceCost = 1500;
                 ConditionWearMultiplier = 0.6f;
+                EarningsVarianceMin = 0;
+                EarningsVarianceMax = 5;
                 break;
+        }
+    }
+
+    public string GetMaintenanceTierName()
+    {
+        switch (MaintenanceTier)
+        {
+            case MaintenanceTier.Minimal:
+                return "Minimal";
+            case MaintenanceTier.Basic:
+                return "Basic";
+            case MaintenanceTier.Standard:
+                return "Standard";
+            case MaintenanceTier.Preventative:
+                return "Preventative";
+            default:
+                return "Unknown";
         }
     }
 

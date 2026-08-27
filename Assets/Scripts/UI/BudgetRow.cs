@@ -6,14 +6,12 @@ public class BudgetRow : MonoBehaviour
 {
     [Header("UI")]
     [SerializeField] private TMP_Text jeepNameText;
-    // [SerializeField] private Slider slider;
-    [SerializeField] private Button[] maintenanceButtons;
-    [SerializeField] private TMP_Text selectedBudgetText;
+    [SerializeField] private OptionCard[] maintenanceCards;
 
-    public MaintenanceTier SelectedTier { get; private set; }
+    // public MaintenanceTier SelectedTier { get; private set; }
 
     public TMP_Dropdown driverAgreementDropdown;
-    public TMP_Dropdown operationBudgetDropdown;
+    // public TMP_Dropdown operationBudgetDropdown;
 
     public Jeepney Jeep { get; private set; }
 
@@ -58,7 +56,7 @@ public class BudgetRow : MonoBehaviour
     private void SelectMaintenanceTier(int index)
     {
         SelectedTier = (MaintenanceTier)index;
-
+        // update card
         RefreshDisplay();
     }
 
