@@ -56,4 +56,9 @@ public class GameManager1 : MonoBehaviour
         return uiDocument.rootVisualElement;
     }
 
+    public GameSessionData GetGameSession()
+    {
+        return gameSession;
+    }
+
 }

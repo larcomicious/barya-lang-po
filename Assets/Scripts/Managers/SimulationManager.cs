@@ -212,24 +212,24 @@ public class SimulationManager : MonoBehaviour
 
     private void GenerateWeeklyReport()
     {
-        // weeklyReport.BoundaryIncome = currentTotalEarnings;
-        // event expenses added as soon as events are confirmed
-        weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
-        Debug.Log($"net income {weeklyReport.NetIncome}");
-        // weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
-        weeklyReport.EndingCapital = gameManager.Capital;
+        // // weeklyReport.BoundaryIncome = currentTotalEarnings;
+        // // event expenses added as soon as events are confirmed
+        // weeklyReport.NetIncome = weeklyReport.BoundaryIncome - weeklyReport.MaintenanceExpenses - weeklyReport.EventExpenses;
+        // Debug.Log($"net income {weeklyReport.NetIncome}");
+        // // weeklyReport.EndingCapital = gameManager.Capital + weeklyReport.NetIncome;
+        // weeklyReport.EndingCapital = gameManager.Capital;
 
-        weeklyReport.FleetSnapshot.Clear();
-        foreach (Jeepney jeep in gameManager.Fleet)
-        {
-            weeklyReport.FleetSnapshot.Add(jeep);
-        }
+        // weeklyReport.FleetSnapshot.Clear();
+        // foreach (Jeepney jeep in gameManager.Fleet)
+        // {
+        //     weeklyReport.FleetSnapshot.Add(jeep);
+        // }
 
-        Debug.Log($"Boundary income: ₱{weeklyReport.BoundaryIncome}");
-        Debug.Log($"Maintenance: ₱{weeklyReport.MaintenanceExpenses}");
-        Debug.Log($"Event expenses: ₱{weeklyReport.EventExpenses}");
-        Debug.Log($"Net income: ₱{weeklyReport.NetIncome}");
-        Debug.Log($"Ending capital: ₱{weeklyReport.EndingCapital}");
-        // weekly summaries added before consequences get reflected
+        // Debug.Log($"Boundary income: ₱{weeklyReport.BoundaryIncome}");
+        // Debug.Log($"Maintenance: ₱{weeklyReport.MaintenanceExpenses}");
+        // Debug.Log($"Event expenses: ₱{weeklyReport.EventExpenses}");
+        // Debug.Log($"Net income: ₱{weeklyReport.NetIncome}");
+        // Debug.Log($"Ending capital: ₱{weeklyReport.EndingCapital}");
+        // // weekly summaries added before consequences get reflected
     }
 }

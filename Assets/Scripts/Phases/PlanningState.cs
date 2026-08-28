@@ -5,12 +5,21 @@ public class PlanningState: IGameState
 {
     private VisualTreeAsset uxmlAsset;
     private GameManager1 gameManager;
+    private VisualElement root;
 
     public PlanningState(VisualTreeAsset asset) => uxmlAsset = asset;
 
     public void EnterState(GameManager1 manager)
     {
-        throw new System.NotImplementedException();
+        Debug.Log("Entered Planning State");
+
+        if (gameManager == null) 
+            gameManager = manager;
+
+        root = gameManager.GetUIRoot();
+        root.dataSource = gameManager.GetGameSession();
+
+        Debug.Log("data source binded");
     }
 
     public void ExitState()

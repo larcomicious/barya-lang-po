@@ -1,15 +1,27 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/planning-phase-style.uss?fileID=7433441132597879392&amp;guid=a2a5790d3e2c9a641b91eec8db846393&amp;type=3#planning-phase-style"/>
-    <ui:VisualElement name="panel" class="panel" style="flex-grow: 1; background-color: rgb(101, 101, 101);">
+    <ui:VisualElement name="panel" data-source-type="GameSessionData, Assembly-CSharp" class="panel" style="flex-grow: 1; background-color: rgb(101, 101, 101);">
         <ui:VisualElement name="header" class="header" style="flex-grow: 1; align-self: stretch; justify-content: space-between; align-items: stretch; max-height: 50px; margin-left: 10px; margin-top: 10px; margin-right: 10px; margin-bottom: 10px; align-content: stretch;">
-            <ui:Label text="Capital: 0" name="capital-value" style="align-self: flex-start; align-content: flex-start; position: absolute; top: 0; left: 0; right: auto; bottom: auto;"/>
+            <ui:Label text="Capital: 0" name="capital-value" style="align-self: flex-start; align-content: flex-start; position: absolute; top: 0; left: 0; right: auto; bottom: auto;">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="Capital" binding-mode="ToTarget"/>
+                </Bindings>
+            </ui:Label>
             <ui:Label text="PLANNING PHASE" name="phase-label" style="position: absolute; top: 0; right: auto; left: auto; bottom: auto; align-self: center; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 20px;"/>
-            <ui:Label text="Week: 1" name="week-number" style="top: auto; position: absolute; right: 0; left: auto; bottom: auto; align-self: flex-end; -unity-text-align: upper-right;"/>
+            <ui:Label text="Week: 1" name="week-number" style="top: auto; position: absolute; right: 0; left: auto; bottom: auto; align-self: flex-end; -unity-text-align: upper-right;">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="CurrentWeek" binding-mode="ToTarget"/>
+                </Bindings>
+            </ui:Label>
         </ui:VisualElement>
         <ui:TabView name="TabView" style="position: relative; height: 385px; top: 0; width: 732px; left: 0; right: 0; align-self: center; display: flex; visibility: visible; align-items: stretch; margin-bottom: 13px;">
             <ui:Tab label="Jeep 1" name="jeep1-tab">
                 <ui:VisualElement name="jeep-profile" style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 202px; height: 222px; top: 26px; left: 22px;"/>
-                <ui:Label text="Driver: Juan" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;"/>
+                <ui:Label text="Driver: Juan" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Fleet[0].AssignedDriver.Name" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
                 <ui:Label text="Driver Agreement" name="agreement-label" class="content-text" style="position: absolute; top: 20px; left: 273px;"/>
                 <ui:VisualElement name="agreement-container" class="container-clear" style="flex-grow: 1; position: absolute; width: 415px; height: 86px; top: 58px; left: 275px; flex-direction: row; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; justify-content: space-between;">
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
@@ -44,6 +56,9 @@
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <Bindings>
+                    <ui:DataBinding property="label" data-source-path="Fleet[0].Name" binding-mode="ToTarget"/>
+                </Bindings>
             </ui:Tab>
             <ui:Tab label="Jeep 2" name="jeep2-tab">
                 <ui:VisualElement name="jeep-profile" style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 202px; height: 222px; top: 26px; left: 22px;"/>

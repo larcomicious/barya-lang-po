@@ -26,7 +26,7 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
             Notify();
         }
     }
-
+    [CreateProperty]
     public int Capital
     {
         get => capital;
@@ -95,7 +95,7 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
         Driver driver2 = new Driver("Driver #2");
         Driver driver3 = new Driver("Driver #3");
 
-        Jeepney jeepney1 = new Jeepney("j1", "Jeepney #1");
+        Jeepney jeepney1 = new Jeepney("j1", "Joey");
         Jeepney jeepney2 = new Jeepney("j2", "Jeepney #2");
         Jeepney jeepney3 = new Jeepney("j3", "Jeepney #3");
 
