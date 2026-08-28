@@ -1,0 +1,48 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public class GameManager1 : MonoBehaviour
+{
+    [Header("UI System References")]
+    [SerializeField] private PanelRenderer panelRenderer;
+    
+    [Header("UXML UI Layout Templates")]
+    [SerializeField] private VisualTreeAsset mainMenuUXML;
+    [SerializeField] private VisualTreeAsset planningUXML;
+    [SerializeField] private VisualTreeAsset simulationUXML;
+    [SerializeField] private VisualTreeAsset settlementUXML;
+
+    public IGameState MainMenuState { get; private set; }
+    public IGameState PlanningState { get; private set; }
+    public IGameState SimulationState { get; private set; }
+    public IGameState SettlementState { get; private set; }
+    public IGameState PauseState { get; private set; } // Implement similarly if needed
+
+    private IGameState currentState;
+
+    void Start()
+    {
+        MainMenuState = new MainMenuState(mainMenuUXML);
+        PlanningState = new PlanningState(planningUXML);
+        SimulationState = new SimulationState(simulationUXML);
+        SettlementState = new SettlementState(settlementUXML);
+
+        SwitchState(MainMenuState);
+    }
+
+    void Update()
+    {
+        currentState?.UpdateState();
+    }
+
+    public void SwitchState(IGameState newState)
+    {
+        currentState?.ExitState();
+        currentState = newState;
+
+        panelRenderer.visualTreeAsset = currentState.GetUI();
+
+        currentState.EnterState(this);
+    }
+
+}
