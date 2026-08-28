@@ -77,7 +77,7 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
         );
     }
 
-    private void InitializeGameElements()
+    public void InitializeGameElements()
     {
         currentWeek = 1;
         capital = 15000; // initial capital
@@ -99,9 +99,9 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
         Jeepney jeepney2 = new Jeepney("j2", "Jeepney #2");
         Jeepney jeepney3 = new Jeepney("j3", "Jeepney #3");
 
-        jeepney1.AssignedDriver = driver1;
-        jeepney2.AssignedDriver = driver2;
-        jeepney3.AssignedDriver = driver3;
+        jeepney1.SetDriver(driver1);
+        jeepney2.SetDriver(driver2);
+        jeepney3.SetDriver(driver3);
 
         fleet.Add(jeepney1);
         fleet.Add(jeepney2);
