@@ -22,7 +22,7 @@ public class Jeepney // data container for jeepney
     public string Name;
     // public int OperatingBudget;
     public int MaintenanceCost;
-    public MaintenanceOption MaintenanceOption;
+    public MaintenanceTier MaintenanceTier;
     public float ConditionValue { get; private set; }
     public float ConditionWearMultiplier;
     public JeepCondition Condition

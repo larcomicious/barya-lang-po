@@ -1,0 +1,219 @@
+.root {
+    flex-grow: 1;
+    padding: 16px;
+    background-color: rgb(28, 27, 25);
+}
+
+/* ---- top bar ---- */
+.top-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.stat-block {
+    align-items: flex-start;
+}
+
+.stat-block--right {
+    align-items: flex-end;
+}
+
+.label-muted {
+    font-size: 12px;
+    color: rgb(160, 158, 150);
+}
+
+.label-big {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: rgb(240, 238, 232);
+}
+
+.label-danger {
+    color: rgb(224, 90, 90);
+}
+
+.section-label {
+    font-size: 12px;
+    color: rgb(160, 158, 150);
+    margin-bottom: 8px;
+}
+
+/* ---- fleet cards ---- */
+.fleet-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.fleet-card {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 8px;
+    padding: 12px;
+    background-color: rgb(42, 41, 38);
+    border-radius: 12px;
+    border-width: 0;
+    align-items: flex-start;
+    -unity-text-align: upper-left;
+}
+
+.fleet-card:last-child {
+    margin-right: 0;
+}
+
+.fleet-card--selected {
+    border-width: 2px;
+    border-color: rgb(55, 138, 221);
+}
+
+.fleet-card--warning {
+    border-width: 1px;
+    border-color: rgb(163, 45, 45);
+}
+
+.fleet-card-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 6px;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.icon--accent {
+    background-color: rgb(55, 138, 221);
+}
+
+.icon--muted {
+    background-color: rgb(136, 135, 128);
+}
+
+.icon--danger {
+    background-color: rgb(224, 90, 90);
+}
+
+.badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.badge--accent {
+    background-color: rgba(55, 138, 221, 0.2);
+    color: rgb(133, 183, 235);
+}
+
+.fleet-name {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(240, 238, 232);
+    margin-top: 4px;
+}
+
+.fleet-status {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.fleet-status--good {
+    color: rgb(99, 153, 34);
+}
+
+.fleet-status--fair {
+    color: rgb(186, 117, 23);
+}
+
+.fleet-status--poor {
+    color: rgb(224, 90, 90);
+}
+
+.fleet-driver {
+    font-size: 12px;
+    color: rgb(160, 158, 150);
+    margin-top: 2px;
+}
+
+/* ---- decisions ---- */
+.decisions-list {
+    margin-bottom: 16px;
+}
+
+.decision-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: rgb(42, 41, 38);
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.decision-label {
+    font-size: 13px;
+    color: rgb(240, 238, 232);
+}
+
+.choice-group {
+    flex-direction: row;
+}
+
+.choice-btn {
+    font-size: 11px;
+    padding: 6px 10px;
+    margin-left: 6px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    color: rgb(200, 198, 190);
+}
+
+.choice-btn--active {
+    background-color: rgba(55, 138, 221, 0.15);
+    border-color: rgb(55, 138, 221);
+    color: rgb(133, 183, 235);
+}
+
+/* ---- emergency reserve ---- */
+.reserve-banner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: rgba(186, 117, 23, 0.15);
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+
+.reserve-label {
+    font-size: 13px;
+    color: rgb(230, 170, 80);
+}
+
+.reserve-value {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(230, 170, 80);
+}
+
+/* ---- start week ---- */
+.start-week-btn {
+    background-color: rgb(240, 238, 232);
+    color: rgb(28, 27, 25);
+    -unity-font-style: bold;
+    font-size: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    border-width: 0;
+}
+
+.start-week-btn:hover {
+    background-color: rgb(220, 218, 212);
+}

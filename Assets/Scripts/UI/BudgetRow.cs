@@ -25,7 +25,7 @@ public class BudgetRow : MonoBehaviour
 
         // slider.value = Jeep.OperatingBudget;
 
-        SelectedTier = Jeep.MaintenanceTier;
+        // SelectedTier = Jeep.MaintenanceTier;
 
         RefreshDisplay();
         SetupButtons();
@@ -43,19 +43,19 @@ public class BudgetRow : MonoBehaviour
 
     private void SetupButtons()
     {
-        for (int i = 0; i < maintenanceButtons.Length; i++)
-        {
-            int index = i;
+        // for (int i = 0; i < maintenanceButtons.Length; i++)
+        // {
+        //     int index = i;
 
-            maintenanceButtons[i].onClick.RemoveAllListeners();
-            maintenanceButtons[i].onClick.AddListener(() => SelectMaintenanceTier(index)
-            );
-        }
+        //     maintenanceButtons[i].onClick.RemoveAllListeners();
+        //     maintenanceButtons[i].onClick.AddListener(() => SelectMaintenanceTier(index)
+        //     );
+        // }
     }
 
     private void SelectMaintenanceTier(int index)
     {
-        SelectedTier = (MaintenanceTier)index;
+        // SelectedTier = (MaintenanceTier)index;
         // update card
         RefreshDisplay();
     }

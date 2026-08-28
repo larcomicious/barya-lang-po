@@ -1,0 +1,90 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="PlanningPhase.uss" />
+
+    <ui:VisualElement name="root" class="root">
+
+        <!-- Top bar: capital vs remaining -->
+        <ui:VisualElement name="top-bar" class="top-bar">
+            <ui:VisualElement class="stat-block">
+                <ui:Label text="Week 4 · capital" class="label-muted" />
+                <ui:Label text="₱15,000" name="capital-value" class="label-big" />
+            </ui:VisualElement>
+            <ui:VisualElement class="stat-block stat-block--right">
+                <ui:Label text="Remaining after plan" class="label-muted" />
+                <ui:Label text="₱3,800" name="remaining-value" class="label-big label-danger" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Fleet section -->
+        <ui:Label text="Fleet — select a jeepney to plan for it" class="section-label" />
+        <ui:VisualElement name="fleet-row" class="fleet-row">
+
+            <ui:Button name="jeepney-1" class="fleet-card fleet-card--selected">
+                <ui:VisualElement class="fleet-card-header">
+                    <ui:VisualElement class="icon icon--accent" />
+                    <ui:Label text="Selected" class="badge badge--accent" />
+                </ui:VisualElement>
+                <ui:Label text="Jeepney 1" class="fleet-name" />
+                <ui:Label text="Good" class="fleet-status fleet-status--good" />
+                <ui:Label text="Driver: Ka Emil" class="fleet-driver" />
+            </ui:Button>
+
+            <ui:Button name="jeepney-2" class="fleet-card">
+                <ui:VisualElement class="icon icon--muted" />
+                <ui:Label text="Jeepney 2" class="fleet-name" />
+                <ui:Label text="Fair — brakes worn" class="fleet-status fleet-status--fair" />
+                <ui:Label text="Driver: Aling Cora" class="fleet-driver" />
+            </ui:Button>
+
+            <ui:Button name="jeepney-3" class="fleet-card fleet-card--warning">
+                <ui:VisualElement class="icon icon--danger" />
+                <ui:Label text="Jeepney 3" class="fleet-name" />
+                <ui:Label text="Poor — engine risk" class="fleet-status fleet-status--poor" />
+                <ui:Label text="Driver: unassigned" class="fleet-driver" />
+            </ui:Button>
+
+        </ui:VisualElement>
+
+        <!-- Decisions section -->
+        <ui:Label text="Decisions for Jeepney 1" name="decisions-title" class="section-label" />
+        <ui:VisualElement name="decisions-list" class="decisions-list">
+
+            <ui:VisualElement class="decision-row">
+                <ui:Label text="Maintenance" class="decision-label" />
+                <ui:VisualElement class="choice-group">
+                    <ui:Button text="Skip" class="choice-btn" />
+                    <ui:Button text="Tune-up ₱1,500" class="choice-btn choice-btn--active" />
+                    <ui:Button text="Overhaul ₱4,000" class="choice-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="decision-row">
+                <ui:Label text="Boundary arrangement" class="decision-label" />
+                <ui:VisualElement class="choice-group">
+                    <ui:Button text="Standard ₱800/day" class="choice-btn choice-btn--active" />
+                    <ui:Button text="Lower ₱600/day" class="choice-btn" />
+                    <ui:Button text="Push ₱1,000/day" class="choice-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="decision-row">
+                <ui:Label text="Compliance contribution" class="decision-label" />
+                <ui:VisualElement class="choice-group">
+                    <ui:Button text="Skip this week" class="choice-btn" />
+                    <ui:Button text="Contribute ₱2,000" class="choice-btn choice-btn--active" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <!-- Emergency reserve banner -->
+        <ui:VisualElement name="reserve-banner" class="reserve-banner">
+            <ui:Label text="Emergency reserve — leave untouched" class="reserve-label" />
+            <ui:Label text="₱3,800" name="reserve-value" class="reserve-value" />
+        </ui:VisualElement>
+
+        <!-- Start week -->
+        <ui:Button text="Start the week" name="start-week-btn" class="start-week-btn" />
+
+    </ui:VisualElement>
+</ui:UXML>

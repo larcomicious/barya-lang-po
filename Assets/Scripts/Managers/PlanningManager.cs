@@ -71,48 +71,48 @@ public class PlanningManager : MonoBehaviour
     // }
     public void UpdateHeader()
     {
-        weekText.text = $"Week {gameManager.CurrentWeek}";
-        capitalText.text = $"Captial: ₱{gameManager.Capital}";
+        // weekText.text = $"Week {gameManager.CurrentWeek}";
+        // capitalText.text = $"Captial: ₱{gameManager.Capital}";
     }
 
     public void OnConfirmPlan()
     {
-        int totalCost = 0;
+        // int totalCost = 0;
 
-        foreach (BudgetRow row in budgetRows)
-        {
-            row.Jeep.SetMaintenanceTier(row.SelectedTier); // save selected maintenance tier
-            row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
-            // row.Jeep.OperatingBudget = row.SelectedBudget;
+        // foreach (BudgetRow row in budgetRows)
+        // {
+        //     row.Jeep.SetMaintenanceTier(row.SelectedTier); // save selected maintenance tier
+        //     row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
+        //     // row.Jeep.OperatingBudget = row.SelectedBudget;
 
-            // row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
-            // row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
+        //     // row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
+        //     // row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
             
             
-            // if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
-            // {
-            //     row.Jeep.ConditionWearMultiplier = 5.0f;
-            //     row.Jeep.EarningsVarianceMin = 5;
-            //     row.Jeep.EarningsVarianceMax = 20;
-            // }
-            // else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
-            // {
-            //     row.Jeep.ConditionWearMultiplier = 0.5f;
-            //     row.Jeep.EarningsVarianceMin = -15;
-            //     row.Jeep.EarningsVarianceMax = 0;
-            // }
+        //     // if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
+        //     // {
+        //     //     row.Jeep.ConditionWearMultiplier = 5.0f;
+        //     //     row.Jeep.EarningsVarianceMin = 5;
+        //     //     row.Jeep.EarningsVarianceMax = 20;
+        //     // }
+        //     // else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
+        //     // {
+        //     //     row.Jeep.ConditionWearMultiplier = 0.5f;
+        //     //     row.Jeep.EarningsVarianceMin = -15;
+        //     //     row.Jeep.EarningsVarianceMax = 0;
+        //     // }
 
-            // totalCost += row.Jeep.OperatingBudget;
-        }
+        //     // totalCost += row.Jeep.OperatingBudget;
+        // }
 
-        int startingCapital = gameManager.Capital;
+        // int startingCapital = gameManager.Capital;
 
-        gameManager.ChangeCapital(-totalCost);
+        // gameManager.ChangeCapital(-totalCost);
 
-        Debug.Log($"Maintenance cost: ₱{totalCost}");
-        Debug.Log($"Capital after planning: ₱{gameManager.Capital}");
+        // Debug.Log($"Maintenance cost: ₱{totalCost}");
+        // Debug.Log($"Capital after planning: ₱{gameManager.Capital}");
 
-        gameManager.OnPlanningConfirmed(startingCapital, totalCost);
+        // gameManager.OnPlanningConfirmed(startingCapital, totalCost);
     }
 
     private DriverAgreement AssignDriverAgreement(int index)
@@ -131,8 +131,6 @@ public class PlanningManager : MonoBehaviour
 
         }
     }
-
-    private 
 
     // private JeepOperationBudget AssignOperationBudget(int index)
     // {
