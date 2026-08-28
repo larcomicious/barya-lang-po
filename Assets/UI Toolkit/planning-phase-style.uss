@@ -1,3 +1,115 @@
 :root {
+}
 
+.header {
+}
+
+.unity-text-element {
+    color: rgb(217, 214, 206);
+}
+
+.unity-tab {
+    color: rgb(0, 0, 0);
+    background-color: rgb(231, 219, 189);
+    border-left-color: rgb(112, 88, 69);
+    border-right-color: rgb(112, 88, 69);
+    border-top-color: rgb(112, 88, 69);
+    border-bottom-color: rgb(112, 88, 69);
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-bottom-width: 4px;
+    border-left-width: 4px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    height: 100px;
+    min-height: 345px;
+}
+
+.unity-tab-view__header-container {
+    color: rgb(0, 0, 0);
+    margin-left: 10px;
+    margin-top: 10px;
+}
+
+.unity-tab__header-label {
+    color: rgb(0, 0, 0);
+    background-color: rgba(255, 255, 255, 0);
+}
+
+.unity-tab__header {
+    background-color: rgb(231, 219, 189);
+    border-left-color: rgb(112, 88, 69);
+    border-right-color: rgb(112, 88, 69);
+    border-top-color: rgb(112, 88, 69);
+    border-bottom-color: rgb(112, 88, 69);
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-bottom-width: 0;
+    border-left-width: 4px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.unity-tab__header:hover {
+    scale: 1.1;
+}
+
+.unity-tab__header:checked:hover {
+    scale: 1.1;
+}
+
+
+.unity-tab__header:checked {
+    scale: 1;
+    background-color: rgb(241, 234, 214);
+    border-left-color: rgb(112, 88, 69);
+    border-right-color: rgb(112, 88, 69);
+    border-top-color: rgb(112, 88, 69);
+    border-bottom-color: rgb(112, 88, 69);
+}
+
+.unity-tab-view__content-container {
+}
+
+.content-text {
+    font-size: 16px;
+    -unity-font-style: normal;
+    color: rgb(0, 0, 0);
+}
+
+.container-clear {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.agreement-card {
+    margin-right: 5px;
+    margin-left: 5px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    justify-content: center;
+    align-content: flex-start;
+    align-items: center;
+}
+
+.unity-button {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    background-color: rgb(112, 88, 69);
+    border-left-color: rgb(74, 58, 46);
+    border-right-color: rgb(74, 58, 46);
+    border-top-color: rgb(74, 58, 46);
+    border-bottom-color: rgb(74, 58, 46);
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    color: rgb(217, 214, 206);
 }
