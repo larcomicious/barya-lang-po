@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 public class GameManager1 : MonoBehaviour
 {
     [Header("UI System References")]
-    [SerializeField] private PanelRenderer panelRenderer;
+    [SerializeField] private UIDocument uiDocument;
     
     [Header("UXML UI Layout Templates")]
     [SerializeField] private VisualTreeAsset mainMenuUXML;
@@ -40,9 +40,14 @@ public class GameManager1 : MonoBehaviour
         currentState?.ExitState();
         currentState = newState;
 
-        panelRenderer.visualTreeAsset = currentState.GetUI();
+        uiDocument.visualTreeAsset = currentState.GetUI();
 
         currentState.EnterState(this);
+    }
+
+    public VisualElement GetUIRoot()
+    {
+        return uiDocument.rootVisualElement;
     }
 
 }

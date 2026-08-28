@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 public class PlanningState: IGameState
 {
     private VisualTreeAsset uxmlAsset;
+    private GameManager1 gameManager;
 
     public PlanningState(VisualTreeAsset asset) => uxmlAsset = asset;
 
