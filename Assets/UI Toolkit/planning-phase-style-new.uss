@@ -109,25 +109,30 @@
     border-top-right-radius: 8px;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
+    padding-bottom: 4px;
+    padding-top: 0;
+    padding-right: 4px;
+    padding-left: 4px;
 }
 
 .decision-title {
-    font-size: 18px;
+    font-size: 15px;
     -unity-font-style: bold;
     color: rgb(74, 58, 46);
-    margin-bottom: 4px;
+    margin-bottom: 0;
 }
 
 .decision-description {
     font-size: 13px;
     color: rgb(95, 88, 79);
     margin-bottom: 12px;
+    margin-top: -3px;
 }
 
 .fleet-section {
     flex-grow: 1;
     min-height: 0;
-    margin-bottom: 18px;
+    margin-bottom: 0;
 }
 
 .fleet-tabs {
@@ -300,6 +305,7 @@
 .jeepney-decisions {
     flex-direction: column;
     flex-grow: 1;
+    margin-bottom: 60px;
 }
 
 .option-group {

@@ -25,9 +25,6 @@
                 <ui:Label name="fleet-section-title" text="FLEET" enabled="false" class="section-title" style="position: absolute;"/>
                 <ui:TabView name="fleet-tabs" class="fleet-tabs" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(231, 219, 189, 0);">
                     <ui:Tab name="jeepney-tab-1" label="Jeepney #1" class="jeepney-tab">
-                        <Bindings>
-                            <ui:DataBinding property="label" data-source-path="Fleet[0].Name" binding-mode="ToTarget"/>
-                        </Bindings>
                         <ui:VisualElement name="jeepney-content-1" class="jeepney-content">
                             <ui:VisualElement name="jeepney-overview-1" class="jeepney-overview">
                                 <ui:Label name="jeepney-name-1" text="Jeepney Name" class="jeepney-name">
@@ -80,9 +77,6 @@
                         </ui:VisualElement>
                     </ui:Tab>
                     <ui:Tab name="jeepney-tab-2" label="Jeepney #2" class="jeepney-tab">
-                        <Bindings>
-                            <ui:DataBinding property="label" data-source-path="Fleet[1].Name" binding-mode="ToTarget"/>
-                        </Bindings>
                         <ui:VisualElement name="jeepney-content-2" class="jeepney-content">
                             <ui:VisualElement name="jeepney-overview-2" class="jeepney-overview">
                                 <ui:Label name="jeepney-name-2" text="Jeepney Name" class="jeepney-name">
@@ -135,9 +129,6 @@
                         </ui:VisualElement>
                     </ui:Tab>
                     <ui:Tab name="jeepney-tab-3" label="Jeepney #3" class="jeepney-tab">
-                        <Bindings>
-                            <ui:DataBinding property="label" data-source-path="Fleet[2].Name" binding-mode="ToTarget"/>
-                        </Bindings>
                         <ui:VisualElement name="jeepney-content-3" class="jeepney-content">
                             <ui:VisualElement name="jeepney-overview-3" class="jeepney-overview">
                                 <ui:Label name="jeepney-name-3" text="Jeepney Name" class="jeepney-name">
@@ -190,6 +181,7 @@
                         </ui:VisualElement>
                     </ui:Tab>
                 </ui:TabView>
+                <ui:Button text="Confirm Plan" name="plan-confirm-button" class="action-button" style="position: absolute; top: 292px; left: 590px;"/>
             </ui:VisualElement>
             <ui:VisualElement name="planning-summary" class="planning-section planning-summary" style="visibility: hidden; display: none;">
                 <ui:Label name="summary-title" text="WEEKLY PLAN SUMMARY" class="section-title summary-title"/>

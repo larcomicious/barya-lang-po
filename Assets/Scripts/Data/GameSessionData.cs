@@ -91,13 +91,13 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
     // note to self: outsource this somtime in the future! probably via .asset files or import files like json
     private void CreateFleet()
     {
-        Driver driver1 = new Driver("Driver #1");
-        Driver driver2 = new Driver("Driver #2");
-        Driver driver3 = new Driver("Driver #3");
+        Driver driver1 = new Driver("Mang Tani");
+        Driver driver2 = new Driver("Aling Cora");
+        Driver driver3 = new Driver("Ka Noel");
 
-        Jeepney jeepney1 = new Jeepney("j1", "Joey");
-        Jeepney jeepney2 = new Jeepney("j2", "Jeepney #2");
-        Jeepney jeepney3 = new Jeepney("j3", "Jeepney #3");
+        Jeepney jeepney1 = new Jeepney("j1", "Bulalakaw");
+        Jeepney jeepney2 = new Jeepney("j2", "Bagsik Prime");
+        Jeepney jeepney3 = new Jeepney("j3", "Jeeperson");
 
         jeepney1.SetDriver(driver1);
         jeepney2.SetDriver(driver2);
