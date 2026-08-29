@@ -14,7 +14,7 @@
                 </Bindings>
             </ui:Label>
         </ui:VisualElement>
-        <ui:TabView name="TabView" style="position: relative; height: 385px; top: 0; width: 732px; left: 0; right: 0; align-self: center; display: flex; visibility: visible; align-items: stretch; margin-bottom: 13px;">
+        <ui:TabView name="tabview" style="position: relative; height: 385px; top: 0; width: 732px; left: 0; right: 0; align-self: center; display: flex; visibility: visible; align-items: stretch; margin-bottom: 13px;">
             <ui:Tab label="Jeep 1" name="jeep1-tab">
                 <ui:VisualElement name="jeep-profile" style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 202px; height: 222px; top: 26px; left: 22px;"/>
                 <ui:Label text="Driver: Juan" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;">
@@ -25,7 +25,7 @@
                 <ui:Label text="Driver Agreement" name="agreement-label" class="content-text" style="position: absolute; top: 20px; left: 273px;"/>
                 <ui:VisualElement name="agreement-container" class="container-clear" style="flex-grow: 1; position: absolute; width: 415px; height: 86px; top: 58px; left: 275px; flex-direction: row; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; justify-content: space-between;">
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
-                        <ui:Label text="Label" class="content-text"/>
+                        <ui:Label text="Label" name="Label" class="content-text"/>
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
@@ -62,11 +62,15 @@
             </ui:Tab>
             <ui:Tab label="Jeep 2" name="jeep2-tab">
                 <ui:VisualElement name="jeep-profile" style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 202px; height: 222px; top: 26px; left: 22px;"/>
-                <ui:Label text="Driver: Pedro" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;"/>
+                <ui:Label text="Driver: Juan" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Fleet[1].AssignedDriver.Name" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
                 <ui:Label text="Driver Agreement" name="agreement-label" class="content-text" style="position: absolute; top: 20px; left: 273px;"/>
                 <ui:VisualElement name="agreement-container" class="container-clear" style="flex-grow: 1; position: absolute; width: 415px; height: 86px; top: 58px; left: 275px; flex-direction: row; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; justify-content: space-between;">
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
-                        <ui:Label text="Label" class="content-text"/>
+                        <ui:Label text="Label" name="Label" class="content-text"/>
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
@@ -97,14 +101,21 @@
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <Bindings>
+                    <ui:DataBinding property="label" data-source-path="Fleet[1].Name" binding-mode="ToTarget"/>
+                </Bindings>
             </ui:Tab>
             <ui:Tab label="Jeep 3" name="jeep3-tab">
                 <ui:VisualElement name="jeep-profile" style="flex-grow: 1; background-color: rgb(255, 255, 255); position: absolute; width: 202px; height: 222px; top: 26px; left: 22px;"/>
-                <ui:Label text="Driver: Andre" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;"/>
+                <ui:Label text="Driver: Juan" name="driver-name" class="content-text" style="position: absolute; top: 265px; left: 27px;">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Fleet[2].AssignedDriver.Name" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
                 <ui:Label text="Driver Agreement" name="agreement-label" class="content-text" style="position: absolute; top: 20px; left: 273px;"/>
                 <ui:VisualElement name="agreement-container" class="container-clear" style="flex-grow: 1; position: absolute; width: 415px; height: 86px; top: 58px; left: 275px; flex-direction: row; margin-top: 5px; margin-right: 5px; margin-bottom: 5px; margin-left: 5px; justify-content: space-between;">
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
-                        <ui:Label text="Label" class="content-text"/>
+                        <ui:Label text="Label" name="Label" class="content-text"/>
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="agreement-option" class="agreement-card" style="flex-grow: 1; width: 87px; background-color: rgb(255, 255, 255);">
@@ -135,7 +146,11 @@
                         <ui:Button text="Button" class="content-text"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <Bindings>
+                    <ui:DataBinding property="label" data-source-path="Fleet[2].Name" binding-mode="ToTarget"/>
+                </Bindings>
             </ui:Tab>
         </ui:TabView>
+        <ui:VisualElement name="summary-page" style="flex-grow: 1; position: absolute;"/>
     </ui:VisualElement>
 </ui:UXML>

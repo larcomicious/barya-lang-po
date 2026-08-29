@@ -6870,7 +6870,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager1
   uiDocument: {fileID: 823256448}
   mainMenuUXML: {fileID: 9197481963319205126, guid: b46ff568e840a6f41901c4f426e030eb, type: 3}
-  planningUXML: {fileID: 9197481963319205126, guid: dc3d61bb138838e4e8edf3f8f0e05831, type: 3}
+  planningUXML: {fileID: 9197481963319205126, guid: 1491298db20f32b499baf03c75f8c67d, type: 3}
   simulationUXML: {fileID: 9197481963319205126, guid: ab7cb34cd2d127c4c99e59534b3e2e98, type: 3}
   settlementUXML: {fileID: 9197481963319205126, guid: 2fc47ad0f6d147e44ac02ce8cc3e4be5, type: 3}
 --- !u!4 &1867182268
