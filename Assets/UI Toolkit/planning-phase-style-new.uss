@@ -317,12 +317,16 @@
     margin-top: -9px;
 }
 
+.driver-agreement-options,
+.maintenance-options {
+    width: 100%;
+}
+
 .option-card {
     flex-grow: 1;
-    min-width: auto;
-    min-height: auto;
+    min-width: 0;
+    min-height: 50px;
     margin-right: 4px;
-    margin-bottom: 0;
     padding-left: 8px;
     padding-right: 8px;
     padding-top: 8px;
@@ -345,10 +349,8 @@
     border-top-right-radius: 7px;
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
-    max-height: none;
-    max-width: none;
-    width: auto;
     white-space: nowrap;
+    margin-left: 4px;
 }
 
 .option-card:hover {
@@ -367,11 +369,11 @@
     border-right-color: rgb(74, 58, 46);
     border-top-color: rgb(74, 58, 46);
     border-bottom-color: rgb(74, 58, 46);
-    border-left-width: 4px;
-    border-right-width: 4px;
-    border-top-width: 4px;
-    border-bottom-width: 4px;
-    scale: 1.02;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    /* scale: 1.02; */
 }
 
 .option-card:checked:hover {
