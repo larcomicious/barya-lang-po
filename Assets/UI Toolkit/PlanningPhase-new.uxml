@@ -1,7 +1,7 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI%20Toolkit/planning-phase-style-new.uss?fileID=7433441132597879392&amp;guid=3392bbdcd136cc2459e97c20a79b7a5f&amp;type=3#planning-phase-style-new"/>
     <ui:VisualElement name="planning-root" data-source-type="GameSessionData, Assembly-CSharp" class="planning-root" style="padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px;">
-        <ui:VisualElement name="planning-header" class="planning-header" style="margin-bottom: 10px;">
+        <ui:VisualElement name="planning-header" class="planning-header">
             <ui:VisualElement name="header-capital" class="header-section header-capital">
                 <ui:Label name="capital-label" text="Capital" class="header-label header-capital-label">
                     <Bindings>
@@ -21,10 +21,9 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="planning-content" class="planning-content">
-            <ui:VisualElement name="planning-decision-view" class="planning-view planning-decision-view">
+            <ui:VisualElement name="planning-decision-view" class="planning-view planning-decision-view" style="display: flex;">
                 <ui:VisualElement name="fleet-section" class="planning-section fleet-section">
-                    <ui:Label name="fleet-section-title" text="FLEET" enabled="false" class="section-title" style="position: absolute;"/>
-                    <ui:TabView name="fleet-tabs" class="fleet-tabs" style="border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 0; background-color: rgba(231, 219, 189, 0);">
+                    <ui:TabView name="fleet-tabs" class="fleet-tabs">
                         <ui:Tab name="jeepney-tab-1" label="Jeepney #1" class="jeepney-tab">
                             <ui:VisualElement name="jeepney-content-1" class="jeepney-content">
                                 <ui:VisualElement name="jeepney-overview-1" class="jeepney-overview">

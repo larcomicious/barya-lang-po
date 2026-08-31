@@ -75,6 +75,18 @@
     color: rgb(241, 234, 214);
 }
 
+.planning-view {
+    flex-grow: 1;
+}
+
+.planning-confirmation-view {
+    display: none;
+}
+
+.planning-decision-view {
+    display: flex;
+}
+
 .planning-content {
     flex-grow: 1;
     flex-direction: column;
@@ -138,11 +150,11 @@
 .fleet-tabs {
     flex-grow: 1;
     min-height: 0;
-    background-color: rgb(231, 219, 189);
-    border-left-color: rgb(112, 88, 69);
-    border-right-color: rgb(112, 88, 69);
-    border-top-color: rgb(112, 88, 69);
-    border-bottom-color: rgb(112, 88, 69);
+    background-color: rgba(231, 219, 189, 0);
+    border-left-color: rgba(112, 88, 69, 0);
+    border-right-color: rgba(112, 88, 69, 0);
+    border-top-color: rgba(112, 88, 69, 0);
+    border-bottom-color: rgba(112, 88, 69, 0);
     border-left-width: 4px;
     border-right-width: 4px;
     border-top-width: 4px;
@@ -373,7 +385,6 @@
     border-right-width: 2px;
     border-top-width: 2px;
     border-bottom-width: 2px;
-    /* scale: 1.02; */
 }
 
 .option-card:checked:hover {
