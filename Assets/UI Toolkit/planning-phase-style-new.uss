@@ -35,10 +35,10 @@
 .header-section {
     justify-content: center;
     align-items: center;
-    padding-top: 0;
-    padding-right: 0;
-    padding-bottom: 0;
     padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .header-capital {
@@ -79,12 +79,18 @@
     flex-grow: 1;
 }
 
-.planning-confirmation-view {
-    display: none;
-}
-
 .planning-decision-view {
     display: flex;
+}
+
+.planning-confirmation-view {
+    display: none;
+    flex-direction: column;
+    flex-grow: 1;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
 .planning-content {
@@ -104,10 +110,27 @@
     margin-bottom: 10px;
 }
 
+.decision-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(74, 58, 46);
+    margin-bottom: 0;
+}
+
+.decision-description {
+    font-size: 13px;
+    color: rgb(95, 88, 79);
+    margin-top: -3px;
+    margin-bottom: 12px;
+}
+
 .decision-section {
     flex-direction: column;
     margin-bottom: 20px;
-    padding: 14px;
+    padding-left: 4px;
+    padding-right: 4px;
+    padding-top: 0;
+    padding-bottom: 4px;
     background-color: rgb(241, 234, 214);
     border-left-color: rgb(112, 88, 69);
     border-right-color: rgb(112, 88, 69);
@@ -121,24 +144,7 @@
     border-top-right-radius: 8px;
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
-    padding-bottom: 4px;
-    padding-top: 0;
-    padding-right: 4px;
-    padding-left: 4px;
-}
-
-.decision-title {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(74, 58, 46);
-    margin-bottom: 0;
-}
-
-.decision-description {
-    font-size: 13px;
-    color: rgb(95, 88, 79);
-    margin-bottom: 12px;
-    margin-top: -3px;
+    align-items: flex-start;
 }
 
 .fleet-section {
@@ -220,16 +226,16 @@
     background-color: rgb(241, 234, 214);
     border-top-color: rgb(112, 88, 69);
     border-top-width: 3px;
+    border-left-color: rgb(112, 88, 69);
+    border-left-width: 3px;
+    border-right-color: rgb(112, 88, 69);
+    border-right-width: 3px;
+    border-bottom-color: rgb(112, 88, 69);
+    border-bottom-width: 3px;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
     border-bottom-left-radius: 8px;
-    border-left-color: rgb(112, 88, 69);
-    border-right-color: rgb(112, 88, 69);
-    border-bottom-color: rgb(112, 88, 69);
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-left-width: 3px;
 }
 
 .jeepney-content {
@@ -244,9 +250,14 @@
 .jeepney-overview {
     flex-direction: column;
     width: 100%;
+    max-width: 30%;
     min-height: auto;
+    margin-right: 10px;
     margin-bottom: 0;
-    padding: 14px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
     background-color: rgb(231, 219, 189);
     border-left-color: rgb(112, 88, 69);
     border-right-color: rgb(112, 88, 69);
@@ -260,12 +271,6 @@
     border-top-right-radius: 7px;
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
-    margin-right: 10px;
-    padding-top: 10px;
-    padding-right: 10px;
-    padding-bottom: 10px;
-    padding-left: 10px;
-    max-width: 30%;
 }
 
 .jeepney-name {
@@ -273,13 +278,11 @@
     font-size: 22px;
     -unity-font-style: bold;
     color: rgb(74, 58, 46);
-    margin-right: 0;
 }
 
 .vehicle-status {
     flex-grow: 2;
     flex-direction: column;
-    margin-right: 0;
     max-height: 30%;
     margin-top: 60px;
 }
@@ -321,12 +324,13 @@
 }
 
 .option-group {
-    flex-direction: row;
+    flex-direction: row-reverse;
     flex-wrap: nowrap;
     width: auto;
     justify-content: space-between;
     align-content: stretch;
     margin-top: -9px;
+    align-self: center;
 }
 
 .driver-agreement-options,
@@ -336,8 +340,10 @@
 
 .option-card {
     flex-grow: 1;
+    flex-basis: 0;
     min-width: 0;
     min-height: 50px;
+    margin-left: 4px;
     margin-right: 4px;
     padding-left: 8px;
     padding-right: 8px;
@@ -362,7 +368,6 @@
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
     white-space: nowrap;
-    margin-left: 4px;
 }
 
 .option-card:hover {
@@ -399,14 +404,31 @@
     min-height: 50px;
 }
 
-.planning-summary {
-    flex-grow: 0;
-    min-height: 220px;
-    margin-top: 2px;
-    padding-left: 16px;
-    padding-right: 16px;
-    padding-top: 16px;
-    padding-bottom: 16px;
+.confirmation-header {
+    flex-direction: column;
+    margin-bottom: 14px;
+}
+
+.confirmation-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(74, 58, 46);
+    margin-bottom: 4px;
+}
+
+.confirmation-description {
+    font-size: 14px;
+    color: rgb(95, 88, 79);
+}
+
+.confirmation-panel {
+    flex-direction: column;
+    width: 100%;
+    padding-left: 14px;
+    padding-right: 14px;
+    padding-top: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
     background-color: rgb(231, 219, 189);
     border-left-color: rgb(112, 88, 69);
     border-right-color: rgb(112, 88, 69);
@@ -422,21 +444,42 @@
     border-bottom-right-radius: 8px;
 }
 
-.summary-title {
-    color: rgb(74, 58, 46);
-    margin-bottom: 12px;
+.summary-panel-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
 }
 
-.summary-content {
+.summary-panel-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(74, 58, 46);
+}
+
+.fleet-summary {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.fleet-summary-list {
     flex-direction: row;
     width: 100%;
+    flex-grow: 1;
+    align-content: flex-end;
+    align-self: center;
+    justify-content: center;
 }
 
-.summary-panel {
-    flex-direction: column;
+.summary-fleet-card {
     flex-grow: 1;
-    min-height: 120px;
-    padding: 12px;
+    flex-basis: 0;
+    flex-direction: column;
+    min-width: 0;
+    margin-right: 4px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
     background-color: rgb(241, 234, 214);
     border-left-color: rgb(112, 88, 69);
     border-right-color: rgb(112, 88, 69);
@@ -450,53 +493,96 @@
     border-top-right-radius: 7px;
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
+    margin-left: 4px;
+    min-height: -37px;
 }
 
-.fleet-summary {
-    margin-right: 8px;
+
+
+.summary-jeepney-name {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(74, 58, 46);
+    margin-bottom: 5px;
+    margin-top: 0;
+    margin-right: 0;
+    margin-left: 0;
 }
 
-.financial-summary {
-    margin-left: 8px;
+.summary-fleet-details {
+    flex-direction: column;
+    flex-grow: 1;
 }
 
-.summary-panel-title {
+.summary-detail {
+    font-size: 13px;
+    color: rgb(95, 88, 79);
+    margin-bottom: 0;
+}
+
+.summary-fleet-cost {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top-color: rgb(112, 88, 69);
+    border-top-width: 1px;
+}
+
+.summary-cost {
     font-size: 16px;
     -unity-font-style: bold;
     color: rgb(74, 58, 46);
-    margin-bottom: 8px;
 }
 
-.summary-list {
+.financial-summary {
+    flex-grow: 0;
+    min-height: 130px;
+}
+
+.financial-summary-list {
     flex-direction: column;
-    flex-grow: 1;
 }
 
 .summary-row {
     flex-direction: row;
     width: 100%;
-    min-height: 28px;
+    min-height: 30px;
     justify-content: space-between;
     align-items: center;
 }
 
 .summary-label {
-    font-size: 13px;
+    font-size: 14px;
     color: rgb(95, 88, 79);
 }
 
 .summary-value {
-    font-size: 14px;
+    font-size: 15px;
     -unity-font-style: bold;
     color: rgb(74, 58, 46);
 }
 
-.summary-row-emphasis {
-    min-height: 36px;
+.financial-divider {
+    width: 100%;
     margin-top: 6px;
-    padding-top: 6px;
+    margin-bottom: 6px;
     border-top-color: rgb(112, 88, 69);
     border-top-width: 1px;
+}
+
+.remaining-capital-row {
+    min-height: 38px;
+}
+
+.remaining-capital-row .summary-label {
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.remaining-capital-value {
+    font-size: 18px;
+    -unity-font-style: bold;
 }
 
 .planning-actions {
@@ -504,6 +590,11 @@
     width: 100%;
     justify-content: flex-end;
     margin-top: 14px;
+}
+
+.confirmation-actions {
+    margin-top: auto;
+    padding-top: 10px;
 }
 
 .action-button {
@@ -549,47 +640,6 @@
     min-width: 140px;
 }
 
-.card {
-    background-color: rgb(231, 219, 189);
-    border-left-color: rgb(112, 88, 69);
-    border-right-color: rgb(112, 88, 69);
-    border-top-color: rgb(112, 88, 69);
-    border-bottom-color: rgb(112, 88, 69);
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-top-width: 2px;
-    border-bottom-width: 2px;
-    border-top-left-radius: 7px;
-    border-top-right-radius: 7px;
-    border-bottom-left-radius: 7px;
-    border-bottom-right-radius: 7px;
-}
-
-.card-header {
-    flex-direction: row;
-    align-items: center;
-}
-
-.card-body {
-    flex-direction: column;
-}
-
-.card-footer {
-    flex-direction: row;
-}
-
-.status-positive {
-    color: rgb(74, 58, 46);
-}
-
-.status-warning {
-    color: rgb(112, 88, 69);
-}
-
-.status-critical {
-    color: rgb(74, 58, 46);
-}
-
 .primary-text {
     color: rgb(74, 58, 46);
 }
@@ -602,29 +652,16 @@
     color: rgb(128, 120, 110);
 }
 
-.panel {
-    background-color: rgb(231, 219, 189);
-    border-left-color: rgb(112, 88, 69);
-    border-right-color: rgb(112, 88, 69);
-    border-top-color: rgb(112, 88, 69);
-    border-bottom-color: rgb(112, 88, 69);
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-top-width: 2px;
-    border-bottom-width: 2px;
-    border-top-left-radius: 7px;
-    border-top-right-radius: 7px;
-    border-bottom-left-radius: 7px;
-    border-bottom-right-radius: 7px;
+.status-positive {
+    color: rgb(74, 58, 46);
 }
 
-.panel-header {
-    flex-direction: row;
-    align-items: center;
+.status-warning {
+    color: rgb(112, 88, 69);
 }
 
-.panel-content {
-    flex-direction: column;
+.status-critical {
+    color: rgb(74, 58, 46);
 }
 
 .unity-text-element {

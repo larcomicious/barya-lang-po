@@ -27,6 +27,12 @@ public class PlanningState: IGameState
     private Label plannedExpensesValue;
     private Label remainingCapitalValue;
 
+    private Label[] summaryJeepneyNames = new Label[3];
+    private Label[] summaryDrivers = new Label[3];
+    private Label[] summaryAgreements = new Label[3];
+    private Label[] summaryMaintenance = new Label[3];
+    private Label[] summaryMaintenanceCosts = new Label[3];
+
     public PlanningState(VisualTreeAsset asset) => uxmlAsset = asset;
 
     public void EnterState(GameManager1 manager)
@@ -99,6 +105,21 @@ public class PlanningState: IGameState
                 root.Q<ToggleButtonGroup>(
                     $"maintenance-options-{displayIndex}");
         }
+
+        for (int i = 0; i < 3; i++)
+        {
+            int displayIndex = i + 1;
+
+            summaryJeepneyNames[i] = root.Q<Label>($"summary-jeepney-name-{displayIndex}");
+
+            summaryDrivers[i] = root.Q<Label>($"summary-driver-{displayIndex}");
+
+            summaryAgreements[i] = root.Q<Label>($"summary-agreement-{displayIndex}");
+
+            summaryMaintenance[i] = root.Q<Label>($"summary-maintenance-{displayIndex}");
+
+            summaryMaintenanceCosts[i] = root.Q<Label>($"summary-maintenance-cost-{displayIndex}");
+        }
     } 
 
     private void BindUI()
@@ -143,26 +164,19 @@ public class PlanningState: IGameState
 
     private void OnDriverAgreementChanged(ChangeEvent<ToggleButtonGroupState> evt)
     {
-        ToggleButtonGroup group =evt.currentTarget as ToggleButtonGroup;
+        ToggleButtonGroup group = evt.currentTarget as ToggleButtonGroup;
 
         if (group == null)
             return;
 
-        int jeepneyIndex =System.Array.IndexOf(driverAgreementGroups, group);
+        int jeepneyIndex = System.Array.IndexOf(driverAgreementGroups, group);
 
         if (!IsValidFleetIndex(jeepneyIndex))
             return;
 
         int selectedIndex = -1;
-
-        for (int i = 0; i < group.childCount; i++)
-        {
-            if (group[i] is Toggle toggle && toggle.value)
-            {
-                selectedIndex = i;
-                break;
-            }
-        }
+        string value = group.value.ToString();
+        selectedIndex = value.IndexOf('1');
 
         if (selectedIndex < 0)
             return;
@@ -172,15 +186,15 @@ public class PlanningState: IGameState
         switch (selectedIndex)
         {
             case 0:
-                agreement = DriverAgreement.PushCollections;
+                agreement = DriverAgreement.ProtectJeep; // 100
                 break;
 
             case 1:
-                agreement = DriverAgreement.Balanced;
+                agreement = DriverAgreement.Balanced; // 010
                 break;
 
             case 2:
-                agreement = DriverAgreement.ProtectJeep;
+                agreement = DriverAgreement.PushCollections; // 001
                 break;
 
             default:
@@ -205,37 +219,30 @@ public class PlanningState: IGameState
             return;
 
         int selectedIndex = -1;
-
-        for (int i = 0; i < group.childCount; i++)
-        {
-            if (group[i] is Toggle toggle && toggle.value)
-            {
-                selectedIndex = i;
-                break;
-            }
-        }
+        string value = group.value.ToString();
+        selectedIndex = value.IndexOf('1');
 
         if (selectedIndex < 0)
             return;
-
+    
         MaintenanceTier tier;
 
         switch (selectedIndex)
         {
             case 0:
-                tier = MaintenanceTier.Minimal;
+                tier = MaintenanceTier.Preventative;
                 break;
 
             case 1:
-                tier = MaintenanceTier.Basic;
-                break;
-
-            case 2:
                 tier = MaintenanceTier.Standard;
                 break;
 
+            case 2:
+                tier = MaintenanceTier.Basic;
+                break;
+
             case 3:
-                tier = MaintenanceTier.Preventative;
+                tier = MaintenanceTier.Minimal;
                 break;
 
             default:
@@ -260,10 +267,6 @@ public class PlanningState: IGameState
     }
 
 
-    // ---------------------------------------------------------
-    // DRIVER AGREEMENT
-    // ---------------------------------------------------------
-
     private void SetDriverAgreement(int jeepneyIndex, DriverAgreement agreement)
     {
         if (!IsValidFleetIndex(jeepneyIndex))
@@ -286,9 +289,6 @@ public class PlanningState: IGameState
         Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Driver agreement set to {agreement}");
     }
 
-    // ---------------------------------------------------------
-    // MAINTENANCE
-    // ---------------------------------------------------------
 
     private void SetMaintenanceTier(int jeepneyIndex, MaintenanceTier tier)
     {
@@ -306,9 +306,6 @@ public class PlanningState: IGameState
         Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Maintenance tier set to {tier}");
     }
 
-    // ---------------------------------------------------------
-    // LOAD EXISTING DECISIONS
-    // ---------------------------------------------------------
 
     private void LoadCurrentDecisions()
     {
@@ -324,10 +321,6 @@ public class PlanningState: IGameState
             SetMaintenanceUI(i, jeepney.MaintenanceTier);
         }
     }
-
-    // ---------------------------------------------------------
-    // DRIVER AGREEMENT UI
-    // ---------------------------------------------------------
 
     private void SetDriverAgreementUI(int jeepneyIndex, DriverAgreement agreement)
     {
@@ -372,9 +365,6 @@ public class PlanningState: IGameState
         group.SetValueWithoutNotify(ToggleButtonGroupState.CreateFromOptions(CreateSelection(4, selectedIndex)));
     }
 
-    // ---------------------------------------------------------
-    // SUMMARY
-    // ---------------------------------------------------------
 
     private void UpdateSummary()
     {
@@ -383,42 +373,85 @@ public class PlanningState: IGameState
 
         int totalMaintenance = 0;
 
-        foreach (Jeepney jeepney in session.Fleet)
+        for (int i = 0; i < session.Fleet.Count && i < 3; i++)
         {
-            totalMaintenance += jeepney.MaintenanceCost;
-        }
+            Jeepney jeepney = session.Fleet[i];
 
-        int remainingCapital =
-            session.Capital - totalMaintenance;
+            totalMaintenance += jeepney.MaintenanceCost;
+
+            if (summaryJeepneyNames[i] != null)
+            {
+                summaryJeepneyNames[i].text = jeepney.Name;
+            }
+
+            if (summaryDrivers[i] != null)
+            {
+                string driverName = jeepney.AssignedDriver != null ? jeepney.AssignedDriver.Name : "Unassigned";
+
+                summaryDrivers[i].text = $"Driver: {driverName}";
+            }
+
+            if (summaryAgreements[i] != null)
+            {
+                string agreement = jeepney.AssignedDriver != null ? GetDriverAgreementName(jeepney.AssignedDriver.Agreement) : "N/A";
+
+                summaryAgreements[i].text = $"Agreement: {agreement}";
+            }
+
+            if (summaryMaintenance[i] != null)
+            {
+                summaryMaintenance[i].text = $"Maintenance: {jeepney.GetMaintenanceTierName()}";
+            }
+
+            if (summaryMaintenanceCosts[i] != null)
+            {
+                summaryMaintenanceCosts[i].text = $"₱{jeepney.MaintenanceCost:N0}";
+            }
+        }
+        
+
+        int remainingCapital = session.Capital - totalMaintenance;
 
         if (startingCapitalValue != null)
         {
-            startingCapitalValue.text =
-                $"₱{session.Capital:N0}";
+            startingCapitalValue.text = $"₱{session.Capital:N0}";
         }
 
         if (plannedExpensesValue != null)
         {
-            plannedExpensesValue.text =
-                $"₱{totalMaintenance:N0}";
+            plannedExpensesValue.text = $"₱{totalMaintenance:N0}";
         }
 
         if (remainingCapitalValue != null)
         {
-            remainingCapitalValue.text =
-                $"₱{remainingCapital:N0}";
+            remainingCapitalValue.text = $"₱{remainingCapital:N0}";
         }
 
         if (remainingCapital < 0)
         {
-            remainingCapitalValue.style.color =
-                new StyleColor(Color.red);
+            remainingCapitalValue.style.color = new StyleColor(Color.red);
         }
         else
         {
-            remainingCapitalValue.style.color =
-                new StyleColor(new Color32(74, 58, 46, 255));
+            remainingCapitalValue.style.color = new StyleColor(new Color32(74, 58, 46, 255));
         }
+    }
+
+    private string GetDriverAgreementName(DriverAgreement agreement)
+    {
+        return agreement switch
+        {
+            DriverAgreement.PushCollections =>
+                "Push Collections",
+
+            DriverAgreement.Balanced =>
+                "Balanced",
+
+            DriverAgreement.ProtectJeep =>
+                "Protect Jeep",
+
+            _ => "Unknown"
+        };
     }
 
     // ---------------------------------------------------------

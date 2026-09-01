@@ -21,7 +21,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="planning-content" class="planning-content">
-            <ui:VisualElement name="planning-decision-view" class="planning-view planning-decision-view" style="display: flex;">
+            <ui:VisualElement name="planning-decision-view" class="planning-view planning-decision-view" style="display: none;">
                 <ui:VisualElement name="fleet-section" class="planning-section fleet-section">
                     <ui:TabView name="fleet-tabs" class="fleet-tabs">
                         <ui:Tab name="jeepney-tab-1" label="Jeepney #1" class="jeepney-tab">
@@ -182,35 +182,73 @@
                         </ui:Tab>
                     </ui:TabView>
                 </ui:VisualElement>
-                <ui:Button text="Confirm Plan" name="confirm-plan-button" class="action-button" style="position: absolute; top: 292px; left: 590px;"/>
+                <ui:Button text="Confirm Plan" name="confirm-plan-button" class="action-button confirm-plan-button" style="position: absolute; right: 5%; bottom: 5%;"/>
             </ui:VisualElement>
-            <ui:VisualElement name="planning-confirmation-view" class="planning-view planning-confirmation-view" style="display: none;">
-                <ui:Label name="confirmation-title" text="CONFIRM WEEKLY PLAN" class="section-title confirmation-title"/>
-                <ui:Label name="confirmation-description" text="Review your decisions before starting the week." class="decision-description"/>
-                <ui:VisualElement name="summary-content" class="summary-content">
-                    <ui:VisualElement name="fleet-summary" class="summary-panel fleet-summary">
-                        <ui:Label name="fleet-summary-title" text="Fleet Decisions" class="summary-panel-title"/>
-                        <ui:VisualElement name="fleet-summary-list" class="summary-list"/>
+            <ui:VisualElement name="planning-confirmation-view" class="planning-view planning-confirmation-view" style="display: flex;">
+                <ui:VisualElement name="confirmation-header" class="confirmation-header">
+                    <ui:Label name="confirmation-title" text="CONFIRM WEEKLY PLAN" class="confirmation-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="fleet-summary" class="confirmation-panel fleet-summary">
+                    <ui:VisualElement name="fleet-summary-header" class="summary-panel-header">
+                        <ui:Label name="fleet-summary-title" text="FLEET PLAN" class="summary-panel-title"/>
                     </ui:VisualElement>
-                    <ui:VisualElement name="financial-summary" class="summary-panel financial-summary">
-                        <ui:Label name="financial-summary-title" text="Financial Summary" class="summary-panel-title"/>
-                        <ui:VisualElement name="financial-summary-list" class="summary-list">
-                            <ui:VisualElement name="starting-capital-row" class="summary-row">
-                                <ui:Label name="starting-capital-label" text="Starting Capital" class="summary-label"/>
-                                <ui:Label name="starting-capital-value" text="₱0" class="summary-value"/>
+                    <ui:VisualElement name="fleet-summary-list" class="fleet-summary-list">
+                        <ui:VisualElement name="jeepney-summary-1" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-1" text="Jeepney #1" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-1" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-1" text="Driver: Driver #1" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-1" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-1" text="Maintenance: Standard" class="summary-detail"/>
                             </ui:VisualElement>
-                            <ui:VisualElement name="planned-expenses-row" class="summary-row">
-                                <ui:Label name="planned-expenses-label" text="Planned Expenses" class="summary-label"/>
-                                <ui:Label name="planned-expenses-value" text="₱0" class="summary-value"/>
+                            <ui:VisualElement name="summary-fleet-cost-1" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-1" text="₱1,000" class="summary-cost"/>
                             </ui:VisualElement>
-                            <ui:VisualElement name="remaining-capital-row" class="summary-row summary-row-emphasis">
-                                <ui:Label name="remaining-capital-label" text="Remaining Capital" class="summary-label"/>
-                                <ui:Label name="remaining-capital-value" text="₱0" class="summary-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="jeepney-summary-2" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-2" text="Jeepney #2" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-2" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-2" text="Driver: Driver #2" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-2" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-2" text="Maintenance: Standard" class="summary-detail"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="summary-fleet-cost-2" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-2" text="₱1,000" class="summary-cost"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="jeepney-summary-3" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-3" text="Jeepney #3" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-3" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-3" text="Driver: Driver #3" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-3" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-3" text="Maintenance: Standard" class="summary-detail"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="summary-fleet-cost-3" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-3" text="₱1,000" class="summary-cost"/>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="confirmation-actions" class="planning-actions">
+                <ui:VisualElement name="financial-summary" class="confirmation-panel financial-summary">
+                    <ui:VisualElement name="financial-summary-header" class="summary-panel-header">
+                        <ui:Label name="financial-summary-title" text="FINANCIAL SUMMARY" class="summary-panel-title"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="financial-summary-list" class="financial-summary-list">
+                        <ui:VisualElement name="starting-capital-row" class="summary-row">
+                            <ui:Label name="starting-capital-label" text="Starting Capital" class="summary-label"/>
+                            <ui:Label name="starting-capital-value" text="₱0" class="summary-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="planned-expenses-row" class="summary-row">
+                            <ui:Label name="planned-expenses-label" text="Planned Maintenance" class="summary-label"/>
+                            <ui:Label name="planned-expenses-value" text="₱0" class="summary-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="financial-divider" class="financial-divider"/>
+                        <ui:VisualElement name="remaining-capital-row" class="summary-row remaining-capital-row">
+                            <ui:Label name="remaining-capital-label" text="Remaining Capital" class="summary-label"/>
+                            <ui:Label name="remaining-capital-value" text="₱0" class="summary-value remaining-capital-value"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="confirmation-actions" class="planning-actions confirmation-actions">
                     <ui:Button name="edit-plan-button" text="EDIT PLAN" class="action-button secondary-action"/>
                     <ui:Button name="start-week-button" text="START WEEK" class="action-button primary-action"/>
                 </ui:VisualElement>
