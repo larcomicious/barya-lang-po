@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class GameManager1 : MonoBehaviour
 {
+    [Header("UI")] 
+    [SerializeField] private MainMenuUI mainMenuUI;
+
     [Header("Simulation Variables")] 
     [SerializeField] private float dayDuration;
     [SerializeField] private float numberOfDaysInWeek;
@@ -13,12 +16,15 @@ public class GameManager1 : MonoBehaviour
     public IGameState PauseState { get; private set; } // Implement similarly if needed
 
     private IGameState currentState;
-
     private GameSessionData gameSession;
 
 
     void Start()
     {
+        MainMenuState = new MainMenuState();
+        PlanningState = new PlanningState();
+        SimulationState = new SimulationState();
+
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
         gameSession.SetSimulationVariables(dayDuration, numberOfDaysInWeek);
         gameSession.InitializeGameElements();
@@ -37,6 +43,10 @@ public class GameManager1 : MonoBehaviour
         currentState = newState;
 
         currentState.EnterState(this);
+    }
+    public MainMenuUI GetMainMenuUI()
+    {
+        return mainMenuUI;
     }
 
     public GameSessionData GetGameSession()

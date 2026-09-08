@@ -7663,6 +7663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64572bf3d6bdedd49a53ed15950912be, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager1
+  mainMenuUI: {fileID: 843136096}
   dayDuration: 5
   numberOfDaysInWeek: 3
 --- !u!4 &1867182268

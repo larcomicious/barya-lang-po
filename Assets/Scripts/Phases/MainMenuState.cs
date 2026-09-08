@@ -1,37 +1,29 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class MainMenuState : IGameState
 {
     private GameManager1 gameManager;
-
-    private Button startButton;
-    private Button optionsButton;
-    private Button quitButton;
+    private MainMenuUI mainMenuUI;
 
 
     public void EnterState(GameManager1 manager)
     {
         Debug.Log("Entered Main Menu State");
 
-        if (gameManager == null) 
-            gameManager = manager;
+        gameManager = manager;
+        mainMenuUI = gameManager.GetMainMenuUI();
 
-
-        if (startButton == null)
+        if (mainMenuUI == null)
         {
-            Debug.LogError("MainMenuState: Could not find 'start-button'.");
+            Debug.LogError("MainMenuState: MainMenuUI missing.");
             return;
         }
 
-        if (quitButton == null)
-        {
-            Debug.LogError("MainMenuState: Could not find 'quit-button'.");
-            return;
-        }
+        mainMenuUI.Show();
 
-        startButton.clicked += OnStartClicked;
-        quitButton.clicked += OnQuitClicked;
+        mainMenuUI.StartButton.onClick.AddListener(OnStartClicked);
+        mainMenuUI.OptionsButton.onClick.AddListener(OnOptionsClicked);
+        mainMenuUI.QuitButton.onClick.AddListener(OnQuitClicked);
     }
 
     public void UpdateState()
@@ -42,20 +34,26 @@ public class MainMenuState : IGameState
     {
         Debug.Log("Exited Main Menu State");
 
-        // if (startButton != null)
-        //     startButton.clicked -= OnStartClicked;
+        if (mainMenuUI != null)
+        {
+            mainMenuUI.StartButton.onClick.RemoveListener(OnStartClicked);
+            mainMenuUI.OptionsButton.onClick.RemoveListener(OnOptionsClicked);
+            mainMenuUI.QuitButton.onClick.RemoveListener(OnQuitClicked);
 
-        // if (quitButton != null)
-        //     quitButton.clicked -= OnQuitClicked;
+            mainMenuUI.Hide();
+        }
 
-        // startButton = null;
-        // quitButton = null;
-        // gameManager = null;
+        mainMenuUI = null;
+        gameManager = null;
     }
 
     private void OnStartClicked()
     {
         gameManager.SwitchState(gameManager.PlanningState);
+    }
+    private void OnOptionsClicked()
+    {
+        Debug.Log("Options clicked!");
     }
 
     private void OnQuitClicked()
@@ -68,4 +66,5 @@ public class MainMenuState : IGameState
         Application.Quit();
 #endif
     }
+
 }
