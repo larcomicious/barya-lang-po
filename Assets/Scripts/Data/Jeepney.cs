@@ -14,8 +14,9 @@ public enum JeepCondition
 public class Jeepney
 {
     private string id;
-    public string Name;
-    // public int OperatingBudget;
+    private string name;
+    public string Id => id;
+    public string Name => name;
     public int MaintenanceCost;
     public MaintenanceTier MaintenanceTier;
     public float ConditionValue;
@@ -43,7 +44,7 @@ public class Jeepney
     public Jeepney(string id, string name)
     {
         this.id = id;
-        Name = name;
+        this.name = name;
 
         // OperatingBudget = 500;
         SetMaintenanceTier(MaintenanceTier.Standard);
