@@ -59,9 +59,9 @@ public class GameManager : MonoBehaviour
         Jeepney jeepney2 = new Jeepney("j2", "Jeepney #2");
         Jeepney jeepney3 = new Jeepney("j3", "Jeepney #3");
 
-        jeepney1.AssignedDriver = driver1;
-        jeepney2.AssignedDriver = driver2;
-        jeepney3.AssignedDriver = driver3;
+        // jeepney1.AssignedDriver = driver1;
+        // jeepney2.AssignedDriver = driver2;
+        // jeepney3.AssignedDriver = driver3;
 
         Fleet.Add(jeepney1);
         Fleet.Add(jeepney2);

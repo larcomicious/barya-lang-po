@@ -1,0 +1,13 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/simulation-phase-style.uss?fileID=7433441132597879392&amp;guid=5c443a5282a4b5f4dbe4cfdc7d61527b&amp;type=3#simulation-phase-style"/>
+    <ui:VisualElement name="simulation-root" data-source-type="SimulationState, Assembly-CSharp" style="flex-grow: 1;">
+        <ui:VisualElement name="simulation-header" style="flex-grow: 1;">
+            <ui:Label text="Label" name="remaining-time">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="FormattedTime" binding-mode="ToTarget" update-trigger="EveryUpdate"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="simulation-content" style="flex-grow: 1;"/>
+    </ui:VisualElement>
+</ui:UXML>

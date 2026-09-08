@@ -1,3 +1,6 @@
+using System;
+// using System.Runtime.CompilerServices;
+using UnityEngine;
 public enum JeepCondition
 {
     Excellent, 
@@ -7,23 +10,23 @@ public enum JeepCondition
     Critical
 }
 
-public enum JeepOperationBudget
+[Serializable]
+public class Jeepney
 {
-    Low,
-    Medium,
-    High
-}
-
-[System.Serializable]
-public class Jeepney // data container for jeepney
-{
-    public string Id;
-    public string Name;
-    public int OperatingBudget;
-    public JeepOperationBudget BudgetLevel;
-
-    public float ConditionValue { get; private set; }
+    private string id;
+    private string name;
+    public string Id => id;
+    public string Name => name;
+    public int MaintenanceCost;
+    public MaintenanceTier MaintenanceTier;
+    public float ConditionValue;
     public float ConditionWearMultiplier;
+    public Driver AssignedDriver;
+    public float EarningsChance;
+    public int EarningsVarianceMin;
+    public int EarningsVarianceMax;
+    public int CurrentEarnings;
+
     public JeepCondition Condition
     {
         get
@@ -32,26 +35,19 @@ public class Jeepney // data container for jeepney
             if (ConditionValue > 60f) return JeepCondition.Good;
             if (ConditionValue > 40f) return JeepCondition.Fair;
             if (ConditionValue > 20f) return JeepCondition.Poor;
+
             return JeepCondition.Critical;
         }
     }
 
-    public Driver AssignedDriver;
-
-    public float EarningsChance;
-    public int EarningsVarianceMin;
-    public int EarningsVarianceMax;
-
-    public int CurrentEarnings { get; private set; }
-
 
     public Jeepney(string id, string name)
     {
-        Id = id;
-        Name = name;
+        this.id = id;
+        this.name = name;
 
-        OperatingBudget = 500;
-        BudgetLevel = JeepOperationBudget.Medium;
+        // OperatingBudget = 500;
+        SetMaintenanceTier(MaintenanceTier.Standard);
 
         // Condition = JeepCondition.Good;
 
@@ -65,6 +61,65 @@ public class Jeepney // data container for jeepney
         EarningsVarianceMax = 5;
 
         ConditionValue = 100f;
+    }
+
+    public void SetDriver(Driver driver)
+    {
+        AssignedDriver = driver;
+    }
+
+    // prototype balancing values
+    public void SetMaintenanceTier(MaintenanceTier tier)
+    {
+        MaintenanceTier = tier;
+
+        switch (tier)
+        {
+            case MaintenanceTier.Minimal:
+                MaintenanceCost = 500;
+                ConditionWearMultiplier = 1.5f;
+                EarningsVarianceMin = -10;
+                EarningsVarianceMax = 10;
+                break;
+
+            case MaintenanceTier.Basic:
+                MaintenanceCost = 750;
+                ConditionWearMultiplier = 1.15f;
+                EarningsVarianceMin = -5;
+                EarningsVarianceMax = 5;
+                break;
+
+            case MaintenanceTier.Standard:
+                MaintenanceCost = 1000;
+                ConditionWearMultiplier = 0.85f;
+                EarningsVarianceMin = 0;
+                EarningsVarianceMax = 10;
+                break;
+
+            case MaintenanceTier.Preventative:
+                MaintenanceCost = 1500;
+                ConditionWearMultiplier = 0.6f;
+                EarningsVarianceMin = 0;
+                EarningsVarianceMax = 5;
+                break;
+        }
+    }
+
+    public string GetMaintenanceTierName()
+    {
+        switch (MaintenanceTier)
+        {
+            case MaintenanceTier.Minimal:
+                return "Minimal";
+            case MaintenanceTier.Basic:
+                return "Basic";
+            case MaintenanceTier.Standard:
+                return "Standard";
+            case MaintenanceTier.Preventative:
+                return "Preventative";
+            default:
+                return "Unknown";
+        }
     }
 
     public void GenerateIncome()
@@ -85,19 +140,25 @@ public class Jeepney // data container for jeepney
         return Earnings;
     }
 
-    public void DegradeJeep()
+    // returns amount of condition lost
+    public float DegradeJeep()
     {
-        if (ConditionValue > 0f)
-        {
-            // randomFactor can determine severity, scaled by your DegradeChance modifier
-            float randomRoll = UnityEngine.Random.Range(1f, 5f);
-            float damage = randomRoll * ConditionWearMultiplier;
+        if (ConditionValue <= 0f)
+            return 0f;
 
-            // Subtract from the value, clamped between 0 and 100
-            ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue - damage, 0f, 100f);
-        }
+        float oldValue = ConditionValue;
 
-        // Condition = (JeepCondition)(ConditionValue/5);
+        float randomRoll = UnityEngine.Random.Range(1f, 5f);
+
+        float damage = randomRoll * ConditionWearMultiplier;
+
+        ConditionValue = UnityEngine.Mathf.Clamp(
+            ConditionValue - damage,
+            0f,
+            100f
+        );
+
+        return oldValue - ConditionValue;
     }
 
     // for events
@@ -110,4 +171,12 @@ public class Jeepney // data container for jeepney
     {
         ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue + amount, 0f, 100f);
     }
+}
+
+public class JeepneySnapshot
+{
+    public string Name;
+    public float ConditionValue;
+    public JeepCondition Condition;
+    public string DriverName;
 }

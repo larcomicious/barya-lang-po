@@ -1,0 +1,258 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/planning-phase-style-new.uss?fileID=7433441132597879392&amp;guid=3392bbdcd136cc2459e97c20a79b7a5f&amp;type=3#planning-phase-style-new"/>
+    <ui:VisualElement name="planning-root" data-source-type="GameSessionData, Assembly-CSharp" class="planning-root" style="padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px;">
+        <ui:VisualElement name="planning-header" class="planning-header">
+            <ui:VisualElement name="header-capital" class="header-section header-capital">
+                <ui:Label name="capital-label" text="Capital" class="header-label header-capital-label">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="Capital" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
+            </ui:VisualElement>
+            <ui:VisualElement name="header-title" class="header-section header-title">
+                <ui:Label name="phase-title" text="PLANNING PHASE" class="phase-title"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="header-week" class="header-section header-week">
+                <ui:Label name="week-label" text="Week" class="header-label header-week-label">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="CurrentWeek" binding-mode="ToTarget"/>
+                    </Bindings>
+                </ui:Label>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="planning-content" class="planning-content">
+            <ui:VisualElement name="planning-decision-view" class="planning-view planning-decision-view" style="display: none;">
+                <ui:VisualElement name="fleet-section" class="planning-section fleet-section">
+                    <ui:TabView name="fleet-tabs" class="fleet-tabs">
+                        <ui:Tab name="jeepney-tab-1" label="Jeepney #1" class="jeepney-tab">
+                            <ui:VisualElement name="jeepney-content-1" class="jeepney-content">
+                                <ui:VisualElement name="jeepney-overview-1" class="jeepney-overview">
+                                    <ui:Label name="jeepney-name-1" text="Jeepney Name" class="jeepney-name">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="Fleet[0].Name" binding-mode="ToTarget"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:VisualElement name="vehicle-status-1" class="vehicle-status">
+                                        <ui:Label name="condition-label-1" text="Condition" class="status-label condition-label">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[0].Condition" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:ProgressBar name="condition-bar-1" title="Condition" value="100" class="condition-bar">
+                                            <Bindings>
+                                                <ui:DataBinding property="value" data-source-path="Fleet[0].ConditionValue" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:ProgressBar>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="driver-info-1" class="driver-info">
+                                        <ui:Label name="driver-label-1" text="Driver" class="status-label driver-label"/>
+                                        <ui:Label name="driver-name-1" text="Driver" class="driver-name">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[0].AssignedDriver.Name" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="jeepney-decisions-1" class="jeepney-decisions">
+                                    <ui:VisualElement name="driver-agreement-section-1" class="decision-section driver-agreement-section">
+                                        <ui:Label name="driver-agreement-title-1" text="Driver Agreement" class="decision-title"/>
+                                        <ui:Label name="driver-agreement-description-1" text="Choose how the operator and driver will handle collections." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="driver-agreement-options-1" allow-empty-selection="false" is-multiple-selection="false" class="option-group driver-agreement-options">
+                                            <ui:Button name="agreement-push-collections-1" text="Push Collections" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-balanced-1" text="Balanced" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-protect-jeep-1" text="Protect Jeep" class="option-card driver-agreement-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="maintenance-section-1" class="decision-section maintenance-section">
+                                        <ui:Label name="maintenance-title-1" text="Maintenance Budget" class="decision-title"/>
+                                        <ui:Label name="maintenance-description-1" text="Choose how much to invest in maintaining this jeepney." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="maintenance-options-1" allow-empty-selection="false" is-multiple-selection="false" class="option-group maintenance-options">
+                                            <ui:Button name="maintenance-minimal-1" text="Minimal" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-basic-1" text="Basic" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-standard-1" text="Standard" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-preventative-1" text="Preventative" class="option-card maintenance-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:Tab>
+                        <ui:Tab name="jeepney-tab-2" label="Jeepney #2" class="jeepney-tab">
+                            <ui:VisualElement name="jeepney-content-2" class="jeepney-content">
+                                <ui:VisualElement name="jeepney-overview-2" class="jeepney-overview">
+                                    <ui:Label name="jeepney-name-2" text="Jeepney Name" class="jeepney-name">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="Fleet[1].Name" binding-mode="ToTarget"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:VisualElement name="vehicle-status-2" class="vehicle-status">
+                                        <ui:Label name="condition-label-2" text="Condition" class="status-label condition-label">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[1].Condition" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:ProgressBar name="condition-bar-2" title="Condition" value="100" class="condition-bar">
+                                            <Bindings>
+                                                <ui:DataBinding property="value" data-source-path="Fleet[1].ConditionValue" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:ProgressBar>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="driver-info-2" class="driver-info">
+                                        <ui:Label name="driver-label-2" text="Driver" class="status-label driver-label"/>
+                                        <ui:Label name="driver-name-2" text="Driver" class="driver-name">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[1].AssignedDriver.Name" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="jeepney-decisions-2" class="jeepney-decisions">
+                                    <ui:VisualElement name="driver-agreement-section-2" class="decision-section driver-agreement-section">
+                                        <ui:Label name="driver-agreement-title-2" text="Driver Agreement" class="decision-title"/>
+                                        <ui:Label name="driver-agreement-description-2" text="Choose how the operator and driver will handle collections." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="driver-agreement-options-2" allow-empty-selection="false" is-multiple-selection="false" class="option-group driver-agreement-options">
+                                            <ui:Button name="agreement-push-collections-2" text="Push Collections" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-balanced-2" text="Balanced" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-protect-jeep-2" text="Protect Jeep" class="option-card driver-agreement-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="maintenance-section-2" class="decision-section maintenance-section">
+                                        <ui:Label name="maintenance-title-2" text="Maintenance Budget" class="decision-title"/>
+                                        <ui:Label name="maintenance-description-2" text="Choose how much to invest in maintaining this jeepney." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="maintenance-options-2" allow-empty-selection="false" is-multiple-selection="false" class="option-group maintenance-options">
+                                            <ui:Button name="maintenance-minimal-2" text="Minimal" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-basic-2" text="Basic" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-standard-2" text="Standard" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-preventative-2" text="Preventative" class="option-card maintenance-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:Tab>
+                        <ui:Tab name="jeepney-tab-3" label="Jeepney #3" class="jeepney-tab">
+                            <ui:VisualElement name="jeepney-content-3" class="jeepney-content">
+                                <ui:VisualElement name="jeepney-overview-3" class="jeepney-overview">
+                                    <ui:Label name="jeepney-name-3" text="Jeepney Name" class="jeepney-name">
+                                        <Bindings>
+                                            <ui:DataBinding property="text" data-source-path="Fleet[2].Name" binding-mode="ToTarget"/>
+                                        </Bindings>
+                                    </ui:Label>
+                                    <ui:VisualElement name="vehicle-status-3" class="vehicle-status">
+                                        <ui:Label name="condition-label-3" text="Condition" class="status-label condition-label">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[2].Condition" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                        <ui:ProgressBar name="condition-bar-3" title="Condition" value="100" class="condition-bar">
+                                            <Bindings>
+                                                <ui:DataBinding property="value" data-source-path="Fleet[2].ConditionValue" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:ProgressBar>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="driver-info-3" class="driver-info">
+                                        <ui:Label name="driver-label-3" text="Driver" class="status-label driver-label"/>
+                                        <ui:Label name="driver-name-3" text="Driver" class="driver-name">
+                                            <Bindings>
+                                                <ui:DataBinding property="text" data-source-path="Fleet[2].AssignedDriver.Name" binding-mode="ToTarget"/>
+                                            </Bindings>
+                                        </ui:Label>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <ui:VisualElement name="jeepney-decisions-3" class="jeepney-decisions">
+                                    <ui:VisualElement name="driver-agreement-section-3" class="decision-section driver-agreement-section">
+                                        <ui:Label name="driver-agreement-title-3" text="Driver Agreement" class="decision-title"/>
+                                        <ui:Label name="driver-agreement-description-3" text="Choose how the operator and driver will handle collections." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="driver-agreement-options-3" allow-empty-selection="false" is-multiple-selection="false" class="option-group driver-agreement-options">
+                                            <ui:Button name="agreement-push-collections-3" text="Push Collections" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-balanced-3" text="Balanced" class="option-card driver-agreement-card"/>
+                                            <ui:Button name="agreement-protect-jeep-3" text="Protect Jeep" class="option-card driver-agreement-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="maintenance-section-3" class="decision-section maintenance-section">
+                                        <ui:Label name="maintenance-title-3" text="Maintenance Budget" class="decision-title"/>
+                                        <ui:Label name="maintenance-description-3" text="Choose how much to invest in maintaining this jeepney." class="decision-description"/>
+                                        <ui:ToggleButtonGroup name="maintenance-options-3" allow-empty-selection="false" is-multiple-selection="false" class="option-group maintenance-options">
+                                            <ui:Button name="maintenance-minimal-3" text="Minimal" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-basic-3" text="Basic" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-standard-3" text="Standard" class="option-card maintenance-card"/>
+                                            <ui:Button name="maintenance-preventative-3" text="Preventative" class="option-card maintenance-card"/>
+                                        </ui:ToggleButtonGroup>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:Tab>
+                    </ui:TabView>
+                </ui:VisualElement>
+                <ui:Button text="Confirm Plan" name="confirm-plan-button" class="action-button confirm-plan-button" style="position: absolute; right: 5%; bottom: 5%;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="planning-confirmation-view" class="planning-view planning-confirmation-view" style="display: flex;">
+                <ui:VisualElement name="confirmation-header" class="confirmation-header">
+                    <ui:Label name="confirmation-title" text="CONFIRM WEEKLY PLAN" class="confirmation-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="fleet-summary" class="confirmation-panel fleet-summary">
+                    <ui:VisualElement name="fleet-summary-header" class="summary-panel-header">
+                        <ui:Label name="fleet-summary-title" text="FLEET PLAN" class="summary-panel-title"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="fleet-summary-list" class="fleet-summary-list">
+                        <ui:VisualElement name="jeepney-summary-1" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-1" text="Jeepney #1" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-1" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-1" text="Driver: Driver #1" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-1" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-1" text="Maintenance: Standard" class="summary-detail"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="summary-fleet-cost-1" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-1" text="₱1,000" class="summary-cost"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="jeepney-summary-2" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-2" text="Jeepney #2" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-2" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-2" text="Driver: Driver #2" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-2" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-2" text="Maintenance: Standard" class="summary-detail"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="summary-fleet-cost-2" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-2" text="₱1,000" class="summary-cost"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="jeepney-summary-3" class="summary-fleet-card">
+                            <ui:Label name="summary-jeepney-name-3" text="Jeepney #3" class="summary-jeepney-name"/>
+                            <ui:VisualElement name="summary-fleet-details-3" class="summary-fleet-details">
+                                <ui:Label name="summary-driver-3" text="Driver: Driver #3" class="summary-detail"/>
+                                <ui:Label name="summary-agreement-3" text="Agreement: Balanced" class="summary-detail"/>
+                                <ui:Label name="summary-maintenance-3" text="Maintenance: Standard" class="summary-detail"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="summary-fleet-cost-3" class="summary-fleet-cost">
+                                <ui:Label name="summary-maintenance-cost-3" text="₱1,000" class="summary-cost"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="financial-summary" class="confirmation-panel financial-summary">
+                    <ui:VisualElement name="financial-summary-header" class="summary-panel-header">
+                        <ui:Label name="financial-summary-title" text="FINANCIAL SUMMARY" class="summary-panel-title"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="financial-summary-list" class="financial-summary-list">
+                        <ui:VisualElement name="starting-capital-row" class="summary-row">
+                            <ui:Label name="starting-capital-label" text="Starting Capital" class="summary-label"/>
+                            <ui:Label name="starting-capital-value" text="₱0" class="summary-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="planned-expenses-row" class="summary-row">
+                            <ui:Label name="planned-expenses-label" text="Planned Maintenance" class="summary-label"/>
+                            <ui:Label name="planned-expenses-value" text="₱0" class="summary-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="financial-divider" class="financial-divider"/>
+                        <ui:VisualElement name="remaining-capital-row" class="summary-row remaining-capital-row">
+                            <ui:Label name="remaining-capital-label" text="Remaining Capital" class="summary-label"/>
+                            <ui:Label name="remaining-capital-value" text="₱0" class="summary-value remaining-capital-value"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="confirmation-actions" class="planning-actions confirmation-actions">
+                    <ui:Button name="edit-plan-button" text="EDIT PLAN" class="action-button secondary-action"/>
+                    <ui:Button name="start-week-button" text="START WEEK" class="action-button primary-action"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

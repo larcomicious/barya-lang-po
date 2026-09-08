@@ -14,6 +14,7 @@ public class PlanningManager : MonoBehaviour
     [SerializeField] private TMP_Text capitalText;
     [SerializeField] private TMP_Text weekText;
     
+    private MaintenanceOption maintenanceOption;
     // private int currentWeekMaintenanceCost;
     // [SerializeField] private UIManager uiManager;
     
@@ -70,44 +71,48 @@ public class PlanningManager : MonoBehaviour
     // }
     public void UpdateHeader()
     {
-        weekText.text = $"Week {gameManager.CurrentWeek}";
-        capitalText.text = $"Captial: ₱{gameManager.Capital}";
+        // weekText.text = $"Week {gameManager.CurrentWeek}";
+        // capitalText.text = $"Captial: ₱{gameManager.Capital}";
     }
 
     public void OnConfirmPlan()
     {
-        int totalCost = 0;
+        // int totalCost = 0;
 
-        foreach (BudgetRow row in budgetRows)
-        {
-            row.Jeep.OperatingBudget = row.SelectedBudget;
-            row.Jeep.AssignedDriver.Agreement =
-                AssignDriverAgreement(row.driverAgreementDropdown.value);
-            row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
-            if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
-            {
-                row.Jeep.ConditionWearMultiplier = 5.0f;
-                row.Jeep.EarningsVarianceMin = 5;
-                row.Jeep.EarningsVarianceMax = 20;
-            }
-            else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
-            {
-                row.Jeep.ConditionWearMultiplier = 0.5f;
-                row.Jeep.EarningsVarianceMin = -15;
-                row.Jeep.EarningsVarianceMax = 0;
-            }
+        // foreach (BudgetRow row in budgetRows)
+        // {
+        //     row.Jeep.SetMaintenanceTier(row.SelectedTier); // save selected maintenance tier
+        //     row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value); // save selected driver agreement
+        //     // row.Jeep.OperatingBudget = row.SelectedBudget;
 
-            totalCost += row.Jeep.OperatingBudget;
-        }
+        //     // row.Jeep.AssignedDriver.Agreement = AssignDriverAgreement(row.driverAgreementDropdown.value);
+        //     // row.Jeep.BudgetLevel = AssignOperationBudget(row.operationBudgetDropdown.value);
+            
+            
+        //     // if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.PushCollections)
+        //     // {
+        //     //     row.Jeep.ConditionWearMultiplier = 5.0f;
+        //     //     row.Jeep.EarningsVarianceMin = 5;
+        //     //     row.Jeep.EarningsVarianceMax = 20;
+        //     // }
+        //     // else if (row.Jeep.AssignedDriver.Agreement == DriverAgreement.ProtectJeep)
+        //     // {
+        //     //     row.Jeep.ConditionWearMultiplier = 0.5f;
+        //     //     row.Jeep.EarningsVarianceMin = -15;
+        //     //     row.Jeep.EarningsVarianceMax = 0;
+        //     // }
 
-        int startingCapital = gameManager.Capital;
+        //     // totalCost += row.Jeep.OperatingBudget;
+        // }
 
-        gameManager.ChangeCapital(-totalCost);
+        // int startingCapital = gameManager.Capital;
 
-        Debug.Log($"Maintenance cost: ₱{totalCost}");
-        Debug.Log($"Capital after planning: ₱{gameManager.Capital}");
+        // gameManager.ChangeCapital(-totalCost);
 
-        gameManager.OnPlanningConfirmed(startingCapital, totalCost);
+        // Debug.Log($"Maintenance cost: ₱{totalCost}");
+        // Debug.Log($"Capital after planning: ₱{gameManager.Capital}");
+
+        // gameManager.OnPlanningConfirmed(startingCapital, totalCost);
     }
 
     private DriverAgreement AssignDriverAgreement(int index)
@@ -127,19 +132,19 @@ public class PlanningManager : MonoBehaviour
         }
     }
 
-    private JeepOperationBudget AssignOperationBudget(int index)
-    {
-        switch (index)
-        {
-            case 0:
-                return JeepOperationBudget.Low;
-            case 1:
-                return JeepOperationBudget.Medium;
-            case 2:
-                return JeepOperationBudget.High;
-            default:
-                return JeepOperationBudget.Medium;
+    // private JeepOperationBudget AssignOperationBudget(int index)
+    // {
+    //     switch (index)
+    //     {
+    //         case 0:
+    //             return JeepOperationBudget.Low;
+    //         case 1:
+    //             return JeepOperationBudget.Medium;
+    //         case 2:
+    //             return JeepOperationBudget.High;
+    //         default:
+    //             return JeepOperationBudget.Medium;
 
-        }
-    }
+    //     }
+    // }
 }

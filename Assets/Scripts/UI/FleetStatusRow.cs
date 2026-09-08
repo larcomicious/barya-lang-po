@@ -28,7 +28,7 @@ public class FleetStatusRow : MonoBehaviour
         driverNameText.text = "Driver: " + jeep.AssignedDriver.Name;
         driverTrustText.text = "Trust: " + jeep.AssignedDriver.Trust;
         driverAgreementText.text = "Agreement: " + AssignDriverAgreement(jeep.AssignedDriver.Agreement);
-        budgetText.text = "Budget: " + $"₱{jeep.OperatingBudget:0}";
+        // budgetText.text = "Budget: " + $"₱{jeep.OperatingBudget:0}";
     }
 
     public void RefreshEarnings()

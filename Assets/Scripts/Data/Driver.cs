@@ -1,3 +1,6 @@
+using System;
+using System.Runtime.CompilerServices;
+
 public enum DriverAgreement
 {
     PushCollections,
@@ -5,17 +8,18 @@ public enum DriverAgreement
     ProtectJeep
 }
 
-[System.Serializable]
+[Serializable]
 public class Driver
 {
     public string Name;
     public int Trust;
     public DriverAgreement Agreement;
 
+
     public Driver(string name)
     {
         Name = name;
-        Trust = 50; // starting value for now
+        Trust = 50;
         Agreement = DriverAgreement.Balanced;
     }
 
@@ -23,4 +27,5 @@ public class Driver
     {
         Trust += amount;
     }
+
 }
