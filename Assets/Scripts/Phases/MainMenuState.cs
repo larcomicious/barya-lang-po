@@ -3,19 +3,12 @@ using UnityEngine.UIElements;
 
 public class MainMenuState : IGameState
 {
-    private VisualTreeAsset uxmlAsset;
     private GameManager1 gameManager;
 
     private Button startButton;
-    // private Button optionsButton;
+    private Button optionsButton;
     private Button quitButton;
 
-    public MainMenuState(VisualTreeAsset asset) => uxmlAsset = asset;
-
-    public VisualTreeAsset GetUI()
-    {
-        return uxmlAsset;
-    }
 
     public void EnterState(GameManager1 manager)
     {
@@ -24,9 +17,6 @@ public class MainMenuState : IGameState
         if (gameManager == null) 
             gameManager = manager;
 
-        VisualElement root = manager.GetUIRoot();
-        startButton = root.Q<Button>("start-button");
-        quitButton = root.Q<Button>("quit-button");
 
         if (startButton == null)
         {

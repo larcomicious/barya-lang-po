@@ -1,17 +1,7 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class GameManager1 : MonoBehaviour
 {
-    [Header("UI System References")]
-    [SerializeField] private UIDocument uiDocument;
-    
-    [Header("UXML UI Layout Templates")]
-    [SerializeField] private VisualTreeAsset mainMenuUXML;
-    [SerializeField] private VisualTreeAsset planningUXML;
-    [SerializeField] private VisualTreeAsset simulationUXML;
-    [SerializeField] private VisualTreeAsset settlementUXML;
-
     [Header("Simulation Variables")] 
     [SerializeField] private float dayDuration;
     [SerializeField] private float numberOfDaysInWeek;
@@ -29,11 +19,6 @@ public class GameManager1 : MonoBehaviour
 
     void Start()
     {
-        MainMenuState = new MainMenuState(mainMenuUXML);
-        PlanningState = new PlanningState(planningUXML);
-        SimulationState = new SimulationState(simulationUXML);
-        SettlementState = new SettlementState(settlementUXML);
-
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
         gameSession.SetSimulationVariables(dayDuration, numberOfDaysInWeek);
         gameSession.InitializeGameElements();
@@ -51,14 +36,7 @@ public class GameManager1 : MonoBehaviour
         currentState?.ExitState();
         currentState = newState;
 
-        uiDocument.visualTreeAsset = currentState.GetUI();
-
         currentState.EnterState(this);
-    }
-
-    public VisualElement GetUIRoot()
-    {
-        return uiDocument.rootVisualElement;
     }
 
     public GameSessionData GetGameSession()

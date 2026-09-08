@@ -3,24 +3,19 @@ using UnityEngine.UIElements;
 
 public class PlanningState: IGameState
 {
-    private VisualTreeAsset uxmlAsset;
     private GameManager1 gameManager;
     private GameSessionData session;
-    private VisualElement root;
-
-    private VisualElement decisionView;
-    private VisualElement confirmationView;
 
     private Button confirmPlanButton;
     private Button editPlanButton;
     private Button startWeekButton;
 
-    // private Label weekLabel;
-    // private Label capitalLabel;
-    // private TabView fleetTabs;
+    private Label weekLabel;
+    private Label capitalLabel;
+    private TabView fleetTabs;
 
-    private ToggleButtonGroup[] driverAgreementGroups = new ToggleButtonGroup[3];
-    private ToggleButtonGroup[] maintenanceGroups = new ToggleButtonGroup[3];
+    // private ToggleButtonGroup[] driverAgreementGroups = new ToggleButtonGroup[3];
+    // private ToggleButtonGroup[] maintenanceGroups = new ToggleButtonGroup[3];
 
     // Summary
     private Label startingCapitalValue;
@@ -33,7 +28,6 @@ public class PlanningState: IGameState
     private Label[] summaryMaintenance = new Label[3];
     private Label[] summaryMaintenanceCosts = new Label[3];
 
-    public PlanningState(VisualTreeAsset asset) => uxmlAsset = asset;
 
     public void EnterState(GameManager1 manager)
     {
@@ -42,16 +36,11 @@ public class PlanningState: IGameState
         gameManager = manager;
         session = gameManager.GetGameSession();
 
-        root = gameManager.GetUIRoot();
-        root.dataSource = session;
+        // QueryUI();
+        // BindUI();
+        // LoadCurrentDecisions();
 
-        Debug.Log("data source binded");
-
-        QueryUI();
-        BindUI();
-        LoadCurrentDecisions();
-
-        ShowDecisionView();
+        // ShowDecisionView();
         UpdateSummary();
     }
 
@@ -59,311 +48,304 @@ public class PlanningState: IGameState
     {
         Debug.Log("Exited Planning State");
 
-        UnbindUI();
 
-        root = null;
         session = null;
         gameManager = null;
-    }
-
-    public VisualTreeAsset GetUI()
-    {
-        return uxmlAsset;
     }
 
     public void UpdateState()
     {
     }
 
-    private void QueryUI()
-    {
-        // weekLabel = root.Q<Label>("week-label");
-        // capitalLabel = root.Q<Label>("capital-label");
+    // private void QueryUI()
+    // {
+    //     // weekLabel = root.Q<Label>("week-label");
+    //     // capitalLabel = root.Q<Label>("capital-label");
 
-        decisionView = root.Q<VisualElement>("planning-decision-view");
-        confirmationView = root.Q<VisualElement>("planning-confirmation-view");
+    //     decisionView = root.Q<VisualElement>("planning-decision-view");
+    //     confirmationView = root.Q<VisualElement>("planning-confirmation-view");
 
-        confirmPlanButton = root.Q<Button>("confirm-plan-button");
-        editPlanButton = root.Q<Button>("edit-plan-button");
-        startWeekButton = root.Q<Button>("start-week-button");
+    //     confirmPlanButton = root.Q<Button>("confirm-plan-button");
+    //     editPlanButton = root.Q<Button>("edit-plan-button");
+    //     startWeekButton = root.Q<Button>("start-week-button");
 
-        // fleetTabs = root.Q<TabView>("fleet-tabs");
+    //     // fleetTabs = root.Q<TabView>("fleet-tabs");
 
-        startingCapitalValue = root.Q<Label>("starting-capital-value");
-        plannedExpensesValue = root.Q<Label>("planned-expenses-value");
-        remainingCapitalValue = root.Q<Label>("remaining-capital-value");
+    //     startingCapitalValue = root.Q<Label>("starting-capital-value");
+    //     plannedExpensesValue = root.Q<Label>("planned-expenses-value");
+    //     remainingCapitalValue = root.Q<Label>("remaining-capital-value");
 
-        for (int i = 0; i < 3; i++)
-        {
-            int displayIndex = i + 1;
+    //     for (int i = 0; i < 3; i++)
+    //     {
+    //         int displayIndex = i + 1;
 
-            driverAgreementGroups[i] =
-                root.Q<ToggleButtonGroup>(
-                    $"driver-agreement-options-{displayIndex}");
+    //         driverAgreementGroups[i] =
+    //             root.Q<ToggleButtonGroup>(
+    //                 $"driver-agreement-options-{displayIndex}");
 
-            maintenanceGroups[i] =
-                root.Q<ToggleButtonGroup>(
-                    $"maintenance-options-{displayIndex}");
-        }
+    //         maintenanceGroups[i] =
+    //             root.Q<ToggleButtonGroup>(
+    //                 $"maintenance-options-{displayIndex}");
+    //     }
 
-        for (int i = 0; i < 3; i++)
-        {
-            int displayIndex = i + 1;
+    //     for (int i = 0; i < 3; i++)
+    //     {
+    //         int displayIndex = i + 1;
 
-            summaryJeepneyNames[i] = root.Q<Label>($"summary-jeepney-name-{displayIndex}");
+    //         summaryJeepneyNames[i] = root.Q<Label>($"summary-jeepney-name-{displayIndex}");
 
-            summaryDrivers[i] = root.Q<Label>($"summary-driver-{displayIndex}");
+    //         summaryDrivers[i] = root.Q<Label>($"summary-driver-{displayIndex}");
 
-            summaryAgreements[i] = root.Q<Label>($"summary-agreement-{displayIndex}");
+    //         summaryAgreements[i] = root.Q<Label>($"summary-agreement-{displayIndex}");
 
-            summaryMaintenance[i] = root.Q<Label>($"summary-maintenance-{displayIndex}");
+    //         summaryMaintenance[i] = root.Q<Label>($"summary-maintenance-{displayIndex}");
 
-            summaryMaintenanceCosts[i] = root.Q<Label>($"summary-maintenance-cost-{displayIndex}");
-        }
-    } 
+    //         summaryMaintenanceCosts[i] = root.Q<Label>($"summary-maintenance-cost-{displayIndex}");
+    //     }
+    // } 
 
-    private void BindUI()
-    {
-        confirmPlanButton.clicked += OnConfirmPlanClicked;
-        editPlanButton.clicked += OnEditPlanClicked;
-        startWeekButton.clicked += OnStartWeekClicked;
+    // private void BindUI()
+    // {
+    //     confirmPlanButton.clicked += OnConfirmPlanClicked;
+    //     editPlanButton.clicked += OnEditPlanClicked;
+    //     startWeekButton.clicked += OnStartWeekClicked;
 
-        for (int i = 0; i < 3; i++)
-        {
-            if (driverAgreementGroups[i] != null)
-            {
-                driverAgreementGroups[i].RegisterValueChangedCallback(OnDriverAgreementChanged); // registers callback when value changes
-            }
+    //     for (int i = 0; i < 3; i++)
+    //     {
+    //         if (driverAgreementGroups[i] != null)
+    //         {
+    //             driverAgreementGroups[i].RegisterValueChangedCallback(OnDriverAgreementChanged); // registers callback when value changes
+    //         }
 
-            if (maintenanceGroups[i] != null)
-            {
-                maintenanceGroups[i].RegisterValueChangedCallback(OnMaintenanceChanged);
-            }
-        }
-    }
+    //         if (maintenanceGroups[i] != null)
+    //         {
+    //             maintenanceGroups[i].RegisterValueChangedCallback(OnMaintenanceChanged);
+    //         }
+    //     }
+    // }
 
-    private void UnbindUI() 
-    {
-        confirmPlanButton.clicked -= OnConfirmPlanClicked;
-        editPlanButton.clicked -= OnEditPlanClicked;
-        startWeekButton.clicked -= OnStartWeekClicked;
+    // private void UnbindUI() 
+    // {
+    //     confirmPlanButton.clicked -= OnConfirmPlanClicked;
+    //     editPlanButton.clicked -= OnEditPlanClicked;
+    //     startWeekButton.clicked -= OnStartWeekClicked;
 
-        for (int i = 0; i < 3; i++)
-        {
-            if (driverAgreementGroups[i] != null)
-            {
-                driverAgreementGroups[i].UnregisterValueChangedCallback(OnDriverAgreementChanged);
-            }
+    //     for (int i = 0; i < 3; i++)
+    //     {
+    //         if (driverAgreementGroups[i] != null)
+    //         {
+    //             driverAgreementGroups[i].UnregisterValueChangedCallback(OnDriverAgreementChanged);
+    //         }
 
-            if (maintenanceGroups[i] != null)
-            {
-                maintenanceGroups[i].UnregisterValueChangedCallback(OnMaintenanceChanged);
-            }
-        }
-    }
+    //         if (maintenanceGroups[i] != null)
+    //         {
+    //             maintenanceGroups[i].UnregisterValueChangedCallback(OnMaintenanceChanged);
+    //         }
+    //     }
+    // }
 
-    private void OnDriverAgreementChanged(ChangeEvent<ToggleButtonGroupState> evt)
-    {
-        ToggleButtonGroup group = evt.currentTarget as ToggleButtonGroup;
+    // private void OnDriverAgreementChanged(ChangeEvent<ToggleButtonGroupState> evt)
+    // {
+    //     ToggleButtonGroup group = evt.currentTarget as ToggleButtonGroup;
 
-        if (group == null)
-            return;
+    //     if (group == null)
+    //         return;
 
-        int jeepneyIndex = System.Array.IndexOf(driverAgreementGroups, group);
+    //     int jeepneyIndex = System.Array.IndexOf(driverAgreementGroups, group);
 
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
 
-        int selectedIndex = -1;
-        string value = group.value.ToString();
-        selectedIndex = value.IndexOf('1');
+    //     int selectedIndex = -1;
+    //     string value = group.value.ToString();
+    //     selectedIndex = value.IndexOf('1');
 
-        if (selectedIndex < 0)
-            return;
+    //     if (selectedIndex < 0)
+    //         return;
 
-        DriverAgreement agreement;
+    //     DriverAgreement agreement;
 
-        switch (selectedIndex)
-        {
-            case 0:
-                agreement = DriverAgreement.ProtectJeep; // 100
-                break;
+    //     switch (selectedIndex)
+    //     {
+    //         case 0:
+    //             agreement = DriverAgreement.ProtectJeep; // 100
+    //             break;
 
-            case 1:
-                agreement = DriverAgreement.Balanced; // 010
-                break;
+    //         case 1:
+    //             agreement = DriverAgreement.Balanced; // 010
+    //             break;
 
-            case 2:
-                agreement = DriverAgreement.PushCollections; // 001
-                break;
+    //         case 2:
+    //             agreement = DriverAgreement.PushCollections; // 001
+    //             break;
 
-            default:
-                Debug.LogError(
-                    $"Unknown driver agreement option: {selectedIndex}");
-                return;
-        }
+    //         default:
+    //             Debug.LogError(
+    //                 $"Unknown driver agreement option: {selectedIndex}");
+    //             return;
+    //     }
 
-        SetDriverAgreement(jeepneyIndex, agreement);
-    }
+    //     SetDriverAgreement(jeepneyIndex, agreement);
+    // }
 
-    private void OnMaintenanceChanged(ChangeEvent<ToggleButtonGroupState> evt)
-    {
-        ToggleButtonGroup group = evt.currentTarget as ToggleButtonGroup;
+    // private void OnMaintenanceChanged(ChangeEvent<ToggleButtonGroupState> evt)
+    // {
+    //     ToggleButtonGroup group = evt.currentTarget as ToggleButtonGroup;
 
-        if (group == null)
-            return;
+    //     if (group == null)
+    //         return;
 
-        int jeepneyIndex =System.Array.IndexOf(maintenanceGroups, group);
+    //     int jeepneyIndex =System.Array.IndexOf(maintenanceGroups, group);
 
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
 
-        int selectedIndex = -1;
-        string value = group.value.ToString();
-        selectedIndex = value.IndexOf('1');
+    //     int selectedIndex = -1;
+    //     string value = group.value.ToString();
+    //     selectedIndex = value.IndexOf('1');
 
-        if (selectedIndex < 0)
-            return;
+    //     if (selectedIndex < 0)
+    //         return;
     
-        MaintenanceTier tier;
+    //     MaintenanceTier tier;
 
-        switch (selectedIndex)
-        {
-            case 0:
-                tier = MaintenanceTier.Preventative;
-                break;
+    //     switch (selectedIndex)
+    //     {
+    //         case 0:
+    //             tier = MaintenanceTier.Preventative;
+    //             break;
 
-            case 1:
-                tier = MaintenanceTier.Standard;
-                break;
+    //         case 1:
+    //             tier = MaintenanceTier.Standard;
+    //             break;
 
-            case 2:
-                tier = MaintenanceTier.Basic;
-                break;
+    //         case 2:
+    //             tier = MaintenanceTier.Basic;
+    //             break;
 
-            case 3:
-                tier = MaintenanceTier.Minimal;
-                break;
+    //         case 3:
+    //             tier = MaintenanceTier.Minimal;
+    //             break;
 
-            default:
-                Debug.LogError(
-                    $"Unknown maintenance option: {selectedIndex}");
-                return;
-        }
+    //         default:
+    //             Debug.LogError(
+    //                 $"Unknown maintenance option: {selectedIndex}");
+    //             return;
+    //     }
 
-        SetMaintenanceTier(jeepneyIndex, tier);
-    }
+    //     SetMaintenanceTier(jeepneyIndex, tier);
+    // }
 
-    private void ShowDecisionView()
-    {
-        decisionView.style.display = DisplayStyle.Flex;
-        confirmationView.style.display = DisplayStyle.None;
-    }
+    // private void ShowDecisionView()
+    // {
+    //     decisionView.style.display = DisplayStyle.Flex;
+    //     confirmationView.style.display = DisplayStyle.None;
+    // }
 
-    private void ShowConfirmationView()
-    {
-        decisionView.style.display = DisplayStyle.None;
-        confirmationView.style.display = DisplayStyle.Flex;
-    }
-
-
-    private void SetDriverAgreement(int jeepneyIndex, DriverAgreement agreement)
-    {
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
-
-        Jeepney jeepney = session.Fleet[jeepneyIndex];
-
-        if (jeepney.AssignedDriver == null)
-        {
-            Debug.LogWarning($"PlanningState: Jeepney {jeepneyIndex + 1} has no assigned driver.");
-            return;
-        }
-
-        jeepney.AssignedDriver.Agreement = agreement;
-
-        SetDriverAgreementUI(jeepneyIndex, agreement);
-
-        UpdateSummary();
-
-        Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Driver agreement set to {agreement}");
-    }
+    // private void ShowConfirmationView()
+    // {
+    //     decisionView.style.display = DisplayStyle.None;
+    //     confirmationView.style.display = DisplayStyle.Flex;
+    // }
 
 
-    private void SetMaintenanceTier(int jeepneyIndex, MaintenanceTier tier)
-    {
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
+    // private void SetDriverAgreement(int jeepneyIndex, DriverAgreement agreement)
+    // {
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
 
-        Jeepney jeepney = session.Fleet[jeepneyIndex];
+    //     Jeepney jeepney = session.Fleet[jeepneyIndex];
 
-        jeepney.SetMaintenanceTier(tier);
+    //     if (jeepney.AssignedDriver == null)
+    //     {
+    //         Debug.LogWarning($"PlanningState: Jeepney {jeepneyIndex + 1} has no assigned driver.");
+    //         return;
+    //     }
 
-        SetMaintenanceUI(jeepneyIndex, tier);
+    //     jeepney.AssignedDriver.Agreement = agreement;
 
-        UpdateSummary();
+    //     SetDriverAgreementUI(jeepneyIndex, agreement);
 
-        Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Maintenance tier set to {tier}");
-    }
+    //     UpdateSummary();
+
+    //     Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Driver agreement set to {agreement}");
+    // }
 
 
-    private void LoadCurrentDecisions()
-    {
-        for (int i = 0; i < session.Fleet.Count; i++)
-        {
-            Jeepney jeepney = session.Fleet[i];
+    // private void SetMaintenanceTier(int jeepneyIndex, MaintenanceTier tier)
+    // {
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
 
-            if (jeepney.AssignedDriver != null)
-            {
-                SetDriverAgreementUI(i, jeepney.AssignedDriver.Agreement);
-            }
+    //     Jeepney jeepney = session.Fleet[jeepneyIndex];
 
-            SetMaintenanceUI(i, jeepney.MaintenanceTier);
-        }
-    }
+    //     jeepney.SetMaintenanceTier(tier);
 
-    private void SetDriverAgreementUI(int jeepneyIndex, DriverAgreement agreement)
-    {
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
+    //     SetMaintenanceUI(jeepneyIndex, tier);
 
-        ToggleButtonGroup group = driverAgreementGroups[jeepneyIndex];
+    //     UpdateSummary();
 
-        if (group == null)
-            return;
+    //     Debug.Log($"Jeepney {jeepneyIndex + 1}: " + $"Maintenance tier set to {tier}");
+    // }
 
-        int selectedIndex = agreement switch // switch cases are so cool lol
-        {
-            DriverAgreement.PushCollections => 0,
-            DriverAgreement.Balanced => 1,
-            DriverAgreement.ProtectJeep => 2,
-            _ => 1
-        };
 
-        group.SetValueWithoutNotify(ToggleButtonGroupState.CreateFromOptions(CreateSelection(3, selectedIndex)));
-    }
+    // private void LoadCurrentDecisions()
+    // {
+    //     for (int i = 0; i < session.Fleet.Count; i++)
+    //     {
+    //         Jeepney jeepney = session.Fleet[i];
 
-    private void SetMaintenanceUI(int jeepneyIndex, MaintenanceTier tier)
-    {
-        if (!IsValidFleetIndex(jeepneyIndex))
-            return;
+    //         if (jeepney.AssignedDriver != null)
+    //         {
+    //             SetDriverAgreementUI(i, jeepney.AssignedDriver.Agreement);
+    //         }
 
-        ToggleButtonGroup group = maintenanceGroups[jeepneyIndex];
+    //         SetMaintenanceUI(i, jeepney.MaintenanceTier);
+    //     }
+    // }
 
-        if (group == null)
-            return;
+    // private void SetDriverAgreementUI(int jeepneyIndex, DriverAgreement agreement)
+    // {
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
 
-        int selectedIndex = tier switch
-        {
-            MaintenanceTier.Minimal => 0,
-            MaintenanceTier.Basic => 1,
-            MaintenanceTier.Standard => 2,
-            MaintenanceTier.Preventative => 3,
-            _ => 2
-        };
+    //     ToggleButtonGroup group = driverAgreementGroups[jeepneyIndex];
 
-        group.SetValueWithoutNotify(ToggleButtonGroupState.CreateFromOptions(CreateSelection(4, selectedIndex)));
-    }
+    //     if (group == null)
+    //         return;
+
+    //     int selectedIndex = agreement switch // switch cases are so cool lol
+    //     {
+    //         DriverAgreement.PushCollections => 0,
+    //         DriverAgreement.Balanced => 1,
+    //         DriverAgreement.ProtectJeep => 2,
+    //         _ => 1
+    //     };
+
+    //     group.SetValueWithoutNotify(ToggleButtonGroupState.CreateFromOptions(CreateSelection(3, selectedIndex)));
+    // }
+
+    // private void SetMaintenanceUI(int jeepneyIndex, MaintenanceTier tier)
+    // {
+    //     if (!IsValidFleetIndex(jeepneyIndex))
+    //         return;
+
+    //     ToggleButtonGroup group = maintenanceGroups[jeepneyIndex];
+
+    //     if (group == null)
+    //         return;
+
+    //     int selectedIndex = tier switch
+    //     {
+    //         MaintenanceTier.Minimal => 0,
+    //         MaintenanceTier.Basic => 1,
+    //         MaintenanceTier.Standard => 2,
+    //         MaintenanceTier.Preventative => 3,
+    //         _ => 2
+    //     };
+
+    //     group.SetValueWithoutNotify(ToggleButtonGroupState.CreateFromOptions(CreateSelection(4, selectedIndex)));
+    // }
 
 
     private void UpdateSummary()
@@ -461,12 +443,12 @@ public class PlanningState: IGameState
     private void OnConfirmPlanClicked()
     {
         UpdateSummary();
-        ShowConfirmationView();
+        // ShowConfirmationView();
     }
 
     private void OnEditPlanClicked()
     {
-        ShowDecisionView();
+        // ShowDecisionView();
     }
 
     private void OnStartWeekClicked()
@@ -538,17 +520,5 @@ public class PlanningState: IGameState
                session.Fleet != null &&
                index >= 0 &&
                index < session.Fleet.Count;
-    }
-
-    private System.Collections.Generic.List<bool> CreateSelection(int optionCount,int selectedIndex)
-    {
-        var selection =new System.Collections.Generic.List<bool>(optionCount);
-
-        for (int i = 0; i < optionCount; i++)
-        {
-            selection.Add(i == selectedIndex);
-        }
-
-        return selection;
     }
 }

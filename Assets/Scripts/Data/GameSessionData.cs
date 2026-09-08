@@ -5,8 +5,8 @@ using System;
 public class GameSessionData : ScriptableObject
 {
     public float dayDuration, numberOfDaysInWeek;
-    private int Capital;
-    private int CurrentWeek;
+    public int Capital;
+    public int CurrentWeek;
 
     public List<Jeepney> Fleet = new();
     public List<WeeklyReport> WeeklyReports = new();
