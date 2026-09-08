@@ -1,8 +1,6 @@
 using System;
-using System.Runtime.CompilerServices;
-using Unity.Properties;
+// using System.Runtime.CompilerServices;
 using UnityEngine;
-using UnityEngine.UIElements;
 public enum JeepCondition
 {
     Excellent, 
@@ -13,85 +11,21 @@ public enum JeepCondition
 }
 
 [Serializable]
-public class Jeepney : INotifyBindablePropertyChanged
+public class Jeepney
 {
     private string id;
-    private string name;
+    public string Name;
     // public int OperatingBudget;
-    private int maintenanceCost;
-    private MaintenanceTier maintenanceTier;
-    private float conditionValue;
+    public int MaintenanceCost;
+    public MaintenanceTier MaintenanceTier;
+    public float ConditionValue;
     public float ConditionWearMultiplier;
-    private Driver assignedDriver;
+    public Driver AssignedDriver;
     public float EarningsChance;
     public int EarningsVarianceMin;
     public int EarningsVarianceMax;
-    private int currentEarnings;
+    public int CurrentEarnings;
 
-    public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
-
-    [CreateProperty]
-    public string Name
-    {
-        get => name;
-        set => name = value;
-    }
-
-    [CreateProperty]
-    public float ConditionValue
-    {
-        get => conditionValue;
-        private set
-        {
-            if (Mathf.Approximately(conditionValue, value))
-                return;
-
-            conditionValue = value;
-            Notify();
-            Notify(nameof(Condition));
-        }
-    }
-    [CreateProperty]
-    public int MaintenanceCost
-    {
-        get => maintenanceCost;
-        private set
-        {
-            if (maintenanceCost == value)
-                return;
-
-            maintenanceCost = value;
-            Notify();
-        }
-    }
-    [CreateProperty]
-    public MaintenanceTier MaintenanceTier
-    {
-        get => maintenanceTier;
-        private set
-        {
-            if (maintenanceTier == value)
-                return;
-
-            maintenanceTier = value;
-            Notify();
-        }
-    }
-    [CreateProperty]
-    public int CurrentEarnings
-    {
-        get => currentEarnings;
-        private set
-        {
-            if (currentEarnings == value)
-                return;
-
-            currentEarnings = value;
-            Notify();
-        }
-    }
-
-    [CreateProperty]
     public JeepCondition Condition
     {
         get
@@ -104,33 +38,12 @@ public class Jeepney : INotifyBindablePropertyChanged
             return JeepCondition.Critical;
         }
     }
-    [CreateProperty]
-    public Driver AssignedDriver
-    {
-        get => assignedDriver;
-        private set
-        {
-            if (assignedDriver == value)
-                return;
 
-            assignedDriver = value;
-            Notify();
-        }
-    }
-
-    private void Notify(
-        [CallerMemberName] string property = "")
-    {
-        propertyChanged?.Invoke(
-            this,
-            new BindablePropertyChangedEventArgs(property)
-        );
-    }
 
     public Jeepney(string id, string name)
     {
         this.id = id;
-        this.name = name;
+        Name = name;
 
         // OperatingBudget = 500;
         SetMaintenanceTier(MaintenanceTier.Standard);
@@ -139,19 +52,19 @@ public class Jeepney : INotifyBindablePropertyChanged
 
         EarningsChance = 1.0f;
 
-        currentEarnings = 0;
+        CurrentEarnings = 0;
 
         ConditionWearMultiplier = 2.5f;
 
         EarningsVarianceMin = -5;
         EarningsVarianceMax = 5;
 
-        conditionValue = 100f;
+        ConditionValue = 100f;
     }
 
     public void SetDriver(Driver driver)
     {
-        assignedDriver = driver;
+        AssignedDriver = driver;
     }
 
     // prototype balancing values
@@ -162,28 +75,28 @@ public class Jeepney : INotifyBindablePropertyChanged
         switch (tier)
         {
             case MaintenanceTier.Minimal:
-                maintenanceCost = 500;
+                MaintenanceCost = 500;
                 ConditionWearMultiplier = 1.5f;
                 EarningsVarianceMin = -10;
                 EarningsVarianceMax = 10;
                 break;
 
             case MaintenanceTier.Basic:
-                maintenanceCost = 750;
+                MaintenanceCost = 750;
                 ConditionWearMultiplier = 1.15f;
                 EarningsVarianceMin = -5;
                 EarningsVarianceMax = 5;
                 break;
 
             case MaintenanceTier.Standard:
-                maintenanceCost = 1000;
+                MaintenanceCost = 1000;
                 ConditionWearMultiplier = 0.85f;
                 EarningsVarianceMin = 0;
                 EarningsVarianceMax = 10;
                 break;
 
             case MaintenanceTier.Preventative:
-                maintenanceCost = 1500;
+                MaintenanceCost = 1500;
                 ConditionWearMultiplier = 0.6f;
                 EarningsVarianceMin = 0;
                 EarningsVarianceMax = 5;
@@ -193,7 +106,7 @@ public class Jeepney : INotifyBindablePropertyChanged
 
     public string GetMaintenanceTierName()
     {
-        switch (maintenanceTier)
+        switch (MaintenanceTier)
         {
             case MaintenanceTier.Minimal:
                 return "Minimal";
@@ -214,14 +127,14 @@ public class Jeepney : INotifyBindablePropertyChanged
 
         if (randomFactor/10.0f <= EarningsChance)
         {
-            currentEarnings += 60 + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax); // base fare of 60 with some random variation
+            CurrentEarnings += 60 + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax); // base fare of 60 with some random variation
         }
     }
 
     public int PayOutEarnings()
     {
         int Earnings = CurrentEarnings;
-        currentEarnings = 0; 
+        CurrentEarnings = 0; 
         
         return Earnings;
     }
@@ -229,33 +142,33 @@ public class Jeepney : INotifyBindablePropertyChanged
     // returns amount of condition lost
     public float DegradeJeep()
     {
-        if (conditionValue <= 0f)
+        if (ConditionValue <= 0f)
             return 0f;
 
-        float oldValue = conditionValue;
+        float oldValue = ConditionValue;
 
         float randomRoll = UnityEngine.Random.Range(1f, 5f);
 
         float damage = randomRoll * ConditionWearMultiplier;
 
-        conditionValue = UnityEngine.Mathf.Clamp(
-            conditionValue - damage,
+        ConditionValue = UnityEngine.Mathf.Clamp(
+            ConditionValue - damage,
             0f,
             100f
         );
 
-        return oldValue - conditionValue;
+        return oldValue - ConditionValue;
     }
 
     // for events
     public void SetConditionValue(int value)
     {
-        conditionValue = UnityEngine.Mathf.Clamp(value, 0f, 100f);
+        ConditionValue = UnityEngine.Mathf.Clamp(value, 0f, 100f);
     }
 
     public void ChangeConditionBy(float amount)
     {
-        conditionValue = UnityEngine.Mathf.Clamp(ConditionValue + amount, 0f, 100f);
+        ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue + amount, 0f, 100f);
     }
 }
 

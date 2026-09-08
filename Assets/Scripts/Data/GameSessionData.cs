@@ -1,90 +1,23 @@
 using UnityEngine;
-using UnityEngine.UIElements;
-using Unity.Properties;
 using System.Collections.Generic;
 using System;
 
-public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
+public class GameSessionData : ScriptableObject
 {
     public float dayDuration, numberOfDaysInWeek;
-    private int capital;
-    private int currentWeek;
+    private int Capital;
+    private int CurrentWeek;
 
-    private List<Jeepney> fleet = new();
-    private List<WeeklyReport> weeklyReports = new();
-
-    public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
-    
-    [CreateProperty]
-    public int CurrentWeek
-    {
-        get => currentWeek;
-        set
-        {
-            if (currentWeek == value)
-                return;
-            currentWeek = value;
-            Notify();
-        }
-    }
-    [CreateProperty]
-    public int Capital
-    {
-        get => capital;
-        set
-        {
-            if (capital == value)
-                return;
-
-            capital = value;
-            Notify();
-        }
-    }
-
-    [CreateProperty]
-    public List<WeeklyReport> WeeklyReports
-    {
-        get => weeklyReports;
-        set
-        {
-            if (weeklyReports == value)
-                return;
-
-            weeklyReports = value;
-            Notify();
-        }
-    }
-
-    [CreateProperty]
-    public List<Jeepney> Fleet
-    {
-        get => fleet;
-        set
-        {
-            if (fleet == value)
-                return;
-
-            fleet = value;
-            Notify();
-        }
-    }
-
-    private void Notify(
-        [System.Runtime.CompilerServices.CallerMemberName] string property = "")
-    {
-        propertyChanged?.Invoke(
-            this,
-            new BindablePropertyChangedEventArgs(property)
-        );
-    }
+    public List<Jeepney> Fleet = new();
+    public List<WeeklyReport> WeeklyReports = new();
 
     public void InitializeGameElements()
     {
-        currentWeek = 1;
-        capital = 15000; // initial capital
+        CurrentWeek = 1;
+        Capital = 15000; // initial capital
         
-        fleet.Clear();
-        weeklyReports.Clear();
+        Fleet.Clear();
+        WeeklyReports.Clear();
         
         CreateFleet();
     }
@@ -110,12 +43,12 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
         jeepney2.SetDriver(driver2);
         jeepney3.SetDriver(driver3);
 
-        fleet.Add(jeepney1);
-        fleet.Add(jeepney2);
-        fleet.Add(jeepney3);
+        Fleet.Add(jeepney1);
+        Fleet.Add(jeepney2);
+        Fleet.Add(jeepney3);
 
-        Debug.Log($"Initialized Week {currentWeek}");
-        Debug.Log($"Starting Capital: ₱{capital}");
-        Debug.Log($"Fleet Size: {fleet.Count}");
+        Debug.Log($"Initialized Week {CurrentWeek}");
+        Debug.Log($"Starting Capital: ₱{Capital}");
+        Debug.Log($"Fleet Size: {Fleet.Count}");
     }
 }

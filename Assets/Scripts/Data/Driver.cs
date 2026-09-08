@@ -1,7 +1,5 @@
 using System;
 using System.Runtime.CompilerServices;
-using Unity.Properties;
-using UnityEngine.UIElements;
 
 public enum DriverAgreement
 {
@@ -11,55 +9,12 @@ public enum DriverAgreement
 }
 
 [Serializable]
-public class Driver : INotifyBindablePropertyChanged
+public class Driver
 {
-    private string name;
-    private int trust;
-    private DriverAgreement agreement;
+    public string Name;
+    public int Trust;
+    public DriverAgreement Agreement;
 
-    public event EventHandler<BindablePropertyChangedEventArgs> propertyChanged;
-
-    [CreateProperty]
-    public string Name
-    {
-        get => name;
-        set
-        {
-            if (name == value)
-                return;
-
-            name = value;
-            Notify();
-        }
-    }
-
-    [CreateProperty]
-    public int Trust
-    {
-        get => trust;
-        private set
-        {
-            if (trust == value)
-                return;
-
-            trust = value;
-            Notify();
-        }
-    }
-
-    [CreateProperty]
-    public DriverAgreement Agreement
-    {
-        get => agreement;
-        set
-        {
-            if (agreement == value)
-                return;
-
-            agreement = value;
-            Notify();
-        }
-    }
 
     public Driver(string name)
     {
@@ -73,12 +28,4 @@ public class Driver : INotifyBindablePropertyChanged
         Trust += amount;
     }
 
-    private void Notify(
-        [CallerMemberName] string property = "")
-    {
-        propertyChanged?.Invoke(
-            this,
-            new BindablePropertyChangedEventArgs(property)
-        );
-    }
 }
