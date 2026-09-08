@@ -5,28 +5,8 @@ public class PlanningState: IGameState
 {
     private GameManager1 gameManager;
     private GameSessionData session;
-
-    private Button confirmPlanButton;
-    private Button editPlanButton;
-    private Button startWeekButton;
-
-    private Label weekLabel;
-    private Label capitalLabel;
-    private TabView fleetTabs;
-
-    // private ToggleButtonGroup[] driverAgreementGroups = new ToggleButtonGroup[3];
-    // private ToggleButtonGroup[] maintenanceGroups = new ToggleButtonGroup[3];
-
-    // Summary
-    private Label startingCapitalValue;
-    private Label plannedExpensesValue;
-    private Label remainingCapitalValue;
-
-    private Label[] summaryJeepneyNames = new Label[3];
-    private Label[] summaryDrivers = new Label[3];
-    private Label[] summaryAgreements = new Label[3];
-    private Label[] summaryMaintenance = new Label[3];
-    private Label[] summaryMaintenanceCosts = new Label[3];
+    private WeeklyPlan plan;
+    private PlanningUI planningUI;
 
 
     public void EnterState(GameManager1 manager)
@@ -35,26 +15,157 @@ public class PlanningState: IGameState
 
         gameManager = manager;
         session = gameManager.GetGameSession();
+        planningUI = gameManager.GetPlanningUI();
 
-        // QueryUI();
-        // BindUI();
-        // LoadCurrentDecisions();
+        if (session == null)
+        {
+            Debug.LogError("PlanningState: GameSessionData is missing.");
+            return;
+        }
 
-        // ShowDecisionView();
-        UpdateSummary();
+        if (planningUI == null)
+        {
+            Debug.LogError("PlanningState: PlanningUI reference is missing.");
+            return;
+        }
+
+        CreateWeeklyPlan();
+
+        planningUI.Show();
+        planningUI.Initialize(this, session, plan);
+    }
+    public void UpdateState()
+    {
     }
 
     public void ExitState()
     {
         Debug.Log("Exited Planning State");
 
+        if (planningUI != null)
+        {
+            planningUI.Hide();
+            planningUI.Cleanup();
+        }
 
+        planningUI = null;
         session = null;
         gameManager = null;
+        plan = null;
     }
 
-    public void UpdateState()
+    private void CreateWeeklyPlan()
     {
+        plan = new WeeklyPlan(
+            session.CurrentWeek,
+            session.Capital
+        );
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            JeepneyPlan jeepneyPlan = new JeepneyPlan(
+                jeepney.Id,
+                jeepney.AssignedDriver.Agreement,
+                jeepney.MaintenanceTier
+            );
+
+            plan.JeepneyPlans.Add(jeepneyPlan);
+        }
+    }
+
+    public WeeklyPlan GetPlan()
+    {
+        return plan;
+    }
+
+    public void SetAgreement(string jeepneyId, DriverAgreement agreement)
+    {
+        JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepneyId);
+
+        if (jeepneyPlan == null)
+        {
+            Debug.LogError($"No plan found for jeepney {jeepneyId}.");
+            return;
+        }
+
+        jeepneyPlan.Agreement = agreement;
+
+        RefreshUI();
+    }
+
+    public void SetMaintenance(
+        string jeepneyId,
+        MaintenanceTier maintenanceTier)
+    {
+        JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepneyId);
+
+        if (jeepneyPlan == null)
+        {
+            Debug.LogError($"No plan found for jeepney {jeepneyId}.");
+            return;
+        }
+
+        jeepneyPlan.MaintenanceTier = maintenanceTier;
+
+        RefreshUI();
+    }
+
+    public void SetEmergencyReserve(int amount)
+    {
+        if (amount < 0)
+            amount = 0;
+
+        plan.EmergencyReserve = amount;
+
+        RefreshUI();
+    }
+
+    private void RefreshUI()
+    {
+        if (planningUI != null)
+            planningUI.Refresh();
+    }
+
+    public void CommitPlan()
+    {
+        if (!plan.CanCommit())
+        {
+            Debug.LogWarning("Cannot commit planning: insufficient capital.");
+            return;
+        }
+
+        int maintenanceCost = plan.GetTotalMaintenanceCost();
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            JeepneyPlan jeepneyPlan =
+                plan.GetPlanForJeepney(jeepney.Id);
+
+            if (jeepneyPlan == null)
+                continue;
+
+            jeepney.SetMaintenanceTier(
+                jeepneyPlan.MaintenanceTier
+            );
+
+            jeepney.AssignedDriver.Agreement =
+                jeepneyPlan.Agreement;
+        }
+
+        session.Capital -= maintenanceCost;
+
+        session.SetCurrentPlan(plan);
+
+        Debug.Log(
+            $"Committed Week {plan.WeekNumber} plan. " +
+            $"Maintenance: ₱{maintenanceCost}. " +
+            $"Capital remaining: ₱{session.Capital}. " +
+            $"Emergency reserve: ₱{plan.EmergencyReserve}."
+        );
+
+        gameManager.SwitchState(
+            gameManager.SimulationState
+        );
     }
 
     // private void QueryUI()
@@ -348,76 +459,7 @@ public class PlanningState: IGameState
     // }
 
 
-    private void UpdateSummary()
-    {
-        if (session == null)
-            return;
-
-        int totalMaintenance = 0;
-
-        for (int i = 0; i < session.Fleet.Count && i < 3; i++)
-        {
-            Jeepney jeepney = session.Fleet[i];
-
-            totalMaintenance += jeepney.MaintenanceCost;
-
-            if (summaryJeepneyNames[i] != null)
-            {
-                summaryJeepneyNames[i].text = jeepney.Name;
-            }
-
-            if (summaryDrivers[i] != null)
-            {
-                string driverName = jeepney.AssignedDriver != null ? jeepney.AssignedDriver.Name : "Unassigned";
-
-                summaryDrivers[i].text = $"Driver: {driverName}";
-            }
-
-            if (summaryAgreements[i] != null)
-            {
-                string agreement = jeepney.AssignedDriver != null ? GetDriverAgreementName(jeepney.AssignedDriver.Agreement) : "N/A";
-
-                summaryAgreements[i].text = $"Agreement: {agreement}";
-            }
-
-            if (summaryMaintenance[i] != null)
-            {
-                summaryMaintenance[i].text = $"Maintenance: {jeepney.GetMaintenanceTierName()}";
-            }
-
-            if (summaryMaintenanceCosts[i] != null)
-            {
-                summaryMaintenanceCosts[i].text = $"₱{jeepney.MaintenanceCost:N0}";
-            }
-        }
-        
-
-        int remainingCapital = session.Capital - totalMaintenance;
-
-        if (startingCapitalValue != null)
-        {
-            startingCapitalValue.text = $"₱{session.Capital:N0}";
-        }
-
-        if (plannedExpensesValue != null)
-        {
-            plannedExpensesValue.text = $"₱{totalMaintenance:N0}";
-        }
-
-        if (remainingCapitalValue != null)
-        {
-            remainingCapitalValue.text = $"₱{remainingCapital:N0}";
-        }
-
-        if (remainingCapital < 0)
-        {
-            remainingCapitalValue.style.color = new StyleColor(Color.red);
-        }
-        else
-        {
-            remainingCapitalValue.style.color = new StyleColor(new Color32(74, 58, 46, 255));
-        }
-    }
+    
 
     private string GetDriverAgreementName(DriverAgreement agreement)
     {
@@ -440,11 +482,7 @@ public class PlanningState: IGameState
     // BUTTONS
     // ---------------------------------------------------------
 
-    private void OnConfirmPlanClicked()
-    {
-        UpdateSummary();
-        // ShowConfirmationView();
-    }
+    
 
     private void OnEditPlanClicked()
     {

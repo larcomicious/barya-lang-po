@@ -57,8 +57,8 @@ public class SimulationState : IGameState
 
     private void SetupSimulation()
     {
-        dayDuration = session.dayDuration;
-        numberOfDaysInWeek = session.numberOfDaysInWeek;
+        dayDuration = session.DayDuration;
+        numberOfDaysInWeek = session.NumberOfDaysInWeek;
         duration = dayDuration * numberOfDaysInWeek;
         remainingTime = duration;
     }
