@@ -6,6 +6,7 @@ using System;
 
 public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
 {
+    public float dayDuration, numberOfDaysInWeek;
     private int capital;
     private int currentWeek;
 
@@ -84,8 +85,14 @@ public class GameSessionData : ScriptableObject, INotifyBindablePropertyChanged
         
         fleet.Clear();
         weeklyReports.Clear();
-
+        
         CreateFleet();
+    }
+
+    public void SetSimulationVariables(float dur, float num)
+    {
+        dayDuration = dur;
+        numberOfDaysInWeek = num;
     }
 
     // note to self: outsource this somtime in the future! probably via .asset files or import files like json

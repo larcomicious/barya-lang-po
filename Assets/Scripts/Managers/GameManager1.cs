@@ -12,6 +12,10 @@ public class GameManager1 : MonoBehaviour
     [SerializeField] private VisualTreeAsset simulationUXML;
     [SerializeField] private VisualTreeAsset settlementUXML;
 
+    [Header("Simulation Variables")] 
+    [SerializeField] private float dayDuration;
+    [SerializeField] private float numberOfDaysInWeek;
+
     public IGameState MainMenuState { get; private set; }
     public IGameState PlanningState { get; private set; }
     public IGameState SimulationState { get; private set; }
@@ -31,6 +35,7 @@ public class GameManager1 : MonoBehaviour
         SettlementState = new SettlementState(settlementUXML);
 
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
+        gameSession.SetSimulationVariables(dayDuration, numberOfDaysInWeek);
         gameSession.InitializeGameElements();
 
         SwitchState(MainMenuState);

@@ -476,8 +476,7 @@ public class PlanningState: IGameState
 
         Debug.Log("Weekly plan confirmed.");
 
-        gameManager.SwitchState(
-            gameManager.SimulationState);
+        gameManager.SwitchState(gameManager.SimulationState);
     }
     // ---------------------------------------------------------
     // VALIDATION
