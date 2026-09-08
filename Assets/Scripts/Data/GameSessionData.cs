@@ -4,11 +4,14 @@ using System;
 
 public class GameSessionData : ScriptableObject
 {
-    public float dayDuration, numberOfDaysInWeek;
+    public float DayDuration;
+    public int NumberOfDaysInWeek;
     public int Capital;
     public int CurrentWeek;
 
     public List<Jeepney> Fleet = new();
+    private WeeklyPlan currentPlan;
+    public WeeklyPlan CurrentPlan => currentPlan;
     public List<WeeklyReport> WeeklyReports = new();
 
     public void InitializeGameElements()
@@ -22,10 +25,10 @@ public class GameSessionData : ScriptableObject
         CreateFleet();
     }
 
-    public void SetSimulationVariables(float dur, float num)
+    public void SetSimulationVariables(float dur, int num)
     {
-        dayDuration = dur;
-        numberOfDaysInWeek = num;
+        DayDuration = dur;
+        NumberOfDaysInWeek = num;
     }
 
     // note to self: outsource this somtime in the future! probably via .asset files or import files like json
@@ -50,5 +53,10 @@ public class GameSessionData : ScriptableObject
         Debug.Log($"Initialized Week {CurrentWeek}");
         Debug.Log($"Starting Capital: ₱{Capital}");
         Debug.Log($"Fleet Size: {Fleet.Count}");
+    }
+    
+    public void SetCurrentPlan(WeeklyPlan plan)
+    {
+        currentPlan = plan;
     }
 }

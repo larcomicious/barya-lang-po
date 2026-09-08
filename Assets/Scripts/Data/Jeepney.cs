@@ -173,6 +173,7 @@ public class Jeepney
     }
 }
 
+[Serializable]
 public class JeepneySnapshot
 {
     public string Name;
