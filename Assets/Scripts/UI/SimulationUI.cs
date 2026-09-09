@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class SimulationUI : MonoBehaviour
+{
+    [Header("Header")]
+    [SerializeField] private TMP_Text weekText;
+    [SerializeField] private TMP_Text dayText;
+    [SerializeField] private TMP_Text capitalText;
+
+    [Header("Fleet")]
+    [SerializeField] private Transform fleetContainer;
+    [SerializeField] private SimulationFleetRowUI fleetRowPrefab;
+
+    [Header("Timer")]
+    [SerializeField] private TMP_Text timerText;
+    [SerializeField] private Slider dayProgressBar;
+
+    [Header("Terminal")]
+    [SerializeField] private TMP_Text terminalFeedText;
+    [SerializeField] private ScrollRect terminalScroll;
+
+    [Header("Event Notification")]
+    [SerializeField] private GameObject eventNotification;
+    [SerializeField] private TMP_Text eventNotificationText;
+    [SerializeField] private Button eventNotificationButton;
+
+    [Header("Event Panel")]
+    [SerializeField] private GameObject eventPanel;
+    [SerializeField] private TMP_Text eventTitleText;
+    [SerializeField] private TMP_Text eventDescriptionText;
+    [SerializeField] private TMP_Text eventTargetText;
+    [SerializeField] private Transform choiceContainer;
+
+    [Header("Event Choice")]
+    [SerializeField] private EventChoiceButtonUI eventChoicePrefab;
+
+    [Header("Footer")]
+    [SerializeField] private TMP_Text dailyIncomeText;
+    [SerializeField] private TMP_Text reserveText;
+
+    private SimulationState simulationState;
+    private GameSessionData session;
+
+    private readonly List<SimulationFleetRowUI>
+        fleetRows = new();
+
+    private readonly List<EventChoiceButtonUI>
+        choiceButtons = new();
+
+    public void Initialize(
+        SimulationState state,
+        GameSessionData gameSession)
+    {
+        simulationState = state;
+        session = gameSession;
+
+        eventNotification.SetActive(false);
+        eventPanel.SetActive(false);
+
+        BuildFleetRows();
+
+        terminalFeedText.text = "";
+
+        Refresh();
+    }
+
+    public void Refresh()
+    {
+        if (simulationState == null ||
+            session == null)
+        {
+            return;
+        }
+
+        weekText.text =
+            $"WEEK {session.CurrentWeek}";
+
+        dayText.text =
+            $"DAY {simulationState.CurrentDay} / " +
+            $"{simulationState.NumberOfDays}";
+
+        capitalText.text =
+            $"₱{session.Capital:N0}";
+
+        dailyIncomeText.text =
+            $"INCOME ₱{simulationState.WeeklyIncome:N0}";
+
+        reserveText.text =
+            $"RESERVE ₱{GetReserveRemaining():N0}";
+
+        RefreshFleetRows();
+    }
+
+    public void RefreshTimer(
+        float remaining,
+        float total)
+    {
+        if (total <= 0f)
+            return;
+
+        float progress =
+            1f - (remaining / total);
+
+        timerText.text =
+            TimeSpan.FromSeconds(remaining)
+                .ToString(@"mm\:ss");
+
+        dayProgressBar.value =
+            Mathf.Clamp01(progress);
+    }
+
+    public void RefreshDispatchProgress(
+        float progress)
+    {
+        progress = Mathf.Clamp01(progress);
+
+        foreach (SimulationFleetRowUI row
+                 in fleetRows)
+        {
+            row.SetProgress(progress);
+        }
+    }
+
+    public void AddTerminalMessage(string message)
+    {
+        if (terminalFeedText == null)
+            return;
+
+        terminalFeedText.text +=
+            $"{message}\n";
+
+        Canvas.ForceUpdateCanvases();
+
+        if (terminalScroll != null)
+        {
+            terminalScroll.verticalNormalizedPosition = 0f;
+        }
+    }
+
+    public void ShowEventNotification(
+        GameEvent gameEvent)
+    {
+        eventNotification.SetActive(true);
+
+        string driverName =
+            gameEvent.TargetJeepney != null &&
+            gameEvent.TargetJeepney.AssignedDriver != null
+                ? gameEvent.TargetJeepney.AssignedDriver.Name
+                : "DISPATCH";
+
+        eventNotificationText.text =
+            $"{driverName}: {gameEvent.Title}";
+
+        eventNotificationButton.onClick.RemoveAllListeners();
+
+        eventNotificationButton.onClick.AddListener(
+            OpenPendingEvent
+        );
+    }
+
+    private void OpenPendingEvent()
+    {
+        simulationState.OpenPendingEvent();
+    }
+
+    public void OpenEventPanel(
+        GameEvent gameEvent)
+    {
+        eventNotification.SetActive(false);
+        eventPanel.SetActive(true);
+
+        eventTitleText.text =
+            gameEvent.Title;
+
+        eventDescriptionText.text =
+            gameEvent.Description;
+
+        if (gameEvent.TargetJeepney != null)
+        {
+            eventTargetText.text =
+                $"{gameEvent.TargetJeepney.Name} — " +
+                $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
+        }
+        else
+        {
+            eventTargetText.text =
+                "FLEET";
+        }
+
+        ClearChoiceButtons();
+
+        for (int i = 0;
+             i < gameEvent.Choices.Count;
+             i++)
+        {
+            int index = i;
+
+            EventChoiceButtonUI button =
+                Instantiate(
+                    eventChoicePrefab,
+                    choiceContainer
+                );
+
+            button.Initialize(
+                gameEvent.Choices[i].Text,
+                () =>
+                {
+                    simulationState
+                        .ResolvePendingEvent(index);
+                }
+            );
+
+            choiceButtons.Add(button);
+        }
+    }
+
+    public void CloseEventPanel()
+    {
+        ClearChoiceButtons();
+
+        eventPanel.SetActive(false);
+
+        eventNotification.SetActive(false);
+    }
+
+    private void BuildFleetRows()
+    {
+        ClearFleetRows();
+
+        foreach (Jeepney jeepney
+                 in session.Fleet)
+        {
+            SimulationFleetRowUI row =
+                Instantiate(
+                    fleetRowPrefab,
+                    fleetContainer
+                );
+
+            row.Initialize(jeepney);
+
+            fleetRows.Add(row);
+        }
+    }
+
+    private void RefreshFleetRows()
+    {
+        for (int i = 0;
+             i < session.Fleet.Count &&
+             i < fleetRows.Count;
+             i++)
+        {
+            fleetRows[i].Refresh(
+                session.Fleet[i]
+            );
+        }
+    }
+
+    private void ClearFleetRows()
+    {
+        foreach (Transform child
+                 in fleetContainer)
+        {
+            Destroy(child.gameObject);
+        }
+
+        fleetRows.Clear();
+    }
+
+    private void ClearChoiceButtons()
+    {
+        foreach (EventChoiceButtonUI button
+                 in choiceButtons)
+        {
+            if (button != null)
+                Destroy(button.gameObject);
+        }
+
+        choiceButtons.Clear();
+    }
+
+    private int GetReserveRemaining()
+    {
+        return
+            simulationState != null
+                ? simulationState.EmergencyReserveRemaining
+                : 0;
+    }
+
+    public void Cleanup()
+    {
+        ClearFleetRows();
+        ClearChoiceButtons();
+
+        simulationState = null;
+        session = null;
+    }
+}

@@ -5,6 +5,7 @@ public class GameManager : MonoBehaviour
     [Header("UI")] 
     [SerializeField] private MainMenuUI mainMenuUI;
     [SerializeField] private PlanningUI planningUI;
+    [SerializeField] private SimulationUI simulationUI;
 
     [Header("Simulation Variables")] 
     [SerializeField] private float dayDuration;
@@ -47,18 +48,24 @@ public class GameManager : MonoBehaviour
 
         currentState.EnterState(this);
     }
+    public GameSessionData GetGameSession()
+    {
+        return gameSession;
+    }
+    
     public MainMenuUI GetMainMenuUI()
     {
         return mainMenuUI;
     }
+
     public PlanningUI GetPlanningUI()
     {
         return planningUI;
     }
 
-    public GameSessionData GetGameSession()
+    public SimulationUI GetSimulationUI()
     {
-        return gameSession;
+        return simulationUI;
     }
 
 }

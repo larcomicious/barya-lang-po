@@ -14,14 +14,15 @@ public enum JeepCondition
 public class Jeepney
 {
     private string id;
-    private string name;
     public string Id => id;
+    private string name;
     public string Name => name;
+    public Driver AssignedDriver;
     public int MaintenanceCost;
     public MaintenanceTier MaintenanceTier;
     public float ConditionValue;
     public float ConditionWearMultiplier;
-    public Driver AssignedDriver;
+    public float DegradeChance;
     public float EarningsChance;
     public int EarningsVarianceMin;
     public int EarningsVarianceMax;
@@ -56,6 +57,7 @@ public class Jeepney
         CurrentEarnings = 0;
 
         ConditionWearMultiplier = 2.5f;
+        DegradeChance = 0.25f;
 
         EarningsVarianceMin = -5;
         EarningsVarianceMax = 5;
@@ -141,35 +143,66 @@ public class Jeepney
     }
 
     // returns amount of condition lost
-    public float DegradeJeep()
+    public void DegradeJeep(float additionalWearMultiplier = 1f)
     {
-        if (ConditionValue <= 0f)
-            return 0f;
+        if (UnityEngine.Random.value > DegradeChance)
+            return;
 
-        float oldValue = ConditionValue;
+        float wear =
+            UnityEngine.Random.Range(1f, 5f)
+            * ConditionWearMultiplier
+            * additionalWearMultiplier;
 
-        float randomRoll = UnityEngine.Random.Range(1f, 5f);
-
-        float damage = randomRoll * ConditionWearMultiplier;
-
-        ConditionValue = UnityEngine.Mathf.Clamp(
-            ConditionValue - damage,
-            0f,
-            100f
-        );
-
-        return oldValue - ConditionValue;
+        ChangeConditionBy(-wear);
     }
 
     // for events
     public void SetConditionValue(int value)
     {
-        ConditionValue = UnityEngine.Mathf.Clamp(value, 0f, 100f);
+        ConditionValue = Mathf.Clamp(value, 0f, 100f);
     }
 
     public void ChangeConditionBy(float amount)
     {
-        ConditionValue = UnityEngine.Mathf.Clamp(ConditionValue + amount, 0f, 100f);
+        ConditionValue = Mathf.Clamp(ConditionValue + amount, 0f, 100f);
+    }
+
+    public int SimulateDailyOperation()
+    {
+        if (AssignedDriver == null)
+            return 0;
+
+        float incomeMultiplier =
+            SimulationBalance.GetIncomeMultiplier(
+                AssignedDriver.Agreement
+            );
+
+        float driverWearMultiplier =
+            SimulationBalance.GetDriverWearMultiplier(
+                AssignedDriver.Agreement
+            );
+
+        GenerateIncome();
+
+        CurrentEarnings =
+            Mathf.RoundToInt(
+                CurrentEarnings * incomeMultiplier
+            );
+
+        int fatigue =
+            SimulationBalance.GetDailyFatigue(
+                AssignedDriver.Agreement
+            );
+
+        AssignedDriver.AddFatigue(fatigue);
+
+        DegradeJeep(driverWearMultiplier);
+
+        int earnings = CurrentEarnings;
+
+        PayOutEarnings();
+
+        return earnings;
     }
 }
 

@@ -1,22 +1,17 @@
+using System;
 using System.Collections.Generic;
 
+[Serializable]
 public class GameEvent
 {
-    public string Id { get; }
-    public string Title { get; }
-    public string Description { get; }
-    public List<EventChoice> Choices { get; }
+    public string Id;
+    public string Title;
+    public string Description;
+
+    public List<EventChoice> Choices =
+        new List<EventChoice>();
+
     public Jeepney TargetJeepney;
 
-    public GameEvent(
-        string id,
-        string title,
-        string description,
-        List<EventChoice> choices)
-    {
-        Id = id;
-        Title = title;
-        Description = description;
-        Choices = choices;
-    }
+    public bool IsEmergency;
 }

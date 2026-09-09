@@ -5,7 +5,7 @@ using System;
 public class GameSessionData : ScriptableObject
 {
     public float DayDuration;
-    public int NumberOfDaysInWeek;
+    public int NumberOfDays;
     public int Capital;
     public int CurrentWeek;
 
@@ -28,7 +28,7 @@ public class GameSessionData : ScriptableObject
     public void SetSimulationVariables(float dur, int num)
     {
         DayDuration = dur;
-        NumberOfDaysInWeek = num;
+        NumberOfDays= num;
     }
 
     // note to self: outsource this somtime in the future! probably via .asset files or import files like json
