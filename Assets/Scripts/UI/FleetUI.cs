@@ -77,8 +77,14 @@ public class FleetUI : MonoBehaviour
 
         foreach (JeepneyRosterRow row in rosterRows)
         {
-            // We'll use the row's selected state visually
-            // in a later refinement.
+            row.SetSelected(false);
+        }
+
+        JeepneyRosterRow selectedRow = rosterRows.Find(row => row.GetJeepney() == jeepney);
+
+        if (selectedRow != null)
+        {
+            selectedRow.SetSelected(true);
         }
 
         driverProfileUI.ShowJeepney(jeepney);

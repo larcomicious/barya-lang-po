@@ -30,6 +30,10 @@ public class JeepneyRosterRow : MonoBehaviour
 
         SetSelected(false);
     }
+    public Jeepney GetJeepney()
+    {
+        return jeepney;
+    }
 
     public void Refresh()
     {
