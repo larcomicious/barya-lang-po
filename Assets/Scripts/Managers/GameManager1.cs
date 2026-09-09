@@ -24,11 +24,13 @@ public class GameManager1 : MonoBehaviour
     {
         MainMenuState = new MainMenuState();
         PlanningState = new PlanningState();
-        SimulationState = new SimulationState();
+        // SimulationState = new SimulationState();
 
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
         gameSession.SetSimulationVariables(dayDuration, numberOfDaysInWeek);
         gameSession.InitializeGameElements();
+
+        planningUI.Hide();
 
         SwitchState(MainMenuState);
     }

@@ -24,6 +24,7 @@ public class PlanningUI : MonoBehaviour
 
     [Header("Fleet")]
     [SerializeField] private FleetUI fleetUI;
+    [SerializeField] private FinanceUI financeUI;
 
     [Header("Financial Summary")]
     [SerializeField] private TMPro.TMP_Text maintenanceCostText;
@@ -46,6 +47,7 @@ public class PlanningUI : MonoBehaviour
         BindButtons();
 
         fleetUI.Initialize(planningState, session);
+        financeUI.Initialize(planningState, session);
 
         ShowFleetPage();
         Refresh();
@@ -56,6 +58,7 @@ public class PlanningUI : MonoBehaviour
         UnbindButtons();
 
         fleetUI.Cleanup();
+        financeUI.Cleanup();
 
         planningState = null;
         session = null;
@@ -93,6 +96,7 @@ public class PlanningUI : MonoBehaviour
             $"₱{plan.GetRemainingCapital():N0}";
 
         fleetUI.Refresh();
+        financeUI.Refresh();
     }
 
     private void BindButtons()
