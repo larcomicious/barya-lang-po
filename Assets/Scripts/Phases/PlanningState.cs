@@ -3,13 +3,12 @@ using System.Collections.Generic;
 
 public class PlanningState: IGameState
 {
-    private GameManager1 gameManager;
+    private GameManager gameManager;
     private GameSessionData session;
     private WeeklyPlan plan;
     private PlanningUI planningUI;
 
-
-    public void EnterState(GameManager1 manager)
+    public void EnterState(GameManager manager)
     {
         Debug.Log("Entered Planning State");
 

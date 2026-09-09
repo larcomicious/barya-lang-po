@@ -7,7 +7,7 @@ public class SettlementState: IGameState
 
     public SettlementState(VisualTreeAsset asset) => uxmlAsset = asset;
 
-    public void EnterState(GameManager1 manager)
+    public void EnterState(GameManager manager)
     {
         throw new System.NotImplementedException();
     }

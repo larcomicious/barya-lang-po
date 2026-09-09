@@ -2,11 +2,10 @@ using UnityEngine;
 
 public class MainMenuState : IGameState
 {
-    private GameManager1 gameManager;
+    private GameManager gameManager;
     private MainMenuUI mainMenuUI;
 
-
-    public void EnterState(GameManager1 manager)
+    public void EnterState(GameManager manager)
     {
         Debug.Log("Entered Main Menu State");
 

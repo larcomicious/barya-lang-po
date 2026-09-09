@@ -4,7 +4,7 @@ using System;
 
 public class SimulationState : IGameState
 {
-    private GameManager1 gameManager;
+    private GameManager gameManager;
     private GameSessionData session;
 
     // gameplay
@@ -18,7 +18,7 @@ public class SimulationState : IGameState
     public List<GameEvent> events;
 
 
-    public void EnterState(GameManager1 manager)
+    public void EnterState(GameManager manager)
     {
         gameManager = manager;
         session = gameManager.GetGameSession();

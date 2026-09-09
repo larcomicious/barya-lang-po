@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GameManager1 : MonoBehaviour
+public class GameManager : MonoBehaviour
 {
     [Header("UI")] 
     [SerializeField] private MainMenuUI mainMenuUI;
