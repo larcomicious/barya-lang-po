@@ -128,14 +128,46 @@ public class PlanningState: IGameState
 
     public void CommitPlan()
     {
-        if (!plan.CanCommit())
+        List<string> errors =
+            plan.GetValidationErrors();
+
+        if (errors.Count > 0)
         {
-            Debug.LogWarning("Cannot commit planning: insufficient capital.");
+            Debug.LogWarning(
+                "Cannot commit planning:\n" +
+                string.Join("\n", errors)
+            );
+
             return;
         }
 
-        int maintenanceCost = plan.GetTotalMaintenanceCost();
+        ApplyPlanToFleet();
+        ApplyPlanCosts();
 
+        session.SetCurrentPlan(plan);
+
+        Debug.Log(
+            $"Committed Week {plan.WeekNumber} plan."
+        );
+
+        Debug.Log(
+            $"Maintenance Cost: ₱{plan.GetTotalMaintenanceCost():N0}"
+        );
+
+        Debug.Log(
+            $"Emergency Reserve: ₱{plan.EmergencyReserve:N0}"
+        );
+
+        Debug.Log(
+            $"Remaining Capital: ₱{plan.GetRemainingCapital():N0}"
+        );
+
+        gameManager.SwitchState(
+            gameManager.SimulationState
+        );
+    }
+    private void ApplyPlanToFleet()
+    {
         foreach (Jeepney jeepney in session.Fleet)
         {
             JeepneyPlan jeepneyPlan =
@@ -151,21 +183,12 @@ public class PlanningState: IGameState
             jeepney.AssignedDriver.Agreement =
                 jeepneyPlan.Agreement;
         }
+    }
 
-        session.Capital -= maintenanceCost;
-
-        session.SetCurrentPlan(plan);
-
-        Debug.Log(
-            $"Committed Week {plan.WeekNumber} plan. " +
-            $"Maintenance: ₱{maintenanceCost}. " +
-            $"Capital remaining: ₱{session.Capital}. " +
-            $"Emergency reserve: ₱{plan.EmergencyReserve}."
-        );
-
-        gameManager.SwitchState(
-            gameManager.SimulationState
-        );
+    private void ApplyPlanCosts()
+    {
+        session.Capital -=
+            plan.GetTotalMaintenanceCost();
     }
 
     private List<PlanningHint> GetCurrentHints() // hardcoded for now

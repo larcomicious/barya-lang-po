@@ -24,6 +24,9 @@ public class WeeklyPlan
 
         foreach (JeepneyPlan plan in JeepneyPlans)
         {
+            if (plan == null)
+                continue;
+
             total += plan.GetMaintenanceCost();
         }
 
@@ -37,13 +40,59 @@ public class WeeklyPlan
                - EmergencyReserve;
     }
 
+    public List<string> GetValidationErrors()
+    {
+        List<string> errors = new();
+
+        if (JeepneyPlans == null || JeepneyPlans.Count == 0)
+        {
+            errors.Add("No jeepney plans have been created.");
+        }
+
+        if (EmergencyReserve < 0)
+        {
+            errors.Add("Emergency reserve cannot be negative.");
+        }
+
+        if (GetTotalMaintenanceCost() < 0)
+        {
+            errors.Add("Maintenance cost cannot be negative.");
+        }
+
+        if (GetRemainingCapital() < 0)
+        {
+            errors.Add(
+                $"Planned costs exceed your available capital by ₱{-GetRemainingCapital():N0}."
+            );
+        }
+
+        foreach (JeepneyPlan plan in JeepneyPlans)
+        {
+            if (plan == null)
+            {
+                errors.Add("One or more jeepney plans are missing.");
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(plan.JeepneyId))
+            {
+                errors.Add("One or more jeepney plans has no jeepney assigned.");
+            }
+        }
+
+        return errors;
+    }
+
     public bool CanCommit()
     {
-        return GetRemainingCapital() >= 0;
+        return GetValidationErrors().Count == 0;
     }
 
     public JeepneyPlan GetPlanForJeepney(string jeepneyId)
     {
-        return JeepneyPlans.Find(plan => plan.JeepneyId == jeepneyId);
+        return JeepneyPlans.Find(
+            plan => plan != null &&
+                    plan.JeepneyId == jeepneyId
+        );
     }
 }

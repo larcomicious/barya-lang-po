@@ -17,7 +17,7 @@ public class GameSessionData : ScriptableObject
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
-        Capital = 15000; // initial capital
+        Capital = 5000; // initial capital
         
         Fleet.Clear();
         WeeklyReports.Clear();

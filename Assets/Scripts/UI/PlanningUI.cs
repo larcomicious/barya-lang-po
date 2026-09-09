@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using System.Collections.Generic;
 
 public class PlanningUI : MonoBehaviour
 {
@@ -9,27 +11,33 @@ public class PlanningUI : MonoBehaviour
     [SerializeField] private Button intelligenceButton;
 
     [Header("Actions")]
-    [SerializeField] private Button confirmButton;
+    [SerializeField] private Button reviewPlanButton;
+    [SerializeField] private Button editPlanButton;
     [SerializeField] private Button startWeekButton;
-    [SerializeField] private Button backButton;
 
     [Header("Pages")]
     [SerializeField] private GameObject fleetPage;
     [SerializeField] private GameObject financesPage;
     [SerializeField] private GameObject intelligencePage;
+    [SerializeField] private GameObject reviewPage;
 
-    [Header("Header")]
-    [SerializeField] private TMPro.TMP_Text weekText;
-    [SerializeField] private TMPro.TMP_Text capitalText;
+    [Header("Header and Footer")]
+    [SerializeField] private TMP_Text weekText;
+    [SerializeField] private TMP_Text capitalText;
+    [SerializeField] private GameObject header;
+    [SerializeField] private GameObject footer;
 
-    [Header("Fleet")]
+
+    [Header("Components")]
     [SerializeField] private FleetUI fleetUI;
     [SerializeField] private FinanceUI financeUI;
+    [SerializeField] private ReviewUI reviewUI;
 
     [Header("Financial Summary")]
-    [SerializeField] private TMPro.TMP_Text maintenanceCostText;
-    [SerializeField] private TMPro.TMP_Text reserveText;
-    [SerializeField] private TMPro.TMP_Text remainingCapitalText;
+    [SerializeField] private TMP_Text maintenanceCostText;
+    [SerializeField] private TMP_Text reserveText;
+    [SerializeField] private TMP_Text remainingCapitalText;
+    [SerializeField] private TMP_Text validationText;
 
     private PlanningState planningState;
     private GameSessionData session;
@@ -48,6 +56,7 @@ public class PlanningUI : MonoBehaviour
 
         fleetUI.Initialize(planningState, session);
         financeUI.Initialize(planningState, session);
+        reviewUI.Initialize(planningState, session);
 
         ShowFleetPage();
         Refresh();
@@ -59,6 +68,7 @@ public class PlanningUI : MonoBehaviour
 
         fleetUI.Cleanup();
         financeUI.Cleanup();
+        reviewUI.Cleanup();
 
         planningState = null;
         session = null;
@@ -97,6 +107,9 @@ public class PlanningUI : MonoBehaviour
 
         fleetUI.Refresh();
         financeUI.Refresh();
+        reviewUI.Refresh();
+
+        UpdateValidationDisplay();
     }
 
     private void BindButtons()
@@ -105,9 +118,9 @@ public class PlanningUI : MonoBehaviour
         financesButton.onClick.AddListener(ShowFinancesPage);
         intelligenceButton.onClick.AddListener(ShowIntelligencePage);
 
-        confirmButton.onClick.AddListener(OnConfirmClicked);
+        reviewPlanButton.onClick.AddListener(ShowReviewPage);
+        editPlanButton.onClick.AddListener(ShowFleetPage);
         startWeekButton.onClick.AddListener(OnStartWeekClicked);
-        backButton.onClick.AddListener(OnBackClicked);
     }
 
     private void UnbindButtons()
@@ -116,16 +129,20 @@ public class PlanningUI : MonoBehaviour
         financesButton.onClick.RemoveListener(ShowFinancesPage);
         intelligenceButton.onClick.RemoveListener(ShowIntelligencePage);
 
-        confirmButton.onClick.RemoveListener(OnConfirmClicked);
+        reviewPlanButton.onClick.RemoveListener(ShowReviewPage);
+        editPlanButton.onClick.RemoveListener(ShowFleetPage);
         startWeekButton.onClick.RemoveListener(OnStartWeekClicked);
-        backButton.onClick.RemoveListener(OnBackClicked);
     }
 
     private void ShowFleetPage()
     {
+        header.SetActive(true);
+        footer.SetActive(true);
+        weekText.gameObject.SetActive(true);
         fleetPage.SetActive(true);
         financesPage.SetActive(false);
         intelligencePage.SetActive(false);
+        reviewPage.SetActive(false);
     }
 
     private void ShowFinancesPage()
@@ -133,6 +150,7 @@ public class PlanningUI : MonoBehaviour
         fleetPage.SetActive(false);
         financesPage.SetActive(true);
         intelligencePage.SetActive(false);
+        reviewPage.SetActive(false);
     }
 
     private void ShowIntelligencePage()
@@ -140,27 +158,52 @@ public class PlanningUI : MonoBehaviour
         fleetPage.SetActive(false);
         financesPage.SetActive(false);
         intelligencePage.SetActive(true);
+        reviewPage.SetActive(false);
     }
 
-    private void OnConfirmClicked()
+    private void ShowReviewPage()
     {
-        Debug.Log("Planning confirmed.");
+        header.SetActive(false);
+        footer.SetActive(false);
+        weekText.gameObject.SetActive(false);
+        fleetPage.SetActive(false);
+        financesPage.SetActive(false);
+        intelligencePage.SetActive(false);
+        reviewPage.SetActive(true);
+
+        reviewUI.Refresh();
     }
 
     private void OnStartWeekClicked()
     {
-        if (plan.CanCommit())
+        if (!plan.CanCommit())
         {
-            planningState.CommitPlan();
+            UpdateValidationDisplay();
+            return;
         }
-        else
-        {
-            Debug.LogWarning("Insufficient capital to start week.");
-        }
+
+        planningState.CommitPlan();
     }
 
-    private void OnBackClicked()
+    private void UpdateValidationDisplay()
     {
-        Debug.Log("Back clicked.");
+        List<string> errors =
+            plan.GetValidationErrors();
+
+        if (errors.Count == 0)
+        {
+            validationText.text =
+                "PLAN READY";
+            validationText.color = Color.green;
+            startWeekButton.interactable = true;
+            return;
+        }
+
+        validationText.text =
+            "PLAN INVALID: " +
+            string.Join(" ", errors);
+            validationText.color = Color.red;
+
+        startWeekButton.interactable = false;
     }
 }
