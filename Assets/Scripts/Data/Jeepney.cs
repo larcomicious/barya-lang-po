@@ -1,5 +1,4 @@
 using System;
-// using System.Runtime.CompilerServices;
 using UnityEngine;
 public enum JeepCondition
 {
@@ -47,10 +46,7 @@ public class Jeepney
         this.id = id;
         this.name = name;
 
-        // OperatingBudget = 500;
         SetMaintenanceTier(MaintenanceTier.Standard);
-
-        // Condition = JeepCondition.Good;
 
         EarningsChance = 1.0f;
 
@@ -148,10 +144,7 @@ public class Jeepney
         if (UnityEngine.Random.value > DegradeChance)
             return;
 
-        float wear =
-            UnityEngine.Random.Range(1f, 5f)
-            * ConditionWearMultiplier
-            * additionalWearMultiplier;
+        float wear = UnityEngine.Random.Range(1f, 5f) * ConditionWearMultiplier * additionalWearMultiplier;
 
         ChangeConditionBy(-wear);
     }
@@ -172,27 +165,15 @@ public class Jeepney
         if (AssignedDriver == null)
             return 0;
 
-        float incomeMultiplier =
-            SimulationBalance.GetIncomeMultiplier(
-                AssignedDriver.Agreement
-            );
+        float incomeMultiplier = SimulationBalance.GetIncomeMultiplier(AssignedDriver.Agreement);
 
-        float driverWearMultiplier =
-            SimulationBalance.GetDriverWearMultiplier(
-                AssignedDriver.Agreement
-            );
+        float driverWearMultiplier = SimulationBalance.GetDriverWearMultiplier(AssignedDriver.Agreement);
 
         GenerateIncome();
 
-        CurrentEarnings =
-            Mathf.RoundToInt(
-                CurrentEarnings * incomeMultiplier
-            );
+        CurrentEarnings = Mathf.RoundToInt(CurrentEarnings * incomeMultiplier);
 
-        int fatigue =
-            SimulationBalance.GetDailyFatigue(
-                AssignedDriver.Agreement
-            );
+        int fatigue = SimulationBalance.GetDailyFatigue(AssignedDriver.Agreement);
 
         AssignedDriver.AddFatigue(fatigue);
 

@@ -55,18 +55,11 @@ public class PlanningState: IGameState
 
     private void CreateWeeklyPlan()
     {
-        plan = new WeeklyPlan(
-            session.CurrentWeek,
-            session.Capital
-        );
+        plan = new WeeklyPlan(session.CurrentWeek, session.Capital);
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyPlan jeepneyPlan = new JeepneyPlan(
-                jeepney.Id,
-                jeepney.AssignedDriver.Agreement,
-                jeepney.MaintenanceTier
-            );
+            JeepneyPlan jeepneyPlan = new JeepneyPlan(jeepney.Id, jeepney.AssignedDriver.Agreement, jeepney.MaintenanceTier);
 
             plan.JeepneyPlans.Add(jeepneyPlan);
         }
@@ -92,9 +85,7 @@ public class PlanningState: IGameState
         RefreshUI();
     }
 
-    public void SetMaintenance(
-        string jeepneyId,
-        MaintenanceTier maintenanceTier)
+    public void SetMaintenance(string jeepneyId, MaintenanceTier maintenanceTier)
     {
         JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepneyId);
 
@@ -127,15 +118,11 @@ public class PlanningState: IGameState
 
     public void CommitPlan()
     {
-        List<string> errors =
-            plan.GetValidationErrors();
+        List<string> errors = plan.GetValidationErrors();
 
         if (errors.Count > 0)
         {
-            Debug.LogWarning(
-                "Cannot commit planning:\n" +
-                string.Join("\n", errors)
-            );
+            Debug.LogWarning("Cannot commit planning:\n" + string.Join("\n", errors));
 
             return;
         }
@@ -145,49 +132,34 @@ public class PlanningState: IGameState
 
         session.SetCurrentPlan(plan);
 
-        Debug.Log(
-            $"Committed Week {plan.WeekNumber} plan."
-        );
+        Debug.Log($"Committed Week {plan.WeekNumber} plan.");
 
-        Debug.Log(
-            $"Maintenance Cost: ₱{plan.GetTotalMaintenanceCost():N0}"
-        );
+        Debug.Log($"Maintenance Cost: ₱{plan.GetTotalMaintenanceCost():N0}");
 
-        Debug.Log(
-            $"Emergency Reserve: ₱{plan.EmergencyReserve:N0}"
-        );
+        Debug.Log($"Emergency Reserve: ₱{plan.EmergencyReserve:N0}");
 
-        Debug.Log(
-            $"Remaining Capital: ₱{plan.GetRemainingCapital():N0}"
-        );
+        Debug.Log($"Remaining Capital: ₱{plan.GetRemainingCapital():N0}");
 
-        gameManager.SwitchState(
-            gameManager.SimulationState
-        );
+        gameManager.SwitchState(gameManager.SimulationState);
     }
     private void ApplyPlanToFleet()
     {
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyPlan jeepneyPlan =
-                plan.GetPlanForJeepney(jeepney.Id);
+            JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepney.Id);
 
             if (jeepneyPlan == null)
                 continue;
 
-            jeepney.SetMaintenanceTier(
-                jeepneyPlan.MaintenanceTier
-            );
+            jeepney.SetMaintenanceTier(jeepneyPlan.MaintenanceTier);
 
-            jeepney.AssignedDriver.Agreement =
-                jeepneyPlan.Agreement;
+            jeepney.AssignedDriver.Agreement = jeepneyPlan.Agreement;
         }
     }
 
     private void ApplyPlanCosts()
     {
-        session.Capital -=
-            plan.GetTotalMaintenanceCost();
+        session.Capital -= plan.GetTotalMaintenanceCost();
     }
 
     private List<PlanningHint> GetCurrentHints() // hardcoded for now

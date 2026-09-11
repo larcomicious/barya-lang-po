@@ -8,9 +8,7 @@ public class EventChoiceButtonUI : MonoBehaviour
     [SerializeField] private Button button;
     [SerializeField] private TMP_Text choiceText;
 
-    public void Initialize(
-        string text,
-        UnityAction callback)
+    public void Initialize(string text, UnityAction callback)
     {
         choiceText.text = text;
 

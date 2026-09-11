@@ -17,9 +17,7 @@ public class FleetUI : MonoBehaviour
 
     private Jeepney selectedJeepney;
 
-    public void Initialize(
-        PlanningState state,
-        GameSessionData gameSession)
+    public void Initialize(PlanningState state, GameSessionData gameSession)
     {
         planningState = state;
         session = gameSession;
@@ -53,16 +51,9 @@ public class FleetUI : MonoBehaviour
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyRosterRow row =
-                Instantiate(
-                    rosterRowPrefab,
-                    rosterContainer
-                );
+            JeepneyRosterRow row = Instantiate(rosterRowPrefab, rosterContainer);
 
-            row.Initialize(
-                jeepney,
-                SelectJeepney
-            );
+            row.Initialize(jeepney, SelectJeepney);
 
             rosterRows.Add(row);
         }

@@ -24,8 +24,7 @@ public class SimulationState : IGameState
     private int weeklyEventExpenses;
 
     private int emergencyReserveRemaining;
-    public int EmergencyReserveRemaining =>
-        emergencyReserveRemaining;
+    public int EmergencyReserveRemaining => emergencyReserveRemaining;
     public int CurrentDay => currentDay;
     public int NumberOfDays => numberOfDays;
     public float DayTimer => dayTimer;
@@ -43,23 +42,13 @@ public class SimulationState : IGameState
 
         eventManager = new EventManager();
 
-        simulationUI =
-            gameManager.GetSimulationUI();
+        simulationUI = gameManager.GetSimulationUI();
 
         SetupSimulation();
 
-        simulationUI.Initialize(
-            this,
-            session
-        );
-
-        simulationUI.AddTerminalMessage(
-            $"WEEK {session.CurrentWeek} — DISPATCH STARTED"
-        );
-
-        simulationUI.AddTerminalMessage(
-            $"Fleet: {session.Fleet.Count} jeepneys"
-        );
+        simulationUI.Initialize(this,session);
+        simulationUI.AddTerminalMessage($"WEEK {session.CurrentWeek} — DISPATCH STARTED");
+        simulationUI.AddTerminalMessage($"Fleet: {session.Fleet.Count} jeepneys");
 
         StartSimulation();
     }
@@ -87,14 +76,9 @@ public class SimulationState : IGameState
         if (dayTimer < 0f)
             dayTimer = 0f;
 
-        simulationUI.RefreshTimer(
-            dayTimer,
-            dayDuration
-        );
+        simulationUI.RefreshTimer(dayTimer, dayDuration);
 
-        simulationUI.RefreshDispatchProgress(
-            1f - (dayTimer / dayDuration)
-        );
+        simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
 
         if (dayTimer <= 0f)
         {
@@ -113,10 +97,7 @@ public class SimulationState : IGameState
         weeklyIncome = 0;
         weeklyEventExpenses = 0;
 
-        emergencyReserveRemaining =
-            plan != null
-                ? plan.EmergencyReserve
-                : 0;
+        emergencyReserveRemaining = plan != null ? plan.EmergencyReserve : 0;
     }
 
     private void StartSimulation()
@@ -150,22 +131,16 @@ public class SimulationState : IGameState
 
     private void SimulateDay()
     {
-        simulationUI.AddTerminalMessage(
-            $"DAY {currentDay}: Fleet operating..."
-        );
+        simulationUI.AddTerminalMessage($"DAY {currentDay}: Fleet operating...");
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            int income =
-                jeepney.SimulateDailyOperation();
+            int income = jeepney.SimulateDailyOperation();
 
             session.Capital += income;
             weeklyIncome += income;
 
-            simulationUI.AddTerminalMessage(
-                $"{jeepney.AssignedDriver.Name}: " +
-                $"{jeepney.Name} earned ₱{income:N0}"
-            );
+            simulationUI.AddTerminalMessage($"{jeepney.AssignedDriver.Name}: " + $"{jeepney.Name} earned ₱{income:N0}");
         }
 
         simulationUI.Refresh();
@@ -177,10 +152,7 @@ public class SimulationState : IGameState
     {
         foreach (Jeepney jeepney in session.Fleet)
         {
-            if (eventManager.TryGetReactiveEvent(
-                jeepney,
-                currentDay,
-                out GameEvent triggeredEvent))
+            if (eventManager.TryGetReactiveEvent(jeepney, currentDay, out GameEvent triggeredEvent))
             {
                 TriggerEvent(triggeredEvent);
                 return;
@@ -194,13 +166,9 @@ public class SimulationState : IGameState
 
         isPaused = true;
 
-        simulationUI.AddTerminalMessage(
-            $"ALERT: {triggeredEvent.Title}"
-        );
+        simulationUI.AddTerminalMessage($"ALERT: {triggeredEvent.Title}");
 
-        simulationUI.ShowEventNotification(
-            triggeredEvent
-        );
+        simulationUI.ShowEventNotification(triggeredEvent);
     }
 
     public void OpenPendingEvent()
@@ -208,9 +176,7 @@ public class SimulationState : IGameState
         if (pendingEvent == null)
             return;
 
-        simulationUI.OpenEventPanel(
-            pendingEvent
-        );
+        simulationUI.OpenEventPanel(pendingEvent);
     }
 
     public void ResolvePendingEvent(int choiceIndex)
@@ -224,17 +190,11 @@ public class SimulationState : IGameState
             return;
         }
 
-        EventChoice choice =
-            pendingEvent.Choices[choiceIndex];
+        EventChoice choice = pendingEvent.Choices[choiceIndex];
 
-        ApplyChoice(
-            pendingEvent,
-            choice
-        );
+        ApplyChoice(pendingEvent, choice);
 
-        simulationUI.AddTerminalMessage(
-            $"EVENT RESOLVED: {choice.Summary}"
-        );
+        simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
 
         pendingEvent = null;
 
@@ -243,81 +203,58 @@ public class SimulationState : IGameState
         FinishDay();
     }
 
-    private void ApplyChoice(
-        GameEvent gameEvent,
-        EventChoice choice)
+    private void ApplyChoice(GameEvent gameEvent, EventChoice choice)
     {
-        foreach (EventConsequence consequence
-                 in choice.Consequences)
+        foreach (EventConsequence consequence in choice.Consequences)
         {
             if (consequence == null)
                 continue;
 
-            ApplyConsequence(
-                gameEvent,
-                consequence
-            );
+            ApplyConsequence(gameEvent, consequence);
         }
 
         simulationUI.Refresh();
     }
 
-    private void ApplyConsequence(
-        GameEvent gameEvent,
-        EventConsequence consequence)
+    private void ApplyConsequence(GameEvent gameEvent, EventConsequence consequence)
     {
         if (consequence.CapitalChange < 0)
         {
-            int cost =
-                -consequence.CapitalChange;
+            int cost = -consequence.CapitalChange;
 
             if (gameEvent.IsEmergency)
             {
-                int reserveUsed =
-                    Mathf.Min(
-                        emergencyReserveRemaining,
-                        cost
-                    );
+                int reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
 
-                emergencyReserveRemaining -=
-                    reserveUsed;
+                emergencyReserveRemaining -= reserveUsed;
 
                 cost -= reserveUsed;
 
-                session.Capital -=
-                    reserveUsed;
+                session.Capital -= reserveUsed;
             }
 
             session.Capital -= cost;
 
-            weeklyEventExpenses +=
-                -consequence.CapitalChange;
+            weeklyEventExpenses += -consequence.CapitalChange;
         }
         else
         {
-            session.Capital +=
-                consequence.CapitalChange;
+            session.Capital += consequence.CapitalChange;
         }
 
-        Jeepney target =
-            gameEvent.TargetJeepney;
+        Jeepney target = gameEvent.TargetJeepney;
 
         if (target == null)
             return;
 
         if (target.AssignedDriver != null)
         {
-            target.AssignedDriver.Trust +=
-                consequence.TrustChange;
+            target.AssignedDriver.Trust += consequence.TrustChange;
 
-            target.AssignedDriver.AddFatigue(
-                consequence.FatigueChange
-            );
+            target.AssignedDriver.AddFatigue(consequence.FatigueChange);
         }
 
-        target.ChangeConditionBy(
-            consequence.ConditionChange
-        );
+        target.ChangeConditionBy(consequence.ConditionChange);
     }
 
     private void FinishDay()
@@ -334,9 +271,7 @@ public class SimulationState : IGameState
 
         isPaused = false;
 
-        simulationUI.AddTerminalMessage(
-            $"DAY {currentDay}: Dispatch beginning."
-        );
+        simulationUI.AddTerminalMessage($"DAY {currentDay}: Dispatch beginning.");
 
         simulationUI.Refresh();
     }
@@ -346,12 +281,8 @@ public class SimulationState : IGameState
         isRunning = false;
         isPaused = false;
 
-        simulationUI.AddTerminalMessage(
-            "WEEKLY SIMULATION COMPLETE."
-        );
+        simulationUI.AddTerminalMessage("WEEKLY SIMULATION COMPLETE.");
 
-        gameManager.SwitchState(
-            gameManager.SettlementState
-        );
+        gameManager.SwitchState(gameManager.SettlementState);
     }
 }

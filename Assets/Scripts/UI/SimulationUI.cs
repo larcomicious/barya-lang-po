@@ -45,15 +45,11 @@ public class SimulationUI : MonoBehaviour
     private SimulationState simulationState;
     private GameSessionData session;
 
-    private readonly List<SimulationFleetRowUI>
-        fleetRows = new();
+    private readonly List<SimulationFleetRowUI> fleetRows = new();
 
-    private readonly List<EventChoiceButtonUI>
-        choiceButtons = new();
+    private readonly List<EventChoiceButtonUI> choiceButtons = new();
 
-    public void Initialize(
-        SimulationState state,
-        GameSessionData gameSession)
+    public void Initialize(SimulationState state, GameSessionData gameSession)
     {
         simulationState = state;
         session = gameSession;
@@ -76,50 +72,36 @@ public class SimulationUI : MonoBehaviour
             return;
         }
 
-        weekText.text =
-            $"WEEK {session.CurrentWeek}";
+        weekText.text = $"WEEK {session.CurrentWeek}";
 
-        dayText.text =
-            $"DAY {simulationState.CurrentDay} / " +
-            $"{simulationState.NumberOfDays}";
+        dayText.text = $"DAY {simulationState.CurrentDay} / " + $"{simulationState.NumberOfDays}";
 
-        capitalText.text =
-            $"₱{session.Capital:N0}";
+        capitalText.text = $"₱{session.Capital:N0}";
 
-        dailyIncomeText.text =
-            $"INCOME ₱{simulationState.WeeklyIncome:N0}";
+        dailyIncomeText.text = $"INCOME ₱{simulationState.WeeklyIncome:N0}";
 
-        reserveText.text =
-            $"RESERVE ₱{GetReserveRemaining():N0}";
+        reserveText.text = $"RESERVE ₱{GetReserveRemaining():N0}";
 
         RefreshFleetRows();
     }
 
-    public void RefreshTimer(
-        float remaining,
-        float total)
+    public void RefreshTimer(float remaining, float total)
     {
         if (total <= 0f)
             return;
 
-        float progress =
-            1f - (remaining / total);
+        float progress = 1f - (remaining / total);
 
-        timerText.text =
-            TimeSpan.FromSeconds(remaining)
-                .ToString(@"mm\:ss");
+        timerText.text = TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
 
-        dayProgressBar.value =
-            Mathf.Clamp01(progress);
+        dayProgressBar.value = Mathf.Clamp01(progress);
     }
 
-    public void RefreshDispatchProgress(
-        float progress)
+    public void RefreshDispatchProgress(float progress)
     {
         progress = Mathf.Clamp01(progress);
 
-        foreach (SimulationFleetRowUI row
-                 in fleetRows)
+        foreach (SimulationFleetRowUI row in fleetRows)
         {
             row.SetProgress(progress);
         }
@@ -130,8 +112,7 @@ public class SimulationUI : MonoBehaviour
         if (terminalFeedText == null)
             return;
 
-        terminalFeedText.text +=
-            $"{message}\n";
+        terminalFeedText.text += $"{message}\n";
 
         Canvas.ForceUpdateCanvases();
 
@@ -141,25 +122,19 @@ public class SimulationUI : MonoBehaviour
         }
     }
 
-    public void ShowEventNotification(
-        GameEvent gameEvent)
+    public void ShowEventNotification(GameEvent gameEvent)
     {
         eventNotification.SetActive(true);
 
-        string driverName =
-            gameEvent.TargetJeepney != null &&
-            gameEvent.TargetJeepney.AssignedDriver != null
+        string driverName = gameEvent.TargetJeepney != null && gameEvent.TargetJeepney.AssignedDriver != null
                 ? gameEvent.TargetJeepney.AssignedDriver.Name
                 : "DISPATCH";
 
-        eventNotificationText.text =
-            $"{driverName}: {gameEvent.Title}";
+        eventNotificationText.text = $"{driverName}: {gameEvent.Title}";
 
         eventNotificationButton.onClick.RemoveAllListeners();
 
-        eventNotificationButton.onClick.AddListener(
-            OpenPendingEvent
-        );
+        eventNotificationButton.onClick.AddListener(OpenPendingEvent);
     }
 
     private void OpenPendingEvent()
@@ -167,50 +142,35 @@ public class SimulationUI : MonoBehaviour
         simulationState.OpenPendingEvent();
     }
 
-    public void OpenEventPanel(
-        GameEvent gameEvent)
+    public void OpenEventPanel(GameEvent gameEvent)
     {
         eventNotification.SetActive(false);
         eventPanel.SetActive(true);
 
-        eventTitleText.text =
-            gameEvent.Title;
+        eventTitleText.text = gameEvent.Title;
 
-        eventDescriptionText.text =
-            gameEvent.Description;
+        eventDescriptionText.text = gameEvent.Description;
 
         if (gameEvent.TargetJeepney != null)
         {
-            eventTargetText.text =
-                $"{gameEvent.TargetJeepney.Name} — " +
-                $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
+            eventTargetText.text = $"{gameEvent.TargetJeepney.Name} — " + $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
         }
         else
         {
-            eventTargetText.text =
-                "FLEET";
+            eventTargetText.text = "FLEET";
         }
 
         ClearChoiceButtons();
 
-        for (int i = 0;
-             i < gameEvent.Choices.Count;
-             i++)
+        for (int i = 0; i < gameEvent.Choices.Count; i++)
         {
             int index = i;
 
-            EventChoiceButtonUI button =
-                Instantiate(
-                    eventChoicePrefab,
-                    choiceContainer
-                );
+            EventChoiceButtonUI button = Instantiate(eventChoicePrefab, choiceContainer);
 
-            button.Initialize(
-                gameEvent.Choices[i].Text,
-                () =>
+            button.Initialize(gameEvent.Choices[i].Text, () =>
                 {
-                    simulationState
-                        .ResolvePendingEvent(index);
+                    simulationState.ResolvePendingEvent(index);
                 }
             );
 
@@ -231,14 +191,9 @@ public class SimulationUI : MonoBehaviour
     {
         ClearFleetRows();
 
-        foreach (Jeepney jeepney
-                 in session.Fleet)
+        foreach (Jeepney jeepney in session.Fleet)
         {
-            SimulationFleetRowUI row =
-                Instantiate(
-                    fleetRowPrefab,
-                    fleetContainer
-                );
+            SimulationFleetRowUI row = Instantiate(fleetRowPrefab, fleetContainer);
 
             row.Initialize(jeepney);
 
@@ -248,10 +203,7 @@ public class SimulationUI : MonoBehaviour
 
     private void RefreshFleetRows()
     {
-        for (int i = 0;
-             i < session.Fleet.Count &&
-             i < fleetRows.Count;
-             i++)
+        for (int i = 0; i < session.Fleet.Count && i < fleetRows.Count; i++)
         {
             fleetRows[i].Refresh(
                 session.Fleet[i]
@@ -297,5 +249,15 @@ public class SimulationUI : MonoBehaviour
 
         simulationState = null;
         session = null;
+    }
+
+    public void Show()
+    {
+        gameObject.SetActive(true);
+    }
+
+    public void Hide()
+    {
+        gameObject.SetActive(false);
     }
 }

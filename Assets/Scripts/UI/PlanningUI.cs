@@ -43,10 +43,7 @@ public class PlanningUI : MonoBehaviour
     private GameSessionData session;
     private WeeklyPlan plan;
 
-    public void Initialize(
-        PlanningState state,
-        GameSessionData gameSession,
-        WeeklyPlan weeklyPlan)
+    public void Initialize(PlanningState state, GameSessionData gameSession, WeeklyPlan weeklyPlan)
     {
         planningState = state;
         session = gameSession;
@@ -90,20 +87,15 @@ public class PlanningUI : MonoBehaviour
         if (plan == null)
             return;
 
-        weekText.text =
-            $"WEEK {plan.WeekNumber}";
+        weekText.text = $"WEEK {plan.WeekNumber}";
 
-        capitalText.text =
-            $"₱{plan.StartingCapital:N0}";
+        capitalText.text = $"₱{plan.StartingCapital:N0}";
 
-        maintenanceCostText.text =
-            $"₱{plan.GetTotalMaintenanceCost():N0}";
+        maintenanceCostText.text = $"₱{plan.GetTotalMaintenanceCost():N0}";
 
-        reserveText.text =
-            $"₱{plan.EmergencyReserve:N0}";
+        reserveText.text = $"₱{plan.EmergencyReserve:N0}";
 
-        remainingCapitalText.text =
-            $"₱{plan.GetRemainingCapital():N0}";
+        remainingCapitalText.text = $"₱{plan.GetRemainingCapital():N0}";
 
         fleetUI.Refresh();
         financeUI.Refresh();
@@ -187,23 +179,18 @@ public class PlanningUI : MonoBehaviour
 
     private void UpdateValidationDisplay()
     {
-        List<string> errors =
-            plan.GetValidationErrors();
+        List<string> errors = plan.GetValidationErrors();
 
         if (errors.Count == 0)
         {
-            validationText.text =
-                "PLAN READY";
+            validationText.text = "PLAN READY";
             validationText.color = Color.green;
             startWeekButton.interactable = true;
             return;
         }
 
-        validationText.text =
-            "PLAN INVALID: " +
-            string.Join(" ", errors);
-            validationText.color = Color.red;
-
+        validationText.text = "PLAN INVALID: " + string.Join(" ", errors);
+        validationText.color = Color.red;
         startWeekButton.interactable = false;
     }
 }

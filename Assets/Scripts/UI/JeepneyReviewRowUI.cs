@@ -8,28 +8,18 @@ public class JeepneyReviewRowUI : MonoBehaviour
     [SerializeField] private TMP_Text agreementText;
     [SerializeField] private TMP_Text maintenanceText;
 
-    public void Initialize(
-        Jeepney jeepney,
-        JeepneyPlan plan)
+    public void Initialize(Jeepney jeepney, JeepneyPlan plan)
     {
         if (jeepney == null || plan == null)
             return;
 
-        jeepneyNameText.text =
-            jeepney.Name;
-
-        driverNameText.text =
-            jeepney.AssignedDriver.Name;
-
-        agreementText.text =
-            GetAgreementDisplayName(plan.Agreement);
-
-        maintenanceText.text =
-            GetMaintenanceDisplayName(plan.MaintenanceTier);
+        jeepneyNameText.text = jeepney.Name;
+        driverNameText.text = jeepney.AssignedDriver.Name;
+        agreementText.text = GetAgreementDisplayName(plan.Agreement);
+        maintenanceText.text = GetMaintenanceDisplayName(plan.MaintenanceTier);
     }
 
-    private string GetAgreementDisplayName(
-        DriverAgreement agreement)
+    private string GetAgreementDisplayName(DriverAgreement agreement)
     {
         switch (agreement)
         {
@@ -47,8 +37,7 @@ public class JeepneyReviewRowUI : MonoBehaviour
         }
     }
 
-    private string GetMaintenanceDisplayName(
-        MaintenanceTier tier)
+    private string GetMaintenanceDisplayName(MaintenanceTier tier)
     {
         switch (tier)
         {

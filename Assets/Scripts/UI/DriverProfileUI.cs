@@ -94,25 +94,16 @@ public class DriverProfileUI : MonoBehaviour
         // replace this when Driver gets its Fatigue property.
         fatigueText.text = "FATIGUE  0";
 
-        conditionText.text =
-            $"CONDITION  {selectedJeepney.Condition}";
+        conditionText.text = $"CONDITION  {selectedJeepney.Condition}";
 
         UpdateAgreementSelection(jeepneyPlan.Agreement);
     }
 
     private void BindButtons()
     {
-        protectButton.onClick.AddListener(
-            () => SetAgreement(DriverAgreement.ProtectJeep)
-        );
-
-        balancedButton.onClick.AddListener(
-            () => SetAgreement(DriverAgreement.Balanced)
-        );
-
-        pushButton.onClick.AddListener(
-            () => SetAgreement(DriverAgreement.PushCollections)
-        );
+        protectButton.onClick.AddListener(() => SetAgreement(DriverAgreement.ProtectJeep));
+        balancedButton.onClick.AddListener(() => SetAgreement(DriverAgreement.Balanced));
+        pushButton.onClick.AddListener(() => SetAgreement(DriverAgreement.PushCollections));
     }
 
     private void SetAgreement(DriverAgreement agreement)
@@ -120,26 +111,16 @@ public class DriverProfileUI : MonoBehaviour
         if (selectedJeepney == null)
             return;
 
-        planningState.SetAgreement(
-            selectedJeepney.Id,
-            agreement
-        );
+        planningState.SetAgreement(selectedJeepney.Id,agreement);
     }
 
-    private void UpdateAgreementSelection(
-        DriverAgreement agreement)
+    private void UpdateAgreementSelection(DriverAgreement agreement)
     {
-        protectSelected.SetActive(
-            agreement == DriverAgreement.ProtectJeep
-        );
+        protectSelected.SetActive(agreement == DriverAgreement.ProtectJeep);
 
-        balancedSelected.SetActive(
-            agreement == DriverAgreement.Balanced
-        );
+        balancedSelected.SetActive(agreement == DriverAgreement.Balanced);
 
-        pushSelected.SetActive(
-            agreement == DriverAgreement.PushCollections
-        );
+        pushSelected.SetActive(agreement == DriverAgreement.PushCollections);
     }
 
     private void OnDestroy()

@@ -29,26 +29,18 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         if (jeepney.AssignedDriver != null)
         {
-            driverNameText.text =
-                jeepney.AssignedDriver.Name;
+            driverNameText.text = jeepney.AssignedDriver.Name;
 
-            agreementText.text =
-                GetAgreementName(
-                    jeepney.AssignedDriver.Agreement
-                );
+            agreementText.text = GetAgreementName(jeepney.AssignedDriver.Agreement);
 
-            fatigueText.text =
-                $"FATIGUE {jeepney.AssignedDriver.Fatigue}";
+            fatigueText.text = $"FATIGUE {jeepney.AssignedDriver.Fatigue}";
         }
 
-        conditionText.text =
-            $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
+        conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
 
-        earningsText.text =
-            $"₱{jeepney.CurrentEarnings:N0}";
+        earningsText.text = $"₱{jeepney.CurrentEarnings:N0}";
 
-        routeStatusText.text =
-            "EN ROUTE";
+        routeStatusText.text = "EN ROUTE";
     }
 
     public void SetProgress(float progress)
@@ -56,12 +48,10 @@ public class SimulationFleetRowUI : MonoBehaviour
         if (routeProgressBar == null)
             return;
 
-        routeProgressBar.value =
-            Mathf.Clamp01(progress);
+        routeProgressBar.value = Mathf.Clamp01(progress);
     }
 
-    private string GetAgreementName(
-        DriverAgreement agreement)
+    private string GetAgreementName(DriverAgreement agreement)
     {
         switch (agreement)
         {

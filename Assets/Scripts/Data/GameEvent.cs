@@ -8,8 +8,7 @@ public class GameEvent
     public string Title;
     public string Description;
 
-    public List<EventChoice> Choices =
-        new List<EventChoice>();
+    public List<EventChoice> Choices = new List<EventChoice>();
 
     public Jeepney TargetJeepney;
 

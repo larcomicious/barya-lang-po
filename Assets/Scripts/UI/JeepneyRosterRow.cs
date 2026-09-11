@@ -17,9 +17,7 @@ public class JeepneyRosterRow : MonoBehaviour
     private Jeepney jeepney;
     private Action<Jeepney> onSelected;
 
-    public void Initialize(
-        Jeepney targetJeepney,
-        Action<Jeepney> selectedCallback)
+    public void Initialize(Jeepney targetJeepney, Action<Jeepney> selectedCallback)
     {
         jeepney = targetJeepney;
         onSelected = selectedCallback;
@@ -40,14 +38,11 @@ public class JeepneyRosterRow : MonoBehaviour
         if (jeepney == null)
             return;
 
-        jeepneyNameText.text =
-            jeepney.Name;
+        jeepneyNameText.text = jeepney.Name;
 
-        driverNameText.text =
-            jeepney.AssignedDriver.Name;
+        driverNameText.text = jeepney.AssignedDriver.Name;
 
-        conditionText.text =
-            jeepney.Condition.ToString();
+        conditionText.text = jeepney.Condition.ToString();
     }
 
     public void SetSelected(bool selected)

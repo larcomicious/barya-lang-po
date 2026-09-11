@@ -22,21 +22,10 @@ public class EmergencyReserveUI : MonoBehaviour
     {
         planningState = state;
 
-        reserve0Button.onClick.AddListener(
-            () => SetReserve(0)
-        );
-
-        reserve500Button.onClick.AddListener(
-            () => SetReserve(500)
-        );
-
-        reserve1000Button.onClick.AddListener(
-            () => SetReserve(1000)
-        );
-
-        reserve2000Button.onClick.AddListener(
-            () => SetReserve(2000)
-        );
+        reserve0Button.onClick.AddListener(() => SetReserve(0));
+        reserve500Button.onClick.AddListener(() => SetReserve(500));
+        reserve1000Button.onClick.AddListener(() => SetReserve(1000));
+        reserve2000Button.onClick.AddListener(() => SetReserve(2000));
 
         Refresh();
     }

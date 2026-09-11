@@ -35,9 +35,7 @@ public class WeeklyPlan
 
     public int GetRemainingCapital()
     {
-        return StartingCapital
-               - GetTotalMaintenanceCost()
-               - EmergencyReserve;
+        return StartingCapital - GetTotalMaintenanceCost() - EmergencyReserve;
     }
 
     public List<string> GetValidationErrors()
@@ -61,9 +59,7 @@ public class WeeklyPlan
 
         if (GetRemainingCapital() < 0)
         {
-            errors.Add(
-                $"Planned costs exceed your available capital by ₱{-GetRemainingCapital():N0}."
-            );
+            errors.Add($"Planned costs exceed your available capital by ₱{-GetRemainingCapital():N0}.");
         }
 
         foreach (JeepneyPlan plan in JeepneyPlans)
@@ -90,9 +86,6 @@ public class WeeklyPlan
 
     public JeepneyPlan GetPlanForJeepney(string jeepneyId)
     {
-        return JeepneyPlans.Find(
-            plan => plan != null &&
-                    plan.JeepneyId == jeepneyId
-        );
+        return JeepneyPlans.Find(plan => plan != null && plan.JeepneyId == jeepneyId);
     }
 }

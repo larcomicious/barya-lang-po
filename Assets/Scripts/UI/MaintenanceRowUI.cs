@@ -23,10 +23,7 @@ public class MaintenanceRowUI : MonoBehaviour
     private Jeepney jeepney;
     private Action<string, MaintenanceTier> onMaintenanceChanged;
 
-    public void Initialize(
-        Jeepney targetJeepney,
-        MaintenanceTier currentTier,
-        Action<string, MaintenanceTier> maintenanceCallback)
+    public void Initialize(Jeepney targetJeepney, MaintenanceTier currentTier, Action<string, MaintenanceTier> maintenanceCallback)
     {
         jeepney = targetJeepney;
         onMaintenanceChanged = maintenanceCallback;
@@ -73,29 +70,15 @@ public class MaintenanceRowUI : MonoBehaviour
 
     private void ChangeMaintenance(MaintenanceTier tier)
     {
-        onMaintenanceChanged?.Invoke(
-            jeepney.Id,
-            tier
-        );
+        onMaintenanceChanged?.Invoke(jeepney.Id, tier);
     }
 
     private void SetSelectedTier(MaintenanceTier tier)
     {
-        minimalSelected.SetActive(
-            tier == MaintenanceTier.Minimal
-        );
-
-        basicSelected.SetActive(
-            tier == MaintenanceTier.Basic
-        );
-
-        standardSelected.SetActive(
-            tier == MaintenanceTier.Standard
-        );
-
-        preventativeSelected.SetActive(
-            tier == MaintenanceTier.Preventative
-        );
+        minimalSelected.SetActive(tier == MaintenanceTier.Minimal);
+        basicSelected.SetActive(tier == MaintenanceTier.Basic);
+        standardSelected.SetActive(tier == MaintenanceTier.Standard);
+        preventativeSelected.SetActive(tier == MaintenanceTier.Preventative);
     }
 
     private void OnDestroy()

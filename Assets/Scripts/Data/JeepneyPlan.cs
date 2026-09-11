@@ -7,10 +7,7 @@ public class JeepneyPlan
     public DriverAgreement Agreement;
     public MaintenanceTier MaintenanceTier;
 
-    public JeepneyPlan(
-        string jeepneyId,
-        DriverAgreement agreement,
-        MaintenanceTier maintenanceTier)
+    public JeepneyPlan(string jeepneyId, DriverAgreement agreement, MaintenanceTier maintenanceTier)
     {
         JeepneyId = jeepneyId;
         Agreement = agreement;

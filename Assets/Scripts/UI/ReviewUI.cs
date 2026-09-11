@@ -22,9 +22,7 @@ public class ReviewUI : MonoBehaviour
 
     private readonly List<JeepneyReviewRowUI> reviewRows = new();
 
-    public void Initialize(
-        PlanningState state,
-        GameSessionData gameSession)
+    public void Initialize(PlanningState state, GameSessionData gameSession)
     {
         planningState = state;
         session = gameSession;
@@ -43,17 +41,13 @@ public class ReviewUI : MonoBehaviour
         if (plan == null)
             return;
 
-        titleText.text =
-            $"WEEK {plan.WeekNumber} PLAN REVIEW";
+        titleText.text = $"WEEK {plan.WeekNumber} PLAN REVIEW";
 
-        maintenanceCostText.text =
-            $"₱{plan.GetTotalMaintenanceCost():N0}";
+        maintenanceCostText.text = $"₱{plan.GetTotalMaintenanceCost():N0}";
 
-        reserveText.text =
-            $"₱{plan.EmergencyReserve:N0}";
+        reserveText.text = $"₱{plan.EmergencyReserve:N0}";
 
-        remainingCapitalText.text =
-            $"₱{plan.GetRemainingCapital():N0}";
+        remainingCapitalText.text = $"₱{plan.GetRemainingCapital():N0}";
 
         RefreshFleetSummary();
     }
@@ -66,22 +60,14 @@ public class ReviewUI : MonoBehaviour
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyPlan jeepneyPlan =
-                plan.GetPlanForJeepney(jeepney.Id);
+            JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepney.Id);
 
             if (jeepneyPlan == null)
                 continue;
 
-            JeepneyReviewRowUI row =
-                Instantiate(
-                    jeepneyReviewRowPrefab,
-                    fleetSummaryContainer
-                );
+            JeepneyReviewRowUI row = Instantiate(jeepneyReviewRowPrefab, fleetSummaryContainer);
 
-            row.Initialize(
-                jeepney,
-                jeepneyPlan
-            );
+            row.Initialize(jeepney, jeepneyPlan);
 
             reviewRows.Add(row);
         }
@@ -98,16 +84,12 @@ public class ReviewUI : MonoBehaviour
 
             Jeepney jeepney = session.Fleet[i];
 
-            JeepneyPlan jeepneyPlan =
-                plan.GetPlanForJeepney(jeepney.Id);
+            JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepney.Id);
 
             if (jeepneyPlan == null)
                 continue;
 
-            reviewRows[i].Initialize(
-                jeepney,
-                jeepneyPlan
-            );
+            reviewRows[i].Initialize(jeepney, jeepneyPlan);
         }
     }
 

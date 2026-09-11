@@ -9,7 +9,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Simulation Variables")] 
     [SerializeField] private float dayDuration;
-    [SerializeField] private int numberOfDaysInWeek;
+    [SerializeField] private int numberOfDays;
 
     public IGameState MainMenuState { get; private set; }
     public IGameState PlanningState { get; private set; }
@@ -25,13 +25,14 @@ public class GameManager : MonoBehaviour
     {
         MainMenuState = new MainMenuState();
         PlanningState = new PlanningState();
-        // SimulationState = new SimulationState();
+        SimulationState = new SimulationState();
 
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
-        gameSession.SetSimulationVariables(dayDuration, numberOfDaysInWeek);
+        gameSession.SetSimulationVariables(dayDuration, numberOfDays);
         gameSession.InitializeGameElements();
 
         planningUI.Hide();
+        simulationUI.Hide();
 
         SwitchState(MainMenuState);
     }

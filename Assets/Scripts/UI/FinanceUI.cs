@@ -15,16 +15,12 @@ public class FinanceUI : MonoBehaviour
 
     private readonly List<MaintenanceRowUI> maintenanceRows = new();
 
-    public void Initialize(
-        PlanningState state,
-        GameSessionData gameSession)
+    public void Initialize(PlanningState state, GameSessionData gameSession)
     {
         planningState = state;
         session = gameSession;
 
-        emergencyReserveUI.Initialize(
-            planningState
-        );
+        emergencyReserveUI.Initialize(planningState);
 
         BuildMaintenanceRows();
     }
@@ -38,15 +34,12 @@ public class FinanceUI : MonoBehaviour
 
         foreach (MaintenanceRowUI row in maintenanceRows)
         {
-            JeepneyPlan jeepneyPlan =
-                plan.GetPlanForJeepney(row.GetJeepneyId());
+            JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(row.GetJeepneyId());
 
             if (jeepneyPlan == null)
                 continue;
 
-            row.Refresh(
-                jeepneyPlan.MaintenanceTier
-            );
+            row.Refresh(jeepneyPlan.MaintenanceTier);
         }
 
         emergencyReserveUI.Refresh();
@@ -60,23 +53,14 @@ public class FinanceUI : MonoBehaviour
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyPlan jeepneyPlan =
-                plan.GetPlanForJeepney(jeepney.Id);
+            JeepneyPlan jeepneyPlan = plan.GetPlanForJeepney(jeepney.Id);
 
             if (jeepneyPlan == null)
                 continue;
 
-            MaintenanceRowUI row =
-                Instantiate(
-                    maintenanceRowPrefab,
-                    maintenanceContainer
-                );
+            MaintenanceRowUI row = Instantiate(maintenanceRowPrefab, maintenanceContainer);
 
-            row.Initialize(
-                jeepney,
-                jeepneyPlan.MaintenanceTier,
-                planningState.SetMaintenance
-            );
+            row.Initialize(jeepney, jeepneyPlan.MaintenanceTier, planningState.SetMaintenance);
 
             maintenanceRows.Add(row);
         }

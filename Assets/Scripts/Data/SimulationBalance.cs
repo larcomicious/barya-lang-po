@@ -1,4 +1,4 @@
-public static class SimulationBalance
+public static class SimulationBalance // prototype class for testing values
 {
     public static float GetIncomeMultiplier(DriverAgreement agreement)
     {

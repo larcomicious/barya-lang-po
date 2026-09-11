@@ -3,35 +3,25 @@ using UnityEngine;
 
 public class EventManager
 {
-    private readonly Dictionary<string, int>
-        lastTriggeredDay = new();
+    private readonly Dictionary<string, int> lastTriggeredDay = new();
 
-    public bool TryGetReactiveEvent(
-        Jeepney jeepney,
-        int currentDay,
-        out GameEvent gameEvent)
+    public bool TryGetReactiveEvent(Jeepney jeepney, int currentDay, out GameEvent gameEvent)
     {
         gameEvent = null;
 
-        if (jeepney == null ||
-            jeepney.AssignedDriver == null)
-        {
+        if (jeepney == null || jeepney.AssignedDriver == null)
             return false;
-        }
+        
 
-        string key =
-            jeepney.Id;
+        string key = jeepney.Id;
 
-        if (lastTriggeredDay.TryGetValue(
-                key,
-                out int lastDay))
+        if (lastTriggeredDay.TryGetValue(key, out int lastDay))
         {
             if (lastDay == currentDay)
                 return false;
         }
 
-        int fatigue =
-            jeepney.AssignedDriver.Fatigue;
+        int fatigue = jeepney.AssignedDriver.Fatigue;
 
         float drowsinessChance = 0f;
 
@@ -44,24 +34,18 @@ public class EventManager
             drowsinessChance = 0.25f;
         }
 
-        if (drowsinessChance > 0f &&
-            Random.value < drowsinessChance)
+        if (drowsinessChance > 0f && Random.value < drowsinessChance)
         {
-            gameEvent =
-                CreateDrowsinessEvent(
-                    jeepney
-                );
+            gameEvent = CreateDrowsinessEvent(jeepney);
 
-            lastTriggeredDay[key] =
-                currentDay;
+            lastTriggeredDay[key] = currentDay;
 
             return true;
         }
 
         float mechanicalChance = 0f;
 
-        float condition =
-            jeepney.ConditionValue;
+        float condition = jeepney.ConditionValue;
 
         if (condition <= 25)
         {
@@ -72,16 +56,11 @@ public class EventManager
             mechanicalChance = 0.20f;
         }
 
-        if (mechanicalChance > 0f &&
-            Random.value < mechanicalChance)
+        if (mechanicalChance > 0f && Random.value < mechanicalChance)
         {
-            gameEvent =
-                CreateMechanicalEvent(
-                    jeepney
-                );
+            gameEvent = CreateMechanicalEvent(jeepney);
 
-            lastTriggeredDay[key] =
-                currentDay;
+            lastTriggeredDay[key] = currentDay;
 
             return true;
         }
@@ -89,40 +68,27 @@ public class EventManager
         return false;
     }
 
-    private GameEvent CreateDrowsinessEvent(
-        Jeepney jeepney)
+    private GameEvent CreateDrowsinessEvent(Jeepney jeepney)
     {
-        GameEvent gameEvent =
-            new GameEvent();
+        GameEvent gameEvent = new GameEvent();
 
-        gameEvent.Id =
-            $"driver_drowsiness_{jeepney.Id}";
+        gameEvent.Id = $"driver_drowsiness_{jeepney.Id}";
 
-        gameEvent.Title =
-            "Driver Drowsiness";
+        gameEvent.Title = "Driver Drowsiness";
 
-        gameEvent.Description =
-            $"{jeepney.AssignedDriver.Name} " +
-            $"reports feeling dangerously tired " +
-            $"while operating {jeepney.Name}.";
+        gameEvent.Description = $"{jeepney.AssignedDriver.Name} " + $"reports feeling dangerously tired " + $"while operating {jeepney.Name}.";
 
-        gameEvent.TargetJeepney =
-            jeepney;
+        gameEvent.TargetJeepney = jeepney;
 
-        gameEvent.IsEmergency =
-            true;
+        gameEvent.IsEmergency = true;
 
-        gameEvent.Choices =
-            new List<EventChoice>
+        gameEvent.Choices = new List<EventChoice>
             {
                 new EventChoice
                 {
-                    Text =
-                        "Pull Over and Rest",
+                    Text = "Pull Over and Rest",
 
-                    Summary =
-                        $"{jeepney.AssignedDriver.Name} " +
-                        "was allowed to rest.",
+                    Summary = $"{jeepney.AssignedDriver.Name} " + "was allowed to rest.",
 
                     Consequences =
                         new List<EventConsequence>
@@ -141,9 +107,7 @@ public class EventManager
                     Text =
                         "Keep Running",
 
-                    Summary =
-                        $"{jeepney.Name} continued operating " +
-                        "despite the driver's fatigue.",
+                    Summary = $"{jeepney.Name} continued operating " + "despite the driver's fatigue.",
 
                     Consequences =
                         new List<EventConsequence>
@@ -161,41 +125,29 @@ public class EventManager
         return gameEvent;
     }
 
-    private GameEvent CreateMechanicalEvent(
-        Jeepney jeepney)
+    private GameEvent CreateMechanicalEvent(Jeepney jeepney)
     {
-        GameEvent gameEvent =
-            new GameEvent();
+        GameEvent gameEvent = new GameEvent();
 
-        gameEvent.Id =
-            $"mechanical_trouble_{jeepney.Id}";
+        gameEvent.Id = $"mechanical_trouble_{jeepney.Id}";
 
-        gameEvent.Title =
-            "Mechanical Trouble";
+        gameEvent.Title = "Mechanical Trouble";
 
-        gameEvent.Description =
-            $"{jeepney.Name} is showing signs of " +
-            "serious mechanical trouble.";
+        gameEvent.Description = $"{jeepney.Name} is showing signs of " + "serious mechanical trouble.";
 
-        gameEvent.TargetJeepney =
-            jeepney;
+        gameEvent.TargetJeepney = jeepney;
 
-        gameEvent.IsEmergency =
-            true;
+        gameEvent.IsEmergency = true;
 
-        gameEvent.Choices =
-            new List<EventChoice>
+        gameEvent.Choices = new List<EventChoice>
             {
                 new EventChoice
                 {
-                    Text =
-                        "Pay for Emergency Repair",
+                    Text = "Pay for Emergency Repair",
 
-                    Summary =
-                        $"{jeepney.Name} received an emergency repair.",
+                    Summary = $"{jeepney.Name} received an emergency repair.",
 
-                    Consequences =
-                        new List<EventConsequence>
+                    Consequences = new List<EventConsequence>
                         {
                             new EventConsequence
                             {
@@ -207,15 +159,12 @@ public class EventManager
 
                 new EventChoice
                 {
-                    Text =
-                        "Keep Operating",
+                    Text = "Keep Operating",
 
-                    Summary =
-                        $"{jeepney.Name} continued operating " +
+                    Summary = $"{jeepney.Name} continued operating " +
                         "despite the mechanical problem.",
 
-                    Consequences =
-                        new List<EventConsequence>
+                    Consequences = new List<EventConsequence>
                         {
                             new EventConsequence
                             {
