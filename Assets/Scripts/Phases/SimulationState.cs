@@ -4,11 +4,11 @@ public class SimulationState : IGameState
 {
     private GameManager gameManager;
     private GameSessionData session;
+
     private SimulationUI simulationUI;
+    private WeeklyPlan plan;
 
     private EventManager eventManager;
-
-    private WeeklyPlan plan;
     private GameEvent pendingEvent;
 
     private float dayDuration;
@@ -46,6 +46,7 @@ public class SimulationState : IGameState
 
         SetupSimulation();
 
+        simulationUI.Show();
         simulationUI.Initialize(this,session);
         simulationUI.AddTerminalMessage($"WEEK {session.CurrentWeek} — DISPATCH STARTED");
         simulationUI.AddTerminalMessage($"Fleet: {session.Fleet.Count} jeepneys");
@@ -57,11 +58,17 @@ public class SimulationState : IGameState
     {
         gameManager = null;
         session = null;
-        simulationUI = null;
         plan = null;
 
         pendingEvent = null;
 
+        if (simulationUI != null)
+        {
+            simulationUI.Hide();
+            simulationUI.Cleanup();
+        }
+    
+        simulationUI = null;
         isRunning = false;
         isPaused = false;
     }
@@ -98,6 +105,7 @@ public class SimulationState : IGameState
         weeklyEventExpenses = 0;
 
         emergencyReserveRemaining = plan != null ? plan.EmergencyReserve : 0;
+        Debug.Log($"Emergency Reserve: ₱{emergencyReserveRemaining:N0}");
     }
 
     private void StartSimulation()

@@ -38,7 +38,7 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
 
-        earningsText.text = $"₱{jeepney.CurrentEarnings:N0}";
+        earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
         routeStatusText.text = "EN ROUTE";
     }

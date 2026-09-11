@@ -32,9 +32,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 171, y: -73.2}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 126, y: 24.2}
   m_SizeDelta: {x: 100, y: 33.89306}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5051260628495488581
@@ -282,9 +282,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 158.70001, y: -25.8}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 74.3, y: -19.8}
   m_SizeDelta: {x: 100, y: 33.89306}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6291522135387393486
@@ -419,10 +419,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 58.7, y: -44.8}
-  m_SizeDelta: {x: 100, y: 33.89306}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 146.7, y: 13.368}
+  m_SizeDelta: {x: 100, y: 13.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5309332319109461626
 CanvasRenderer:
@@ -556,9 +556,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 58.7, y: -64.6}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 58.699997, y: -12.815}
   m_SizeDelta: {x: 100, y: 33.89306}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7013129094619340916
@@ -693,9 +693,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 158.70001, y: -50.000015}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 3.4, y: -12.815}
   m_SizeDelta: {x: 100, y: 33.89306}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7441824935837224412
@@ -909,8 +909,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 10}
-  m_SizeDelta: {x: 160, y: 20}
+  m_AnchoredPosition: {x: 0.0000038146973, y: 10}
+  m_SizeDelta: {x: 226.4551, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6771787505198009322
 MonoBehaviour:
@@ -1080,8 +1080,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 55.841034, y: 0}
-  m_SizeDelta: {x: 211.682, y: 100}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5226659142916807160
 MonoBehaviour:
@@ -1173,8 +1173,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 58.7, y: -25.8}
-  m_SizeDelta: {x: 100, y: 33.89306}
+  m_AnchoredPosition: {x: 58.7, y: -12.8}
+  m_SizeDelta: {x: 100, y: 16.1366}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7895686045962439374
 CanvasRenderer:
@@ -1308,9 +1308,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6145545459172440584}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 105.84, y: -73.2}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 53, y: 20.8}
   m_SizeDelta: {x: 100, y: 33.89306}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3128134847971025745
@@ -1448,7 +1448,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 211.68, y: 100}
+  m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2877865765251901836
 CanvasRenderer:
