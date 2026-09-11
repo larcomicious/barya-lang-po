@@ -14,7 +14,8 @@ public class Driver
     public int Trust;
     public DriverAgreement Agreement;
 
-    public int Fatigue { get; private set; }
+    public int Fatigue { get; private set; } // 0–39 Low fatigue 40–59 Moderate 60–79 High 80–100 Severe
+
 
     public Driver(string name)
     {

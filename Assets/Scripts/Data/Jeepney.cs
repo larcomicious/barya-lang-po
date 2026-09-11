@@ -26,6 +26,7 @@ public class Jeepney
     public int EarningsVarianceMin;
     public int EarningsVarianceMax;
     public int CurrentEarnings;
+    public int LastDailyIncome { get; private set; }
 
     public JeepCondition Condition
     {
@@ -180,6 +181,7 @@ public class Jeepney
         DegradeJeep(driverWearMultiplier);
 
         int earnings = CurrentEarnings;
+        LastDailyIncome = earnings;
 
         PayOutEarnings();
 
