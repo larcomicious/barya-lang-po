@@ -12,7 +12,6 @@ public class EventManager
         if (jeepney == null || jeepney.AssignedDriver == null)
             return false;
         
-
         string key = jeepney.Id;
 
         if (lastTriggeredDay.TryGetValue(key, out int lastDay))
@@ -22,7 +21,6 @@ public class EventManager
         }
 
         int fatigue = jeepney.AssignedDriver.Fatigue;
-
         float drowsinessChance = 0f;
 
         if (fatigue >= 85)
@@ -42,7 +40,7 @@ public class EventManager
 
             return true;
         }
-
+        
         float mechanicalChance = 0f;
 
         float condition = jeepney.ConditionValue;

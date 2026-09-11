@@ -54,7 +54,7 @@ public class Jeepney
         CurrentEarnings = 0;
 
         ConditionWearMultiplier = 2.5f;
-        DegradeChance = 0.25f;
+        DegradeChance = 1.0f;
 
         EarningsVarianceMin = -5;
         EarningsVarianceMax = 5;

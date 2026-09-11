@@ -33,6 +33,8 @@ public class SimulationState : IGameState
 
     public GameEvent PendingEvent => pendingEvent;
 
+    private WeeklyReport weeklyReport;
+
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -284,12 +286,39 @@ public class SimulationState : IGameState
         simulationUI.Refresh();
     }
 
+    private WeeklyReport GenerateWeeklyReport()
+    {
+        weeklyReport = new WeeklyReport
+        {
+            WeekNumber = plan.WeekNumber,
+            BoundaryIncome = weeklyIncome,
+            MaintenanceExpenses = plan.GetTotalMaintenanceCost(),
+            EventExpenses = weeklyEventExpenses,
+            NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses,
+            StartingCapital = plan.StartingCapital,
+            EndingCapital = session.Capital
+        };
+
+        Debug.Log($"Weekly Report - Week {weeklyReport.WeekNumber}");
+        Debug.Log($"Boundary Income: {weeklyReport.BoundaryIncome}");
+        Debug.Log($"Maintenance Expenses: {weeklyReport.MaintenanceExpenses}");
+        Debug.Log($"Event Expenses: {weeklyReport.EventExpenses}");
+        Debug.Log($"Net Income: {weeklyReport.NetIncome}");
+        Debug.Log($"Starting Capital: {weeklyReport.StartingCapital}");
+        Debug.Log($"Ending Capital: {weeklyReport.EndingCapital}");
+
+        return weeklyReport;
+    }
+
     private void EndSimulation()
     {
         isRunning = false;
         isPaused = false;
 
         simulationUI.AddTerminalMessage("WEEKLY SIMULATION COMPLETE.");
+
+        WeeklyReport report = GenerateWeeklyReport();
+        session.WeeklyReports.Add(report);
 
         gameManager.SwitchState(gameManager.SettlementState);
     }

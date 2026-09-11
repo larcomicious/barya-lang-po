@@ -36,13 +36,12 @@ public static class SimulationBalance // prototype class for testing values
         }
     }
 
-    public static float GetDriverWearMultiplier(
-        DriverAgreement agreement)
+    public static float GetDriverWearMultiplier(DriverAgreement agreement)
     {
         switch (agreement)
         {
             case DriverAgreement.PushCollections:
-                return 1.25f;
+                return 5.25f;
 
             case DriverAgreement.Balanced:
                 return 1.00f;
