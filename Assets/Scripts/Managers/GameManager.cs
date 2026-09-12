@@ -6,6 +6,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MainMenuUI mainMenuUI;
     [SerializeField] private PlanningUI planningUI;
     [SerializeField] private SimulationUI simulationUI;
+    [SerializeField] private SettlementUI settlementUI;
 
     [Header("Simulation Variables")] 
     [SerializeField] private float dayDuration;
@@ -26,6 +27,7 @@ public class GameManager : MonoBehaviour
         MainMenuState = new MainMenuState();
         PlanningState = new PlanningState();
         SimulationState = new SimulationState();
+        SettlementState = new SettlementState();
 
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
         gameSession.SetSimulationVariables(dayDuration, numberOfDays);
@@ -33,6 +35,7 @@ public class GameManager : MonoBehaviour
 
         planningUI.Hide();
         simulationUI.Hide();
+        settlementUI.Hide();
 
         SwitchState(MainMenuState);
     }
@@ -68,5 +71,9 @@ public class GameManager : MonoBehaviour
     {
         return simulationUI;
     }
-
+    
+    public SettlementUI GetSettlementUI()
+    {
+        return settlementUI;
+    }
 }

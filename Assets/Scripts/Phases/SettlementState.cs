@@ -1,29 +1,94 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
-public class SettlementState: IGameState
+public class SettlementState : IGameState
 {
-    private VisualTreeAsset uxmlAsset;
+    private GameManager gameManager;
+    private GameSessionData session;
 
-    public SettlementState(VisualTreeAsset asset) => uxmlAsset = asset;
+    private SettlementUI settlementUI;
+
+    private WeeklyReport report;
 
     public void EnterState(GameManager manager)
     {
-        throw new System.NotImplementedException();
+        gameManager = manager;
+        session = gameManager.GetGameSession();
+
+        report = GetLatestReport();
+
+        settlementUI =
+            gameManager.GetSettlementUI();
+
+        if (settlementUI == null)
+        {
+            Debug.LogError(
+                "SettlementUI reference is missing."
+            );
+
+            return;
+        }
+
+        settlementUI.Initialize(
+            this,
+            session,
+            report
+        );
+
+        Debug.Log(
+            $"Entered Settlement for Week {report.WeekNumber}"
+        );
+    }
+    
+    public void UpdateState()
+    {
     }
 
     public void ExitState()
     {
-        throw new System.NotImplementedException();
+        if (settlementUI != null)
+        {
+            settlementUI.Cleanup();
+        }
+
+        settlementUI = null;
+        report = null;
+        session = null;
+        gameManager = null;
     }
 
-    public VisualTreeAsset GetUI()
+    private WeeklyReport GetLatestReport()
     {
-        return uxmlAsset;
+        if (session.WeeklyReports == null ||
+            session.WeeklyReports.Count == 0)
+        {
+            Debug.LogError(
+                "No weekly report exists for Settlement."
+            );
+
+            return null;
+        }
+
+        return session.WeeklyReports[
+            session.WeeklyReports.Count - 1
+        ];
     }
 
-    public void UpdateState()
+    public void ContinueToNextWeek()
     {
-        throw new System.NotImplementedException();
+        PrepareNextWeek();
+
+        gameManager.SwitchState(
+            gameManager.PlanningState
+        );
     }
+
+    private void PrepareNextWeek()
+    {
+        session.CurrentWeek++;
+
+        Debug.Log(
+            $"Preparing Week {session.CurrentWeek}"
+        );
+    }
+
 }
