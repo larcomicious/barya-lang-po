@@ -30,22 +30,16 @@ public class SettlementUI : MonoBehaviour
     private SettlementState settlementState;
     private GameSessionData session;
 
-    private readonly List<SettlementFleetRowUI>
-        fleetRows = new();
+    private readonly List<SettlementFleetRowUI> fleetRows = new();
 
-    public void Initialize(
-        SettlementState state,
-        GameSessionData gameSession,
-        WeeklyReport report)
+    public void Initialize(SettlementState state, GameSessionData gameSession, WeeklyReport report)
     {
         settlementState = state;
         session = gameSession;
 
         continueButton.onClick.RemoveAllListeners();
 
-        continueButton.onClick.AddListener(
-            OnContinueClicked
-        );
+        continueButton.onClick.AddListener(OnContinueClicked);
 
         BuildFleetRows();
         DisplayReport(report);
@@ -56,43 +50,31 @@ public class SettlementUI : MonoBehaviour
         if (report == null)
             return;
 
-        weekText.text =
-            $"WEEK {report.WeekNumber} SETTLEMENT";
+        weekText.text = $"WEEK {report.WeekNumber} SETTLEMENT";
 
-        subtitleText.text =
-            "WEEKLY OPERATION REPORT";
+        subtitleText.text = "WEEKLY OPERATION REPORT";
 
-        startingCapitalText.text =
-            $"₱{report.StartingCapital:N0}";
+        startingCapitalText.text = $"₱{report.StartingCapital:N0}";
 
-        boundaryIncomeText.text =
-            $"+₱{report.BoundaryIncome:N0}";
+        boundaryIncomeText.text = $"+₱{report.BoundaryIncome:N0}";
 
-        maintenanceText.text =
-            $"-₱{report.MaintenanceExpenses:N0}";
+        maintenanceText.text = $"-₱{report.MaintenanceExpenses:N0}";
 
-        eventExpensesText.text =
-            $"-₱{report.EventExpenses:N0}";
+        eventExpensesText.text = $"-₱{report.EventExpenses:N0}";
 
-        netIncomeText.text =
-            $"{(report.NetIncome >= 0 ? "+" : "")}" +
-            $"₱{report.NetIncome:N0}";
+        netIncomeText.text = $"{(report.NetIncome >= 0 ? "+" : "")}" + $"₱{report.NetIncome:N0}";
 
-        endingCapitalText.text =
-            $"₱{report.EndingCapital:N0}";
+        endingCapitalText.text = $"₱{report.EndingCapital:N0}";
 
-        summaryText.text =
-            BuildSummary(report);
+        summaryText.text = BuildSummary(report);
     }
 
-    private string BuildSummary(
-        WeeklyReport report)
+    private string BuildSummary(WeeklyReport report)
     {
         if (report.NetIncome > 0)
         {
             return
-                "The fleet ended the week with a positive " +
-                "operating result.";
+                "The fleet ended the week with a positive " + "operating result.";
         }
 
         if (report.NetIncome == 0)
@@ -109,22 +91,16 @@ public class SettlementUI : MonoBehaviour
 
     private void BuildFleetRows()
     {
-        foreach (Transform child
-                 in fleetContainer)
+        foreach (Transform child in fleetContainer)
         {
             Destroy(child.gameObject);
         }
 
         fleetRows.Clear();
 
-        foreach (Jeepney jeepney
-                 in session.Fleet)
+        foreach (Jeepney jeepney in session.Fleet)
         {
-            SettlementFleetRowUI row =
-                Instantiate(
-                    fleetRowPrefab,
-                    fleetContainer
-                );
+            SettlementFleetRowUI row = Instantiate(fleetRowPrefab, fleetContainer);
 
             row.Initialize(jeepney);
             fleetRows.Add(row);
@@ -140,8 +116,7 @@ public class SettlementUI : MonoBehaviour
     {
         continueButton.onClick.RemoveAllListeners();
 
-        foreach (Transform child
-                 in fleetContainer)
+        foreach (Transform child in fleetContainer)
         {
             Destroy(child.gameObject);
         }

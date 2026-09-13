@@ -23,11 +23,11 @@ public class EventManager
         int fatigue = jeepney.AssignedDriver.Fatigue;
         float drowsinessChance = 0f;
 
-        if (fatigue >= 85)
+        if (fatigue >= 50)
         {
             drowsinessChance = 0.40f;
         }
-        else if (fatigue >= 70)
+        else if (fatigue >= 20)
         {
             drowsinessChance = 0.25f;
         }
@@ -45,11 +45,11 @@ public class EventManager
 
         float condition = jeepney.ConditionValue;
 
-        if (condition <= 25)
+        if (condition <= 60)
         {
             mechanicalChance = 0.35f;
         }
-        else if (condition <= 40)
+        else if (condition <= 80)
         {
             mechanicalChance = 0.20f;
         }

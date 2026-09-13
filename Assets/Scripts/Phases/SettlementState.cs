@@ -16,27 +16,19 @@ public class SettlementState : IGameState
 
         report = GetLatestReport();
 
-        settlementUI =
-            gameManager.GetSettlementUI();
+        settlementUI = gameManager.GetSettlementUI();
 
         if (settlementUI == null)
         {
-            Debug.LogError(
-                "SettlementUI reference is missing."
-            );
+            Debug.LogError("SettlementUI reference is missing.");
 
             return;
         }
 
-        settlementUI.Initialize(
-            this,
-            session,
-            report
-        );
+        settlementUI.Show();
+        settlementUI.Initialize(this, session, report);
 
-        Debug.Log(
-            $"Entered Settlement for Week {report.WeekNumber}"
-        );
+        Debug.Log($"Entered Settlement for Week {report.WeekNumber}");
     }
     
     public void UpdateState()
@@ -47,6 +39,7 @@ public class SettlementState : IGameState
     {
         if (settlementUI != null)
         {
+            settlementUI.Hide();
             settlementUI.Cleanup();
         }
 
@@ -61,34 +54,50 @@ public class SettlementState : IGameState
         if (session.WeeklyReports == null ||
             session.WeeklyReports.Count == 0)
         {
-            Debug.LogError(
-                "No weekly report exists for Settlement."
-            );
+            Debug.LogError("No weekly report exists for Settlement.");
 
             return null;
         }
 
-        return session.WeeklyReports[
-            session.WeeklyReports.Count - 1
-        ];
+        return session.WeeklyReports[session.WeeklyReports.Count - 1];
     }
 
     public void ContinueToNextWeek()
     {
         PrepareNextWeek();
 
-        gameManager.SwitchState(
-            gameManager.PlanningState
+        Debug.Log(
+            $"Starting Week {session.CurrentWeek}"
         );
+
+        Debug.Log(
+            $"Capital: ₱{session.Capital:N0}"
+        );
+
+        Debug.Log(
+            $"Reports Stored: {session.WeeklyReports.Count}"
+        );
+    
+        gameManager.SwitchState(gameManager.PlanningState);
     }
 
     private void PrepareNextWeek()
     {
+        RecoverDrivers();
         session.CurrentWeek++;
 
-        Debug.Log(
-            $"Preparing Week {session.CurrentWeek}"
-        );
+        Debug.Log($"Preparing Week {session.CurrentWeek}");
+    }
+
+    private void RecoverDrivers()
+    {
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            if (jeepney.AssignedDriver == null)
+                continue;
+
+            jeepney.AssignedDriver.ReduceFatigue(20);
+        }
     }
 
 }

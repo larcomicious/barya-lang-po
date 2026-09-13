@@ -14,22 +14,17 @@ public class SettlementFleetRowUI : MonoBehaviour
         if (jeepney == null)
             return;
 
-        jeepneyNameText.text =
-            jeepney.Name;
+        jeepneyNameText.text = jeepney.Name;
 
         if (jeepney.AssignedDriver != null)
         {
-            driverNameText.text =
-                jeepney.AssignedDriver.Name;
+            driverNameText.text = jeepney.AssignedDriver.Name;
 
-            fatigueText.text =
-                $"FATIGUE {jeepney.AssignedDriver.Fatigue}";
+            fatigueText.text = $"FATIGUE {jeepney.AssignedDriver.Fatigue}";
 
-            trustText.text =
-                $"TRUST {jeepney.AssignedDriver.Trust}";
+            trustText.text = $"TRUST {jeepney.AssignedDriver.Trust}";
         }
 
-        conditionText.text =
-            $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
+        conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
     }
 }
