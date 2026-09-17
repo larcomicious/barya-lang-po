@@ -1,5 +1,9 @@
 public static class SimulationBalance // prototype class for testing values
 {
+    public static int GetBaseDailyIncome()
+    {
+        return 700;
+    }
     public static float GetIncomeMultiplier(DriverAgreement agreement)
     {
         switch (agreement)

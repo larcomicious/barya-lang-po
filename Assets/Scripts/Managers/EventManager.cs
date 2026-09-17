@@ -93,7 +93,7 @@ public class EventManager
                             {
                                 new EventConsequence
                                 {
-                                    CapitalChange = -300,
+                                    CapitalChange = -700,
                                     FatigueChange = -25,
                                     TrustChange = 5
                                 }
@@ -150,7 +150,7 @@ public class EventManager
                             {
                                 new EventConsequence
                                 {
-                                    CapitalChange = -600,
+                                    CapitalChange = -1000,
                                     ConditionChange = 15
                                 }
                             }

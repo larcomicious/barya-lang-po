@@ -127,7 +127,7 @@ public class Jeepney
 
         if (randomFactor/10.0f <= EarningsChance)
         {
-            CurrentEarnings += 60 + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax); // base fare of 60 with some random variation
+            CurrentEarnings += SimulationBalance.GetBaseDailyIncome() + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax);
         }
     }
 
