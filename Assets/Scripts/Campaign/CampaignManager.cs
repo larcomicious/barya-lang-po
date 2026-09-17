@@ -1,7 +1,5 @@
-using System;
 using UnityEngine;
 
-[Serializable]
 public class CampaignManager
 {
     private readonly GameSessionData session;
@@ -238,7 +236,7 @@ public class CampaignManager
         }
     }
 
-    public int GetDifficultyLevel()
+    public int GetDifficultyLevel() // to be used with event system
     {
         switch (session.CurrentWeek)
         {

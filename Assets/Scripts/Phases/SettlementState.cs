@@ -25,14 +25,12 @@ public class SettlementState : IGameState
             return;
         }
 
+        Debug.Log($"Week {session.CurrentWeek}: " + $"{gameManager.CampaignManager.GetMilestoneTitle()}");
+
         settlementUI.Show();
         settlementUI.Initialize(this, session, report);
 
         Debug.Log($"Entered Settlement for Week {report.WeekNumber}");        
-        CampaignManager campaign = gameManager.CampaignManager;
-
-        Debug.Log($"Week {session.CurrentWeek}: " + $"{campaign.GetMilestoneTitle()}");
-
     }
     
     public void UpdateState()
@@ -87,18 +85,15 @@ public class SettlementState : IGameState
 
     public void ContinueToNextWeek()
     {
-        CampaignManager campaign = gameManager.CampaignManager;
-
-        if (campaign.IsCampaignComplete()) {
-            campaign.EvaluateFinalOutcome();
-
+        if (gameManager.CampaignManager.IsCampaignComplete()) {
+            gameManager.CampaignManager.EvaluateFinalOutcome();
+            Debug.Log($"Campaign finished: {session.CampaignOutcome}");
             // gameManager.SwitchState(gameManager.EndingState);
-
             return;
         }
 
         PrepareNextWeek();
-        campaign.AdvanceWeek();
+        gameManager.CampaignManager.AdvanceWeek();
 
         gameManager.SwitchState(gameManager.PlanningState);
     }
@@ -117,7 +112,8 @@ public class SettlementState : IGameState
             if (jeepney.AssignedDriver == null)
                 continue;
 
-            jeepney.AssignedDriver.ReduceFatigue(20);
+            jeepney.AssignedDriver.ResetFatigue();
+            jeepney.AssignedDriver.AddFatigue(20);
         }
     }
 

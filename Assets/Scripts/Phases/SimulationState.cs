@@ -325,9 +325,6 @@ public class SimulationState : IGameState
         WeeklyReport report = GenerateWeeklyReport();
         session.WeeklyReports.Add(report);
 
-
-        session.WeeklyReports.Add(report);
-
         gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);

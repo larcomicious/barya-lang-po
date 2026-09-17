@@ -21,8 +21,8 @@ public class GameManager : MonoBehaviour
     private IGameState currentState;
     private GameSessionData gameSession;
 
-    public CampaignManager CampaignManager;
-
+    private CampaignManager campaignManager;
+    public CampaignManager CampaignManager => campaignManager;
 
     void Start()
     {
@@ -35,7 +35,7 @@ public class GameManager : MonoBehaviour
         gameSession.SetSimulationVariables(dayDuration, numberOfDays);
         gameSession.InitializeGameElements();
 
-        CampaignManager = new CampaignManager(gameSession);
+        campaignManager = new CampaignManager(gameSession);
 
         planningUI.Hide();
         simulationUI.Hide();

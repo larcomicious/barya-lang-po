@@ -16346,7 +16346,7 @@ MonoBehaviour:
   planningUI: {fileID: 704857215}
   simulationUI: {fileID: 580613988}
   settlementUI: {fileID: 2078455983}
-  dayDuration: 1
+  dayDuration: 0.5
   numberOfDays: 7
 --- !u!4 &1867182268
 Transform:
