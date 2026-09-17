@@ -13,6 +13,22 @@ public class GameSessionData : ScriptableObject
     public WeeklyPlan CurrentPlan => currentPlan;
     public List<WeeklyReport> WeeklyReports = new();
 
+    public CampaignOutcome CampaignOutcome { get; set; }
+
+    // ending flags
+    public bool HasRegulatoryFailure { get; set; }
+
+    public bool HasCooperativeDebtFailure { get; set; }
+
+    public bool HasFleetAttritionFailure { get; set; }
+
+    public bool HasMechanicalAttritionFailure { get; set; }
+
+    public int ModernizationReadiness { get; set; }
+    public bool IsCooperativeMember { get; set; }
+
+    public int RegulatoryPressure { get; set; }
+
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
@@ -22,6 +38,16 @@ public class GameSessionData : ScriptableObject
         WeeklyReports.Clear();
         
         CreateFleet();
+
+        HasRegulatoryFailure = false;
+        HasCooperativeDebtFailure = false;
+        HasFleetAttritionFailure = false;
+        HasMechanicalAttritionFailure = false;
+
+        CampaignOutcome = CampaignOutcome.None;
+        ModernizationReadiness = 0;
+        IsCooperativeMember = false;
+        RegulatoryPressure = 0;
     }
 
     public void SetSimulationVariables(float dur, int num)

@@ -30,6 +30,10 @@ public class PlanningState: IGameState
 
         CreateWeeklyPlan();
 
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        Debug.Log(campaign.GetMilestoneAnnouncement());
+
         planningUI.Show();
         planningUI.Initialize(this, session, plan);
     }

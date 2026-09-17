@@ -28,7 +28,11 @@ public class SettlementState : IGameState
         settlementUI.Show();
         settlementUI.Initialize(this, session, report);
 
-        Debug.Log($"Entered Settlement for Week {report.WeekNumber}");
+        Debug.Log($"Entered Settlement for Week {report.WeekNumber}");        
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        Debug.Log($"Week {session.CurrentWeek}: " + $"{campaign.GetMilestoneTitle()}");
+
     }
     
     public void UpdateState()
@@ -62,29 +66,46 @@ public class SettlementState : IGameState
         return session.WeeklyReports[session.WeeklyReports.Count - 1];
     }
 
+    // public void ContinueToNextWeek()
+    // {
+    //     PrepareNextWeek();
+
+    //     Debug.Log(
+    //         $"Starting Week {session.CurrentWeek}"
+    //     );
+
+    //     Debug.Log(
+    //         $"Capital: ₱{session.Capital:N0}"
+    //     );
+
+    //     Debug.Log(
+    //         $"Reports Stored: {session.WeeklyReports.Count}"
+    //     );
+    
+    //     gameManager.SwitchState(gameManager.PlanningState);
+    // }
+
     public void ContinueToNextWeek()
     {
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        if (campaign.IsCampaignComplete()) {
+            campaign.EvaluateFinalOutcome();
+
+            // gameManager.SwitchState(gameManager.EndingState);
+
+            return;
+        }
+
         PrepareNextWeek();
+        campaign.AdvanceWeek();
 
-        Debug.Log(
-            $"Starting Week {session.CurrentWeek}"
-        );
-
-        Debug.Log(
-            $"Capital: ₱{session.Capital:N0}"
-        );
-
-        Debug.Log(
-            $"Reports Stored: {session.WeeklyReports.Count}"
-        );
-    
         gameManager.SwitchState(gameManager.PlanningState);
     }
 
     private void PrepareNextWeek()
     {
         RecoverDrivers();
-        session.CurrentWeek++;
 
         Debug.Log($"Preparing Week {session.CurrentWeek}");
     }
@@ -99,5 +120,7 @@ public class SettlementState : IGameState
             jeepney.AssignedDriver.ReduceFatigue(20);
         }
     }
+
+
 
 }

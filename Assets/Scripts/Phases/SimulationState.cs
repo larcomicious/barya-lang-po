@@ -48,12 +48,17 @@ public class SimulationState : IGameState
 
         SetupSimulation();
 
+        Debug.Log($"Campaign Week {session.CurrentWeek}");
+
+        Debug.Log($"Milestone: " + $"{gameManager.CampaignManager.GetMilestoneTitle()}");
+
         simulationUI.Show();
         simulationUI.Initialize(this,session);
         simulationUI.AddTerminalMessage($"WEEK {session.CurrentWeek} — DISPATCH STARTED");
         simulationUI.AddTerminalMessage($"Fleet: {session.Fleet.Count} jeepneys");
 
         StartSimulation();
+        
     }
 
     public void ExitState()
@@ -320,6 +325,13 @@ public class SimulationState : IGameState
         WeeklyReport report = GenerateWeeklyReport();
         session.WeeklyReports.Add(report);
 
+
+        session.WeeklyReports.Add(report);
+
+        gameManager.CampaignManager.CheckFailureConditions();
+
         gameManager.SwitchState(gameManager.SettlementState);
+        
+
     }
 }
