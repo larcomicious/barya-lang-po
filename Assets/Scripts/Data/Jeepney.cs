@@ -142,7 +142,7 @@ public class Jeepney
     // returns amount of condition lost
     public void DegradeJeep(float additionalWearMultiplier = 1f)
     {
-        if (UnityEngine.Random.value > DegradeChance)
+        if (UnityEngine.Random.value > SimulationBalance.GetJeepneyDegradeChance(AssignedDriver.Agreement))
             return;
 
         float wear = UnityEngine.Random.Range(1f, 5f) * ConditionWearMultiplier * additionalWearMultiplier;

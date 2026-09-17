@@ -71,4 +71,22 @@ public static class SimulationBalance // prototype class for testing values
 
         return 1.0f;
     }
+
+    public static float GetJeepneyDegradeChance(DriverAgreement agreement)
+    {
+        switch (agreement)
+        {
+            case DriverAgreement.PushCollections:
+                return 1.0f;
+
+            case DriverAgreement.Balanced:
+                return 0.80f;
+
+            case DriverAgreement.ProtectJeep:
+                return 0.50f;
+
+            default:
+                return 0.80f;
+        }
+    }
 }
