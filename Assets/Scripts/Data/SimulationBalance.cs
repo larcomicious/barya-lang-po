@@ -41,7 +41,7 @@ public static class SimulationBalance // prototype class for testing values
         switch (agreement)
         {
             case DriverAgreement.PushCollections:
-                return 5.25f;
+                return 1.25f;
 
             case DriverAgreement.Balanced:
                 return 1.00f;

@@ -23,11 +23,11 @@ public class EventManager
         int fatigue = jeepney.AssignedDriver.Fatigue;
         float drowsinessChance = 0f;
 
-        if (fatigue >= 50)
+        if (fatigue >= 80)
         {
             drowsinessChance = 0.40f;
         }
-        else if (fatigue >= 20)
+        else if (fatigue >= 60)
         {
             drowsinessChance = 0.25f;
         }
@@ -45,11 +45,11 @@ public class EventManager
 
         float condition = jeepney.ConditionValue;
 
-        if (condition <= 60)
+        if (condition <= 20)
         {
             mechanicalChance = 0.35f;
         }
-        else if (condition <= 80)
+        else if (condition <= 40)
         {
             mechanicalChance = 0.20f;
         }
@@ -68,110 +68,112 @@ public class EventManager
 
     private GameEvent CreateDrowsinessEvent(Jeepney jeepney)
     {
-        GameEvent gameEvent = new GameEvent();
+        GameEvent gameEvent = new GameEvent
+        {
+            Id = $"driver_drowsiness_{jeepney.Id}",
 
-        gameEvent.Id = $"driver_drowsiness_{jeepney.Id}";
+            Title = "Driver Drowsiness",
 
-        gameEvent.Title = "Driver Drowsiness";
+            Description = $"{jeepney.AssignedDriver.Name} " + $"reports feeling dangerously tired " + $"while operating {jeepney.Name}.",
 
-        gameEvent.Description = $"{jeepney.AssignedDriver.Name} " + $"reports feeling dangerously tired " + $"while operating {jeepney.Name}.";
+            TargetJeepney = jeepney,
 
-        gameEvent.TargetJeepney = jeepney;
+            IsEmergency = true,
 
-        gameEvent.IsEmergency = true;
-
-        gameEvent.Choices = new List<EventChoice>
-            {
-                new EventChoice
+            Choices = new List<EventChoice>
                 {
-                    Text = "Pull Over and Rest",
+                    new EventChoice
+                    {
+                        Text = "Pull Over and Rest",
 
-                    Summary = $"{jeepney.AssignedDriver.Name} " + "was allowed to rest.",
+                        Summary = $"{jeepney.AssignedDriver.Name} " + "was allowed to rest.",
 
-                    Consequences =
-                        new List<EventConsequence>
-                        {
-                            new EventConsequence
+                        Consequences =
+                            new List<EventConsequence>
                             {
-                                CapitalChange = -300,
-                                FatigueChange = -25,
-                                TrustChange = 5
+                                new EventConsequence
+                                {
+                                    CapitalChange = -300,
+                                    FatigueChange = -25,
+                                    TrustChange = 5
+                                }
                             }
-                        }
-                },
+                    },
 
-                new EventChoice
-                {
-                    Text =
-                        "Keep Running",
+                    new EventChoice
+                    {
+                        Text =
+                            "Keep Running",
 
-                    Summary = $"{jeepney.Name} continued operating " + "despite the driver's fatigue.",
+                        Summary = $"{jeepney.Name} continued operating " + "despite the driver's fatigue.",
 
-                    Consequences =
-                        new List<EventConsequence>
-                        {
-                            new EventConsequence
+                        Consequences =
+                            new List<EventConsequence>
                             {
-                                FatigueChange = 15,
-                                ConditionChange = -5,
-                                TrustChange = -5
+                                new EventConsequence
+                                {
+                                    FatigueChange = 15,
+                                    ConditionChange = -5,
+                                    TrustChange = -5
+                                }
                             }
-                        }
+                    }
                 }
-            };
+        };
 
         return gameEvent;
     }
 
     private GameEvent CreateMechanicalEvent(Jeepney jeepney)
     {
-        GameEvent gameEvent = new GameEvent();
+        GameEvent gameEvent = new GameEvent
+        {
+            Id = $"mechanical_trouble_{jeepney.Id}",
 
-        gameEvent.Id = $"mechanical_trouble_{jeepney.Id}";
+            Title = "Mechanical Trouble",
 
-        gameEvent.Title = "Mechanical Trouble";
+            Description = $"{jeepney.Name} is showing signs of " + "serious mechanical trouble.",
 
-        gameEvent.Description = $"{jeepney.Name} is showing signs of " + "serious mechanical trouble.";
+            TargetJeepney = jeepney,
 
-        gameEvent.TargetJeepney = jeepney;
+            IsEmergency = true,
 
-        gameEvent.IsEmergency = true;
-
-        gameEvent.Choices = new List<EventChoice>
-            {
-                new EventChoice
+            Choices = new List<EventChoice>
                 {
-                    Text = "Pay for Emergency Repair",
+                    new EventChoice
+                    {
+                        Text = "Pay for Emergency Repair",
 
-                    Summary = $"{jeepney.Name} received an emergency repair.",
+                        Summary = $"{jeepney.Name} received an emergency repair.",
 
-                    Consequences = new List<EventConsequence>
-                        {
-                            new EventConsequence
+                        Consequences = new List<EventConsequence>
                             {
-                                CapitalChange = -600,
-                                ConditionChange = 15
+                                new EventConsequence
+                                {
+                                    CapitalChange = -600,
+                                    ConditionChange = 15
+                                }
                             }
-                        }
-                },
+                    },
 
-                new EventChoice
-                {
-                    Text = "Keep Operating",
+                    new EventChoice
+                    {
+                        Text = "Keep Operating",
 
-                    Summary = $"{jeepney.Name} continued operating " +
-                        "despite the mechanical problem.",
+                        Summary = $"{jeepney.Name} continued operating " +
+                            "despite the mechanical problem.",
 
-                    Consequences = new List<EventConsequence>
-                        {
-                            new EventConsequence
+                        Consequences = new List<EventConsequence>
                             {
-                                ConditionChange = -10,
-                                FatigueChange = 5
+                                new EventConsequence
+                                {
+                                    ConditionChange = -10,
+                                    FatigueChange = 5
+                                }
                             }
-                        }
+                    }
                 }
-            };
+        };
 
         return gameEvent;
     }
