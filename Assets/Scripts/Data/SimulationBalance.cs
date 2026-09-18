@@ -2,7 +2,7 @@ public static class SimulationBalance // prototype class for testing values
 {
     public static int GetBaseDailyIncome()
     {
-        return 700;
+        return 500;
     }
     public static float GetIncomeMultiplier(DriverAgreement agreement)
     {

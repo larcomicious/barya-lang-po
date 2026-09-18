@@ -19,6 +19,13 @@ public enum CampaignOutcome
     LeftBehind,
 
     RunToTheGround,
+    Bankruptcy,
 
     StillStanding
+}
+
+public enum CampaignStatus
+{
+    Operational,
+    Degraded
 }

@@ -5,6 +5,7 @@ public class CampaignManager
     private readonly GameSessionData session;
 
     public const int MaximumWeeks = 6;
+    public const int MaximumDegradedWeek = 5;
 
     public CampaignManager(GameSessionData gameSession)
     {
@@ -13,7 +14,23 @@ public class CampaignManager
 
     public bool IsCampaignComplete()
     {
-        return session.CurrentWeek >= MaximumWeeks;
+        return session.CurrentWeek >= GetCampaignWeekLimit();
+    }
+
+    public bool IsNormalFinalWeek()
+    {
+        return
+            session.CampaignStatus ==
+            CampaignStatus.Operational &&
+            session.CurrentWeek == MaximumWeeks;
+    }
+
+    public bool IsDegradedTerminalWeek()
+    {
+        return
+            session.CampaignStatus ==
+            CampaignStatus.Degraded &&
+            session.CurrentWeek >= MaximumDegradedWeek;
     }
 
     public CampaignMilestone GetCurrentMilestone()
@@ -97,24 +114,38 @@ public class CampaignManager
         }
     }
 
-    public void AdvanceWeek()
+    public bool AdvanceWeek()
     {
-        if (session.CurrentWeek >= MaximumWeeks)
+        int maximumWeek = GetCampaignWeekLimit();
+
+        if (session.CurrentWeek >= maximumWeek)
         {
-            return;
+            Debug.Log($"Cannot advance beyond Week {maximumWeek}.");
+
+            return false;
         }
 
         session.CurrentWeek++;
 
-        Debug.Log(
-            $"Campaign advanced to Week {session.CurrentWeek}."
-        );
+        Debug.Log($"Campaign advanced to Week {session.CurrentWeek}.");
+
+        return true;
     }
 
     public void CheckFailureConditions()
     {
         CheckFleetAttrition();
         CheckMechanicalAttrition();
+
+        EvaluateCampaignStatus();
+
+        Debug.Log(
+            $"Campaign Check | " +
+            $"Week: {session.CurrentWeek} | " +
+            $"Status: {session.CampaignStatus} | " +
+            $"Fleet Failure: {session.HasFleetAttritionFailure} | " +
+            $"Mechanical Failure: {session.HasMechanicalAttritionFailure}"
+        );
     }
 
     private void CheckFleetAttrition()
@@ -315,5 +346,145 @@ public class CampaignManager
         }
 
         return "";
+    }
+
+    public CampaignOutcome EvaluateTerminalOutcome()
+    {
+        if (session.HasRegulatoryFailure)
+        {
+            session.CampaignOutcome = CampaignOutcome.Confiscated;
+
+            return session.CampaignOutcome;
+        }
+
+        if (session.HasFleetAttritionFailure)
+        {
+            if (session.HasMechanicalAttritionFailure)
+            {
+                session.CampaignOutcome = CampaignOutcome.RunToTheGround;
+            }
+            else
+            {
+                session.CampaignOutcome = CampaignOutcome.LeftBehind;
+            }
+
+            return session.CampaignOutcome;
+        }
+
+        if (session.HasCooperativeDebtFailure)
+        {
+            session.CampaignOutcome = CampaignOutcome.BuriedInDebt;
+
+            return session.CampaignOutcome;
+        }
+
+        // If none of the specific failure narratives apply,
+        // the operation simply became financially / operationally
+        // impossible to continue.
+        session.CampaignOutcome = CampaignOutcome.Bankruptcy;
+
+        return session.CampaignOutcome;
+    }
+
+    public int GetCampaignWeekLimit()
+    {
+        if (session.CampaignStatus == CampaignStatus.Degraded)
+        {
+            return MaximumDegradedWeek;
+        }
+
+        return MaximumWeeks;
+    }
+
+    public void EnterDegradedState()
+    {
+        if (session.CampaignStatus == CampaignStatus.Degraded)
+            return;
+
+        session.CampaignStatus = CampaignStatus.Degraded;
+
+        Debug.Log("Campaign has entered a degraded state.");
+    }
+
+    public void EvaluateCampaignStatus()
+    {
+        if (
+            session.HasRegulatoryFailure ||
+            session.HasCooperativeDebtFailure ||
+            session.HasFleetAttritionFailure
+        )
+        {
+            EnterDegradedState();
+        }
+    }
+
+    public bool CanContinueCampaign()
+    {
+        if (session.Capital <= 0)
+        {
+            Debug.Log("Campaign cannot continue: no capital.");
+
+            return false;
+        }
+
+        if (GetOperationalFleetCount() <= 0)
+        {
+            Debug.Log("Campaign cannot continue: no operational vehicles.");
+
+            return false;
+        }
+
+        if (!CanFormMinimumPlan())
+        {
+            Debug.Log("Campaign cannot continue: insufficient capital " + "for minimum fleet maintenance.");
+
+            return false;
+        }
+
+        return true;
+    }
+    private int GetOperationalFleetCount()
+    {
+        int count = 0;
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            if (jeepney == null)
+                continue;
+
+            if (jeepney.IsOperational())
+                count++;
+        }
+
+        return count;
+    }
+
+    private bool CanFormMinimumPlan()
+    {
+        int requiredMaintenance = 0;
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            if (!jeepney.IsOperational())
+                continue;
+
+            requiredMaintenance += 500; // minimum maintenance cost
+        }
+
+        return session.Capital >= requiredMaintenance;
+    }
+
+    public string GetModernizationReadinessLabel()
+    {
+        if (session.ModernizationReadiness >= 75)
+            return "HIGH";
+
+        if (session.ModernizationReadiness >= 50)
+            return "DEVELOPING";
+
+        if (session.ModernizationReadiness >= 25)
+            return "EARLY";
+
+        return "NOT STARTED";
     }
 }

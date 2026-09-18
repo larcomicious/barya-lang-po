@@ -26,7 +26,7 @@ public class SettlementUI : MonoBehaviour
 
     [Header("Actions")]
     [SerializeField] private Button continueButton;
-
+    [SerializeField] private TMP_Text campaignStatusText;
     private SettlementState settlementState;
     private GameSessionData session;
 
@@ -67,10 +67,27 @@ public class SettlementUI : MonoBehaviour
         endingCapitalText.text = $"₱{report.EndingCapital:N0}";
 
         summaryText.text = BuildSummary(report);
+
+        if (session.CampaignStatus == CampaignStatus.Degraded)
+        {
+            campaignStatusText.text = "DEGRADED OPERATION";
+        }
+        else
+        {
+            campaignStatusText.text ="OPERATIONAL";
+        }
     }
 
     private string BuildSummary(WeeklyReport report)
     {
+        if (session.CampaignStatus == CampaignStatus.Degraded)
+        {
+            return
+                "The operation is continuing in a degraded state. " +
+                "Resources are limited and future planning may become " +
+                "increasingly difficult.";
+        }
+    
         if (report.NetIncome > 0)
         {
             return

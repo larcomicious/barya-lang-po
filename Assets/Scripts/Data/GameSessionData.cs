@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 
 public class GameSessionData : ScriptableObject
@@ -28,11 +29,11 @@ public class GameSessionData : ScriptableObject
     public bool IsCooperativeMember { get; set; }
 
     public int RegulatoryPressure { get; set; }
-
+    public CampaignStatus CampaignStatus { get; set; }
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
-        Capital = 15000; // initial capital
+        Capital = 5000; // initial capital
         
         Fleet.Clear();
         WeeklyReports.Clear();
@@ -41,13 +42,14 @@ public class GameSessionData : ScriptableObject
 
         HasRegulatoryFailure = false;
         HasCooperativeDebtFailure = false;
-        HasFleetAttritionFailure = false;
+        HasFleetAttritionFailure = true;
         HasMechanicalAttritionFailure = false;
 
         CampaignOutcome = CampaignOutcome.None;
         ModernizationReadiness = 0;
         IsCooperativeMember = false;
         RegulatoryPressure = 0;
+        CampaignStatus = CampaignStatus.Operational;
     }
 
     public void SetSimulationVariables(float dur, int num)
@@ -83,5 +85,15 @@ public class GameSessionData : ScriptableObject
     public void SetCurrentPlan(WeeklyPlan plan)
     {
         currentPlan = plan;
+    }
+
+    public void AddModernizationReadiness(int amount)
+    {
+        ModernizationReadiness =
+            Math.Clamp(
+                ModernizationReadiness + amount,
+                0,
+                100
+            );
     }
 }

@@ -38,7 +38,7 @@ public class PlanningUI : MonoBehaviour
     [SerializeField] private TMP_Text reserveText;
     [SerializeField] private TMP_Text remainingCapitalText;
     [SerializeField] private TMP_Text validationText;
-
+    [SerializeField] private TMP_Text campaignStatusText;
     private PlanningState planningState;
     private GameSessionData session;
     private WeeklyPlan plan;
@@ -96,6 +96,15 @@ public class PlanningUI : MonoBehaviour
         reserveText.text = $"₱{plan.EmergencyReserve:N0}";
 
         remainingCapitalText.text = $"₱{plan.GetRemainingCapital():N0}";
+
+        if (session.CampaignStatus ==CampaignStatus.Degraded)
+        {
+            campaignStatusText.text = "DEGRADED OPERATION";
+        }
+        else
+        {
+            campaignStatusText.text = "OPERATIONAL";
+        }
 
         fleetUI.Refresh();
         financeUI.Refresh();

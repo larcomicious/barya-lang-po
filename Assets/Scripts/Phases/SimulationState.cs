@@ -325,6 +325,8 @@ public class SimulationState : IGameState
         WeeklyReport report = GenerateWeeklyReport();
         session.WeeklyReports.Add(report);
 
+        session.HasFleetAttritionFailure = true;
+
         gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);

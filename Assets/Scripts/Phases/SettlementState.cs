@@ -64,39 +64,35 @@ public class SettlementState : IGameState
         return session.WeeklyReports[session.WeeklyReports.Count - 1];
     }
 
-    // public void ContinueToNextWeek()
-    // {
-    //     PrepareNextWeek();
-
-    //     Debug.Log(
-    //         $"Starting Week {session.CurrentWeek}"
-    //     );
-
-    //     Debug.Log(
-    //         $"Capital: ₱{session.Capital:N0}"
-    //     );
-
-    //     Debug.Log(
-    //         $"Reports Stored: {session.WeeklyReports.Count}"
-    //     );
-    
-    //     gameManager.SwitchState(gameManager.PlanningState);
-    // }
-
     public void ContinueToNextWeek()
     {
-        if (gameManager.CampaignManager.IsCampaignComplete()) {
-            gameManager.CampaignManager.EvaluateFinalOutcome();
-            Debug.Log($"Campaign finished: {session.CampaignOutcome}");
-            // gameManager.SwitchState(gameManager.EndingState);
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        if (!campaign.CanContinueCampaign())
+        {
+            campaign.EvaluateTerminalOutcome();
+
+            Debug.Log( $"Campaign can no longer continue. " + $"Outcome: {session.CampaignOutcome}");
+            gameManager.SwitchState(gameManager.EndingState);
+
+            return;
+        }
+
+        if (campaign.IsDegradedTerminalWeek() || campaign.IsNormalFinalWeek()) // if degraded, ends week 5. hanlded in campaign manager
+        {
+            campaign.EvaluateTerminalOutcome();
+
+            gameManager.SwitchState(gameManager.EndingState);
+
             return;
         }
 
         PrepareNextWeek();
-        gameManager.CampaignManager.AdvanceWeek();
+        campaign.AdvanceWeek();
 
         gameManager.SwitchState(gameManager.PlanningState);
     }
+
 
     private void PrepareNextWeek()
     {

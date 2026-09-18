@@ -187,6 +187,12 @@ public class Jeepney
 
         return earnings;
     }
+
+    public bool IsOperational()
+    {
+        return AssignedDriver != null && ConditionValue > 0;
+
+    }
 }
 
 [Serializable]
