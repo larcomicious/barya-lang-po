@@ -270,6 +270,16 @@ public class SimulationState : IGameState
         }
 
         target.ChangeConditionBy(consequence.ConditionChange);
+
+        if (consequence.PermanentlyLoseVehicle)
+        {
+            target.PermanentlyLose(PermanentLossReason.Mechanical);
+        }
+
+        if (consequence.DriverResigns)
+        {
+            target.AssignedDriver.Resign();
+        }
     }
 
     private void FinishDay()
@@ -325,7 +335,7 @@ public class SimulationState : IGameState
         WeeklyReport report = GenerateWeeklyReport();
         session.WeeklyReports.Add(report);
 
-        session.HasFleetAttritionFailure = true;
+        // session.HasFleetAttritionFailure = true;
 
         gameManager.CampaignManager.CheckFailureConditions();
 

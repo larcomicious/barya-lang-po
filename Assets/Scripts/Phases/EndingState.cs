@@ -37,10 +37,28 @@ public class EndingState : IGameState
 
     public void EndCampaign()
     {
-        Debug.Log("Campaign ended.");
+        Debug.Log($"Campaign ended with: " + $"{session.CampaignOutcome}");
 
-        // Leave this as a placeholder for now.
-        // Later we can return to the Main Menu
-        // or provide a Restart Campaign option.
+        gameManager.SwitchState(gameManager.MainMenuState);
+    }
+
+    public bool CanContinueAfterFailure()
+    {
+        return gameManager.CampaignManager.CanContinueAfterFailure();
+    }
+
+    public void ContinueAfterFailure()
+    {
+        bool continued = gameManager.CampaignManager.ContinueAfterFailure();
+
+        if (!continued)
+        {
+            Debug.LogWarning("Unable to continue after failure.");
+
+            return;
+        }
+        
+        session.ContinuedAfterFailure = true;
+        gameManager.SwitchState(gameManager.PlanningState);
     }
 }

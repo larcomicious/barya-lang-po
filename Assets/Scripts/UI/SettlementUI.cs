@@ -68,13 +68,18 @@ public class SettlementUI : MonoBehaviour
 
         summaryText.text = BuildSummary(report);
 
-        if (session.CampaignStatus == CampaignStatus.Degraded)
+        if (!settlementState.CanContinueCampaign())
+        {
+            campaignStatusText.text = "OPERATION TERMINAL";
+        }
+        else if (
+            session.CampaignStatus == CampaignStatus.Degraded)
         {
             campaignStatusText.text = "DEGRADED OPERATION";
         }
         else
         {
-            campaignStatusText.text ="OPERATIONAL";
+            campaignStatusText.text = "OPERATIONAL";
         }
     }
 

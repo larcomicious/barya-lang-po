@@ -30,6 +30,8 @@ public class GameSessionData : ScriptableObject
 
     public int RegulatoryPressure { get; set; }
     public CampaignStatus CampaignStatus { get; set; }
+    public int FailureWeek { get; set; }
+    public bool ContinuedAfterFailure { get; set; }
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
@@ -42,7 +44,7 @@ public class GameSessionData : ScriptableObject
 
         HasRegulatoryFailure = false;
         HasCooperativeDebtFailure = false;
-        HasFleetAttritionFailure = true;
+        HasFleetAttritionFailure = false;
         HasMechanicalAttritionFailure = false;
 
         CampaignOutcome = CampaignOutcome.None;
@@ -50,6 +52,7 @@ public class GameSessionData : ScriptableObject
         IsCooperativeMember = false;
         RegulatoryPressure = 0;
         CampaignStatus = CampaignStatus.Operational;
+        ContinuedAfterFailure = false;
     }
 
     public void SetSimulationVariables(float dur, int num)

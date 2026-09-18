@@ -64,23 +64,44 @@ public class SettlementState : IGameState
         return session.WeeklyReports[session.WeeklyReports.Count - 1];
     }
 
+    public bool CanContinueCampaign() // made public for ui
+    {
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        return campaign.CanContinueCampaign();
+    }
+
     public void ContinueToNextWeek()
     {
         CampaignManager campaign = gameManager.CampaignManager;
 
-        if (!campaign.CanContinueCampaign())
+        if (session.CampaignStatus == CampaignStatus.Failed)
         {
-            campaign.EvaluateTerminalOutcome();
-
-            Debug.Log( $"Campaign can no longer continue. " + $"Outcome: {session.CampaignOutcome}");
             gameManager.SwitchState(gameManager.EndingState);
 
             return;
         }
 
-        if (campaign.IsDegradedTerminalWeek() || campaign.IsNormalFinalWeek()) // if degraded, ends week 5. hanlded in campaign manager
+        // If the campaign reached Week 6,
+        // evaluate the final outcome.
+        if (campaign.IsCampaignComplete())
         {
-            campaign.EvaluateTerminalOutcome();
+            campaign.EvaluateFinalOutcome();
+
+            gameManager.SwitchState(gameManager.EndingState);
+
+            return;
+        }
+
+        // If the current operation is already physically
+        // incapable of continuing, terminate it.
+        if (!campaign.CanContinueCampaign())
+        {
+            session.CampaignOutcome = campaign.EvaluateFailureOutcome();
+
+            session.CampaignStatus = CampaignStatus.Failed;
+
+            session.FailureWeek = session.CurrentWeek;
 
             gameManager.SwitchState(gameManager.EndingState);
 

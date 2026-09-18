@@ -10,4 +10,7 @@ public class EventConsequence
     public int TrustChange;
 
     public int FatigueChange;
+
+    public bool PermanentlyLoseVehicle;
+    public bool DriverResigns;
 }

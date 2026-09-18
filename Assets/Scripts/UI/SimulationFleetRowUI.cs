@@ -41,6 +41,22 @@ public class SimulationFleetRowUI : MonoBehaviour
         earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
         routeStatusText.text = "EN ROUTE";
+
+
+        if (jeepney.IsPermanentlyLost)
+        {
+            routeStatusText.text = "UNIT LOST";
+
+            earningsText.text = "—";
+
+            conditionText.text = "CONDITION —";
+
+            fatigueText.text = "NO DRIVER";
+
+            if (routeProgressBar != null)
+                routeProgressBar.value = 0f;
+            return;
+        }
     }
 
     public void SetProgress(float progress)

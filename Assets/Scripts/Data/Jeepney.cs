@@ -9,6 +9,14 @@ public enum JeepCondition
     Critical
 }
 
+public enum PermanentLossReason
+{
+    None,
+    Mechanical,
+    Driver,
+    Regulatory
+}
+
 [Serializable]
 public class Jeepney
 {
@@ -27,6 +35,10 @@ public class Jeepney
     public int EarningsVarianceMax;
     public int CurrentEarnings;
     public int LastDailyIncome { get; private set; }
+
+    public bool IsPermanentlyLost { get; private set; }
+
+    public PermanentLossReason PermanentLossReason { get; private set; }
 
     public JeepCondition Condition
     {
@@ -190,8 +202,14 @@ public class Jeepney
 
     public bool IsOperational()
     {
-        return AssignedDriver != null && ConditionValue > 0;
+        return AssignedDriver != null && ConditionValue > 0 && !IsPermanentlyLost;
+    }
 
+    
+    public void PermanentlyLose(PermanentLossReason reason)
+    {
+        IsPermanentlyLost = true;
+        PermanentLossReason = reason;
     }
 }
 
@@ -203,3 +221,4 @@ public class JeepneySnapshot
     public JeepCondition Condition;
     public string DriverName;
 }
+

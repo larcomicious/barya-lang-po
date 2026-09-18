@@ -13,56 +13,78 @@ public class EndingUI : MonoBehaviour
     [SerializeField] private TMP_Text finalCapitalText;
     [SerializeField] private TMP_Text finalFleetText;
     [SerializeField] private TMP_Text modernizationReadinessText;
+    [SerializeField] private TMP_Text failureWeekText;
 
     [Header("Actions")]
+    [SerializeField] private Button continueButton;
     [SerializeField] private Button endButton;
 
     private EndingState endingState;
     private GameSessionData session;
 
-    public void Initialize(
-        EndingState state,
-        GameSessionData gameSession)
+    public void Initialize(EndingState state, GameSessionData gameSession)
     {
         endingState = state;
         session = gameSession;
 
         DisplayEnding();
-
+        SetupActions();
+    }
+    private void SetupActions()
+    {
+        continueButton.onClick.RemoveAllListeners();
         endButton.onClick.RemoveAllListeners();
 
-        endButton.onClick.AddListener(
-            OnEndClicked
-        );
+        bool canContinue = endingState.CanContinueAfterFailure();
+
+        continueButton.gameObject.SetActive(canContinue);
+
+        if (canContinue)
+        {
+            continueButton.onClick.AddListener(OnContinueClicked);
+        }
+
+        endButton.onClick.AddListener(OnEndClicked);
     }
 
     private void DisplayEnding()
     {
-        CampaignOutcome outcome =
-            session.CampaignOutcome;
+        CampaignOutcome outcome = session.CampaignOutcome;
 
-        outcomeTitleText.text =
-            GetOutcomeTitle(outcome);
+        outcomeTitleText.text = GetOutcomeTitle(outcome);
 
-        weekReachedText.text =
-            $"WEEK REACHED: {session.CurrentWeek}";
+        weekReachedText.text = $"{session.CurrentWeek}";
 
-        endingDescriptionText.text =
-            GetOutcomeDescription(outcome);
+        endingDescriptionText.text = GetOutcomeDescription(outcome);
 
-        finalCapitalText.text =
-            $"₱{session.Capital:N0}";
+        finalCapitalText.text = $"₱{session.Capital:N0}";
 
-        finalFleetText.text =
-            $"{GetOperationalFleetCount()} / " +
-            $"{session.Fleet.Count}";
+        finalFleetText.text = $"{GetOperationalFleetCount()} / " + $"{session.Fleet.Count}";
 
-        modernizationReadinessText.text =
-            $"{session.ModernizationReadiness}%";
+        modernizationReadinessText.text = $"{session.ModernizationReadiness}%";
+
+        if (session.FailureWeek > 0)
+        {
+            failureWeekText.text =
+                $"CAMPAIGN FAILURE: WEEK {session.FailureWeek}";
+        }
+        else
+        {
+            failureWeekText.text = "";
+        }
     }
 
-    private string GetOutcomeTitle(
-        CampaignOutcome outcome)
+    private void OnContinueClicked()
+    {
+        endingState.ContinueAfterFailure();
+    }
+
+    private void OnEndClicked()
+    {
+        endingState.EndCampaign();
+    }
+
+    private string GetOutcomeTitle(CampaignOutcome outcome)
     {
         switch (outcome)
         {
@@ -89,8 +111,7 @@ public class EndingUI : MonoBehaviour
         }
     }
 
-    private string GetOutcomeDescription(
-        CampaignOutcome outcome)
+    private string GetOutcomeDescription(CampaignOutcome outcome)
     {
         switch (outcome)
         {
@@ -158,11 +179,6 @@ public class EndingUI : MonoBehaviour
         }
 
         return count;
-    }
-
-    private void OnEndClicked()
-    {
-        endingState.EndCampaign();
     }
 
     public void Cleanup()

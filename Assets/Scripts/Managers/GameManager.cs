@@ -13,6 +13,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float dayDuration;
     [SerializeField] private int numberOfDays;
 
+    [Header("Campaign Settings")]
+    [SerializeField] private bool allowPostFailureContinuation = true;
+
     public IGameState MainMenuState { get; private set; }
     public IGameState PlanningState { get; private set; }
     public IGameState SimulationState { get; private set; }
@@ -38,7 +41,7 @@ public class GameManager : MonoBehaviour
         gameSession.SetSimulationVariables(dayDuration, numberOfDays);
         gameSession.InitializeGameElements();
 
-        campaignManager = new CampaignManager(gameSession);
+        campaignManager = new CampaignManager(gameSession, allowPostFailureContinuation);
 
         planningUI.Hide();
         simulationUI.Hide();

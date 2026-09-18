@@ -126,6 +126,22 @@ public class EventManager
 
     private GameEvent CreateMechanicalEvent(Jeepney jeepney)
     {
+        bool severe = jeepney.ConditionValue <= 20;
+        EventConsequence keepOperating = new EventConsequence();
+
+        if (severe)
+        {
+            
+            keepOperating.ConditionChange = -20;
+            keepOperating.FatigueChange = 5;
+            keepOperating.PermanentlyLoseVehicle = true;
+        }
+        else
+        {
+            keepOperating.ConditionChange = -10;
+            keepOperating.FatigueChange = 5;
+        }
+
         GameEvent gameEvent = new GameEvent
         {
             Id = $"mechanical_trouble_{jeepney.Id}",
@@ -150,7 +166,7 @@ public class EventManager
                             {
                                 new EventConsequence
                                 {
-                                    CapitalChange = -1000,
+                                    CapitalChange = -2000,
                                     ConditionChange = 15
                                 }
                             }
@@ -160,21 +176,87 @@ public class EventManager
                     {
                         Text = "Keep Operating",
 
-                        Summary = $"{jeepney.Name} continued operating " +
-                            "despite the mechanical problem.",
+                        Summary = severe ? $"{jeepney.Name} suffered a severe breakdown." : $"{jeepney.Name} continued operating.",
 
                         Consequences = new List<EventConsequence>
                             {
-                                new EventConsequence
-                                {
-                                    ConditionChange = -10,
-                                    FatigueChange = 5
-                                }
+                                keepOperating
                             }
                     }
                 }
         };
 
         return gameEvent;
+    }
+
+    private GameEvent CreateDriverResignationEvent(Jeepney jeepney)
+    {
+        Driver driver =
+            jeepney.AssignedDriver;
+
+        GameEvent gameEvent =
+            new GameEvent
+            {
+                Id = $"driver_resignation_{jeepney.Id}",
+
+                Title = "Driver Resignation",
+
+                Description = $"{driver.Name} says they can no longer " + "continue under the current working conditions.",
+
+                TargetJeepney = jeepney,
+
+                IsEmergency = false,
+
+                Choices = new List<EventChoice>
+                {
+                    new EventChoice
+                    {
+                        Text =
+                            "Let the Driver Rest",
+
+                        Summary = $"{driver.Name} was given time away " + "from the route.",
+
+                        Consequences =
+                            new List<EventConsequence>
+                            {
+                                new EventConsequence
+                                {
+                                    FatigueChange = -30,
+                                    TrustChange = 10,
+                                    CapitalChange = SimulationBalance.GetBaseDailyIncome() * -2 // lose 2 days worth of capital for not riding
+                                }
+                            }
+                    },
+
+                    new EventChoice
+                    {
+                        Text =
+                            "Insist They Continue",
+
+                        Summary =
+                            $"{driver.Name} was pushed to continue " +
+                            "despite their concerns.",
+
+                        Consequences =
+                            new List<EventConsequence>
+                            {
+                                new EventConsequence
+                                {
+                                    FatigueChange = 30,
+                                    TrustChange = -30
+                                }
+                            }
+                    }
+                }
+            };
+
+        return gameEvent;
+    }
+
+    private bool ShouldResign(Jeepney jeepney)
+    {
+        Driver driver = jeepney.AssignedDriver;
+
+        return driver.Fatigue >= 90 && driver.Trust <= 10;
     }
 }

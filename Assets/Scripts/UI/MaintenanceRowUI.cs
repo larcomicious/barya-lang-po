@@ -48,6 +48,11 @@ public class MaintenanceRowUI : MonoBehaviour
         return jeepney.Id;
     }
 
+    public bool IsJeepneyLost()
+    {
+        return jeepney.IsPermanentlyLost;
+    }
+
     private void OnMinimalClicked()
     {
         ChangeMaintenance(MaintenanceTier.Minimal);
@@ -81,6 +86,14 @@ public class MaintenanceRowUI : MonoBehaviour
         preventativeSelected.SetActive(tier == MaintenanceTier.Preventative);
     }
 
+    public void SetVehicleLost()
+    {
+        minimalButton.interactable = false;
+        basicButton.interactable = false;
+        standardButton.interactable = false;
+        preventativeButton.interactable = false;
+    }
+
     private void OnDestroy()
     {
         if (minimalButton != null)
@@ -95,4 +108,5 @@ public class MaintenanceRowUI : MonoBehaviour
         if (preventativeButton != null)
             preventativeButton.onClick.RemoveListener(OnPreventativeClicked);
     }
+
 }

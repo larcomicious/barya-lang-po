@@ -27,5 +27,6 @@ public enum CampaignOutcome
 public enum CampaignStatus
 {
     Operational,
+    Failed,
     Degraded
 }

@@ -40,6 +40,11 @@ public class FinanceUI : MonoBehaviour
                 continue;
 
             row.Refresh(jeepneyPlan.MaintenanceTier);
+
+            if (row.IsJeepneyLost())
+            {
+                row.SetVehicleLost();
+            }
         }
 
         emergencyReserveUI.Refresh();
