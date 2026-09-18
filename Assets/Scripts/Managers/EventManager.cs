@@ -167,7 +167,7 @@ public class EventManager
                                 new EventConsequence
                                 {
                                     CapitalChange = -2000,
-                                    ConditionChange = 15
+                                    ConditionChange = 50
                                 }
                             }
                     },
@@ -191,8 +191,20 @@ public class EventManager
 
     private GameEvent CreateDriverResignationEvent(Jeepney jeepney)
     {
-        Driver driver =
-            jeepney.AssignedDriver;
+        bool severe = jeepney.AssignedDriver.Trust <= 10;
+        EventConsequence keepOperating = new EventConsequence();
+
+        if (severe)
+        {
+            keepOperating.DriverResigns = true;
+        }
+        else
+        {
+            keepOperating.TrustChange = -30;
+            keepOperating.FatigueChange = 30;
+        }
+
+        Driver driver = jeepney.AssignedDriver;
 
         GameEvent gameEvent =
             new GameEvent
@@ -201,7 +213,7 @@ public class EventManager
 
                 Title = "Driver Resignation",
 
-                Description = $"{driver.Name} says they can no longer " + "continue under the current working conditions.",
+                Description = severe ? $"{driver.Name} says they can no longer " + "continue under the current working conditions." : $"{driver.Name} says they need a break. Fatigue is catching up",
 
                 TargetJeepney = jeepney,
 
@@ -240,11 +252,7 @@ public class EventManager
                         Consequences =
                             new List<EventConsequence>
                             {
-                                new EventConsequence
-                                {
-                                    FatigueChange = 30,
-                                    TrustChange = -30
-                                }
+                                keepOperating
                             }
                     }
                 }
@@ -258,5 +266,42 @@ public class EventManager
         Driver driver = jeepney.AssignedDriver;
 
         return driver.Fatigue >= 90 && driver.Trust <= 10;
+    }
+
+    public bool TryGetDriverAttritionEvent(Jeepney jeepney,int currentDay,out GameEvent gameEvent)
+    {
+        gameEvent = null;
+
+        if (jeepney == null)
+            return false;
+
+        if (jeepney.IsPermanentlyLost)
+            return false;
+
+        if (jeepney.AssignedDriver == null)
+            return false;
+
+        Driver driver = jeepney.AssignedDriver;
+
+        if (driver.HasResigned)
+            return false;
+
+        if (lastTriggeredDay.TryGetValue(jeepney.Id + "_driver",out int lastDay))
+        {
+            if (lastDay == currentDay)
+                return false;
+        }
+
+        if (driver.Fatigue < 90)
+            return false;
+
+        if (driver.Trust > 10)
+            return false;
+
+        gameEvent = CreateDriverResignationEvent(jeepney);
+
+        lastTriggeredDay[jeepney.Id + "_driver"] = currentDay;
+
+        return true;
     }
 }

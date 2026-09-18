@@ -20,10 +20,11 @@ public class Driver
     public Driver(string name)
     {
         Name = name;
-        Trust = 50;
+        Trust = 15;
         Agreement = DriverAgreement.Balanced;
         Fatigue = 0;
         IsAvailable = true;
+        HasResigned = false;
     }
 
     public void AddTrust(int amount)
@@ -53,6 +54,9 @@ public class Driver
 
     public void BecomeAvailable()
     {
+        if (HasResigned)
+            return;
+
         IsAvailable = true;
     }
     public void BecomeUnavailable()

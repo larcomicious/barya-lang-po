@@ -18340,8 +18340,8 @@ MonoBehaviour:
   settlementUI: {fileID: 2078455983}
   endingUI: {fileID: 316600603}
   dayDuration: 0.1
-  numberOfDays: 5
-  allowPostFailureContinuation: 0
+  numberOfDays: 7
+  allowPostFailureContinuation: 1
 --- !u!4 &1867182268
 Transform:
   m_ObjectHideFlags: 0

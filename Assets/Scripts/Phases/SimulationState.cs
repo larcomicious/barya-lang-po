@@ -150,6 +150,13 @@ public class SimulationState : IGameState
 
         foreach (Jeepney jeepney in session.Fleet)
         {
+
+            if (jeepney.IsPermanentlyLost)
+                continue;
+
+            if (jeepney.AssignedDriver.HasResigned)
+                continue;
+
             int income = jeepney.SimulateDailyOperation();
 
             session.Capital += income;
@@ -163,13 +170,36 @@ public class SimulationState : IGameState
         CheckForReactiveEvent();
     }
 
+    // private void CheckForReactiveEvent()
+    // {
+    //     foreach (Jeepney jeepney in session.Fleet)
+    //     {
+    //         if (eventManager.TryGetReactiveEvent(jeepney, currentDay, out GameEvent triggeredEvent))
+    //         {
+    //             TriggerEvent(triggeredEvent);
+    //             return;
+    //         }
+    //     }
+    // }
+
     private void CheckForReactiveEvent()
     {
         foreach (Jeepney jeepney in session.Fleet)
         {
-            if (eventManager.TryGetReactiveEvent(jeepney, currentDay, out GameEvent triggeredEvent))
+            if (jeepney.IsPermanentlyLost)
+                continue;
+
+            // 1. Deterministic driver attrition
+            if (eventManager.TryGetDriverAttritionEvent(jeepney,currentDay,out GameEvent driverEvent))
             {
-                TriggerEvent(triggeredEvent);
+                TriggerEvent(driverEvent);
+                return;
+            }
+
+            // 2. Existing fatigue/mechanical events
+            if (eventManager.TryGetReactiveEvent(jeepney,currentDay,out GameEvent reactiveEvent))
+            {
+                TriggerEvent(reactiveEvent);
                 return;
             }
         }
@@ -279,6 +309,8 @@ public class SimulationState : IGameState
         if (consequence.DriverResigns)
         {
             target.AssignedDriver.Resign();
+            target.PermanentlyLose(PermanentLossReason.Driver);
+            simulationUI.AddTerminalMessage($"{target.AssignedDriver.Name} has resigned. " +$"{target.Name} is no longer operational.");
         }
     }
 
