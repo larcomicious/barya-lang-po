@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class SimulationState : IGameState
 {
@@ -35,6 +36,8 @@ public class SimulationState : IGameState
 
     private WeeklyReport weeklyReport;
     private CooperativeWeekResult cooperativeWeekResult;
+
+    private readonly List<SimulationChange> weeklyChanges = new();
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -57,6 +60,7 @@ public class SimulationState : IGameState
         simulationUI.AddTerminalMessage($"WEEK {session.CurrentWeek} — DISPATCH STARTED");
         simulationUI.AddTerminalMessage($"Fleet: {session.Fleet.Count} jeepneys");
 
+        simulationUI.HideImpactPopup();
         StartSimulation();
         
     }
@@ -113,6 +117,8 @@ public class SimulationState : IGameState
 
         emergencyReserveRemaining = plan != null ? plan.EmergencyReserve : 0;
         Debug.Log($"Emergency Reserve: ₱{emergencyReserveRemaining:N0}");
+
+        weeklyChanges.Clear();
     }
 
     private void StartSimulation()
@@ -227,7 +233,8 @@ public class SimulationState : IGameState
 
         ApplyChoice(pendingEvent, choice);
 
-        simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
+        // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
+        RecordChange("EVENT", choice.Summary);
 
         pendingEvent = null;
 
@@ -249,57 +256,253 @@ public class SimulationState : IGameState
         simulationUI.Refresh();
     }
 
+    // private void ApplyConsequence(GameEvent gameEvent, EventConsequence consequence)
+    // {
+    //     if (consequence.CapitalChange < 0)
+    //     {
+    //         int cost = -consequence.CapitalChange;
+
+    //         if (gameEvent.IsEmergency)
+    //         {
+    //             int reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
+
+    //             emergencyReserveRemaining -= reserveUsed;
+
+    //             cost -= reserveUsed;
+
+    //             session.Capital -= reserveUsed;
+    //         }
+
+    //         session.Capital -= cost;
+
+    //         weeklyEventExpenses += -consequence.CapitalChange;
+    //     }
+    //     else
+    //     {
+    //         session.Capital += consequence.CapitalChange;
+    //     }
+
+    //     Jeepney target = gameEvent.TargetJeepney;
+
+    //     if (target == null)
+    //         return;
+
+    //     if (target.AssignedDriver != null)
+    //     {
+    //         target.AssignedDriver.Trust += consequence.TrustChange;
+
+    //         target.AssignedDriver.AddFatigue(consequence.FatigueChange);
+    //     }
+
+    //     target.ChangeConditionBy(consequence.ConditionChange);
+
+    //     if (consequence.PermanentlyLoseVehicle)
+    //     {
+    //         target.PermanentlyLose(PermanentLossReason.Mechanical);
+    //     }
+
+    //     if (consequence.DriverResigns)
+    //     {
+    //         target.AssignedDriver.Resign();
+    //         target.PermanentlyLose(PermanentLossReason.Driver);
+    //         simulationUI.AddTerminalMessage($"{target.AssignedDriver.Name} has resigned. " +$"{target.Name} is no longer operational.");
+    //     }
+    // }
+
     private void ApplyConsequence(GameEvent gameEvent, EventConsequence consequence)
     {
-        if (consequence.CapitalChange < 0)
-        {
-            int cost = -consequence.CapitalChange;
-
-            if (gameEvent.IsEmergency)
-            {
-                int reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
-
-                emergencyReserveRemaining -= reserveUsed;
-
-                cost -= reserveUsed;
-
-                session.Capital -= reserveUsed;
-            }
-
-            session.Capital -= cost;
-
-            weeklyEventExpenses += -consequence.CapitalChange;
-        }
-        else
-        {
-            session.Capital += consequence.CapitalChange;
-        }
+        if (consequence == null)
+            return;
 
         Jeepney target = gameEvent.TargetJeepney;
 
+        /*
+        * CAPITAL
+        */
+        if (consequence.CapitalChange != 0)
+        {
+            int reserveUsed = 0;
+            int directCapitalChange;
+
+            if (consequence.CapitalChange < 0)
+            {
+                int cost = -consequence.CapitalChange;
+
+                if (gameEvent.IsEmergency)
+                {
+                    reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
+
+                    emergencyReserveRemaining -= reserveUsed;
+
+                    session.Capital -= reserveUsed;
+
+                    cost -= reserveUsed;
+                }
+
+                session.Capital -= cost;
+
+                directCapitalChange = -cost;
+            }
+            else
+            {
+                session.Capital += consequence.CapitalChange;
+
+                directCapitalChange = consequence.CapitalChange;
+            }
+
+            weeklyEventExpenses += Mathf.Abs(consequence.CapitalChange);
+
+            if (reserveUsed > 0)
+            {
+                RecordChange(
+                    "RESERVE",
+                    $"Emergency reserve used -₱{reserveUsed:N0}"
+                );
+
+                simulationUI.ShowImpact(
+                    $"-₱{reserveUsed:N0} RESERVE"
+                );
+            }
+
+            if (directCapitalChange != 0)
+            {
+                RecordChange(
+                    "CAPITAL",
+                    $"Capital {(directCapitalChange > 0 ? "+" : "")}" +
+                    $"₱{directCapitalChange:N0}"
+                );
+
+                simulationUI.ShowImpact(
+                    directCapitalChange > 0
+                        ? $"+₱{directCapitalChange:N0}"
+                        : $"-₱{-directCapitalChange:N0}"
+                );
+            }
+        }
+
+        /*
+        * TARGET VEHICLE / DRIVER
+        */
         if (target == null)
             return;
 
-        if (target.AssignedDriver != null)
-        {
-            target.AssignedDriver.Trust += consequence.TrustChange;
+        Driver driver = target.AssignedDriver;
 
-            target.AssignedDriver.AddFatigue(consequence.FatigueChange);
+        if (driver != null)
+        {
+            if (consequence.TrustChange != 0)
+            {
+                driver.Trust = Mathf.Clamp(driver.Trust + consequence.TrustChange, 0, 100);
+
+                RecordChange(
+                    "TRUST",
+                    $"{driver.Name}: Trust " +
+                    $"{(consequence.TrustChange > 0 ? "+" : "")}" +
+                    $"{consequence.TrustChange}"
+                );
+
+                simulationUI.ShowImpact(
+                    consequence.TrustChange > 0
+                        ? $"+{consequence.TrustChange} TRUST"
+                        : $"{consequence.TrustChange} TRUST"
+                );
+            }
+
+            if (consequence.FatigueChange != 0)
+            {
+                driver.AddFatigue(
+                    consequence.FatigueChange
+                );
+
+                RecordChange(
+                    "FATIGUE",
+                    $"{driver.Name}: Fatigue " +
+                    $"{(consequence.FatigueChange > 0 ? "+" : "")}" +
+                    $"{consequence.FatigueChange}"
+                );
+
+                simulationUI.ShowImpact(
+                    consequence.FatigueChange > 0
+                        ? $"+{consequence.FatigueChange} FATIGUE"
+                        : $"{consequence.FatigueChange} FATIGUE"
+                );
+            }
         }
 
-        target.ChangeConditionBy(consequence.ConditionChange);
+        /*
+        * CONDITION
+        */
+        if (consequence.ConditionChange != 0)
+        {
+            target.ChangeConditionBy(
+                consequence.ConditionChange
+            );
 
+            RecordChange(
+                "CONDITION",
+                $"{target.Name}: Condition " +
+                $"{(consequence.ConditionChange > 0 ? "+" : "")}" +
+                $"{consequence.ConditionChange}"
+            );
+
+            simulationUI.ShowImpact(
+                consequence.ConditionChange > 0
+                    ? $"+{consequence.ConditionChange} CONDITION"
+                    : $"{consequence.ConditionChange} CONDITION"
+            );
+        }
+
+        /*
+        * PERMANENT VEHICLE LOSS
+        */
         if (consequence.PermanentlyLoseVehicle)
         {
-            target.PermanentlyLose(PermanentLossReason.Mechanical);
+            target.PermanentlyLose(PermanentLossReason.Mechanical );
+
+            RecordChange(
+                "FLEET",
+                $"{target.Name} was permanently lost."
+            );
+
+            simulationUI.ShowImpact(
+                $"{target.Name} LOST"
+            );
         }
 
+        /*
+        * DRIVER RESIGNATION
+        */
         if (consequence.DriverResigns)
         {
-            target.AssignedDriver.Resign();
-            target.PermanentlyLose(PermanentLossReason.Driver);
-            simulationUI.AddTerminalMessage($"{target.AssignedDriver.Name} has resigned. " +$"{target.Name} is no longer operational.");
+            if (target.AssignedDriver != null)
+            {
+                string driverName = target.AssignedDriver.Name;
+
+                target.AssignedDriver.Resign();
+
+                target.PermanentlyLose(PermanentLossReason.Driver);
+
+                RecordChange(
+                    "DRIVER",
+                    $"{driverName} resigned. " +
+                    $"{target.Name} is no longer operational."
+                );
+
+                simulationUI.ShowImpact(
+                    "DRIVER RESIGNED"
+                );
+            }
         }
+    }
+
+
+    private void RecordChange(string category,string message)
+    {
+        SimulationChange change = new SimulationChange(currentDay, category, message);
+
+        weeklyChanges.Add(change);
+
+        simulationUI.AddTerminalMessage(change.GetDisplayText());
     }
 
     private void FinishDay()
@@ -355,7 +558,44 @@ public class SimulationState : IGameState
 
         cooperativeWeekResult = gameManager.CooperativeManager.ProcessWeekEnd();
 
+        if (cooperativeWeekResult.DuesPaid > 0)
+        {
+            weeklyChanges.Add(
+                new SimulationChange(
+                    currentDay,
+                    "COOPERATIVE",
+                    $"Cooperative dues -₱{cooperativeWeekResult.DuesPaid:N0}"
+                )
+            );
+        }
+
+        if (cooperativeWeekResult.FinancingPayment > 0)
+        {
+            weeklyChanges.Add(
+                new SimulationChange(
+                    currentDay,
+                    "COOPERATIVE",
+                    $"Financing payment -₱{cooperativeWeekResult.FinancingPayment:N0}"
+                )
+            );
+        }
+
+        if (cooperativeWeekResult.ReadinessChange > 0)
+        {
+            weeklyChanges.Add(
+                new SimulationChange(
+                    currentDay,
+                    "MODERNIZATION",
+                    $"Modernization Readiness +" +
+                    $"{cooperativeWeekResult.ReadinessChange}"
+                )
+            );
+        }
+
         WeeklyReport report = GenerateWeeklyReport();
+
+        report.ChangeLog.Clear();
+        report.ChangeLog.AddRange(weeklyChanges);
 
         if (!string.IsNullOrEmpty(cooperativeWeekResult.Summary))
         {

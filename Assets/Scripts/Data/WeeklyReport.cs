@@ -13,5 +13,6 @@ public class WeeklyReport
     public int StartingCapital;
     public int EndingCapital;
     public List<string> Summary { get; set; } = new();
+    public List<SimulationChange> ChangeLog = new();
     public List<JeepneySnapshot> FleetSnapshot = new();
 }

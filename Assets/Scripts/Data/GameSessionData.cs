@@ -101,8 +101,6 @@ public class GameSessionData : ScriptableObject
 
     public void CampaignCheck()
     {
-        HasCooperativeDebtFailure = true;
-        // Log all campaign-related variables for debugging purposes.
         Debug.Log(
             $"Campaign Check | " +
             $"Capital: ₱{Capital} | " +

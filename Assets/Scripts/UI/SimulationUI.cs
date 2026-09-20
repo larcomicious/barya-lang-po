@@ -42,6 +42,7 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private TMP_Text dailyIncomeText;
     [SerializeField] private TMP_Text reserveText;
 
+    [SerializeField] private ImpactPopupUI impactPopupUI;
     private SimulationState simulationState;
     private GameSessionData session;
 
@@ -259,6 +260,16 @@ public class SimulationUI : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+
+    public void ShowImpact(string message)
+    {
+        impactPopupUI.Show(message);
+    }
+
+    public void HideImpactPopup()
+    {
+        impactPopupUI.HideImmediate();
     }
 
 // ┌────────────────────────────────────────────────────┐
