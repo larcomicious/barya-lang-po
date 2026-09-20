@@ -98,4 +98,29 @@ public class GameSessionData : ScriptableObject
     {
         ModernizationReadiness = Math.Clamp(ModernizationReadiness + amount, 0,100);
     }
+
+    public void CampaignCheck()
+    {
+        HasCooperativeDebtFailure = true;
+        // Log all campaign-related variables for debugging purposes.
+        Debug.Log(
+            $"Campaign Check | " +
+            $"Capital: ₱{Capital} | " +
+            $"Fleet Size: {Fleet.Count} | " +
+            $"Campaign Outcome: {CampaignOutcome} | " +
+            $"Campaign Status: {CampaignStatus} | " +
+            $"Regulatory Failure: {HasRegulatoryFailure} | " +
+            $"Cooperative Debt Failure: {HasCooperativeDebtFailure} | " +
+            $"Fleet Attrition Failure: {HasFleetAttritionFailure} | " +
+            $"Mechanical Attrition Failure: {HasMechanicalAttritionFailure} | " +
+            $"Consolidation Status: {ConsolidationStatus} | " +
+            $"Consolidation Decision Made: {ConsolidationDecisionMade} | " +
+            $"Cooperative Member: {IsCooperativeMember} | " +
+            $"Cooperative Financing: {HasCooperativeFinancing} | " +
+            $"Cooperative Financing Decision Made: {CooperativeFinancingDecisionMade} | " +
+            $"Cooperative Debt: ₱{CooperativeDebt} | " +
+            $"Regulatory Pressure: {RegulatoryPressure}/100 | " +
+            $"Modernization Readiness: {ModernizationReadiness}/100"
+        );
+    }
 }

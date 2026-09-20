@@ -183,13 +183,7 @@ public class CampaignManager
 
         EvaluateCampaignStatus();
 
-        Debug.Log(
-            $"Campaign Check | " +
-            $"Week: {session.CurrentWeek} | " +
-            $"Status: {session.CampaignStatus} | " +
-            $"Fleet Failure: {session.HasFleetAttritionFailure} | " +
-            $"Mechanical Failure: {session.HasMechanicalAttritionFailure}"
-        );
+        session.CampaignCheck();
     }
 
 
