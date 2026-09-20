@@ -11,16 +11,11 @@ public enum CampaignMilestone
 public enum CampaignOutcome
 {
     None,
-
     Confiscated,
-
     BuriedInDebt,
-
     LeftBehind,
-
     RunToTheGround,
     Bankruptcy,
-
     StillStanding
 }
 
@@ -29,4 +24,10 @@ public enum CampaignStatus
     Operational,
     Failed,
     Degraded
+}
+
+public enum ConsolidationStatus
+{
+    Independent,
+    CooperativeMember
 }

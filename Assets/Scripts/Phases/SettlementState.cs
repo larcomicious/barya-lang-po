@@ -110,7 +110,16 @@ public class SettlementState : IGameState
 
         PrepareNextWeek();
         campaign.AdvanceWeek();
+        campaign.ApplyWeeklyPressure();
 
+        if (session.HasRegulatoryFailure)
+        {
+            campaign.CheckFailureConditions();
+
+            gameManager.SwitchState(gameManager.EndingState);
+
+            return;
+        }
         gameManager.SwitchState(gameManager.PlanningState);
     }
 

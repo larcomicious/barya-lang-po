@@ -34,6 +34,8 @@ public class PlanningState: IGameState
 
         planningUI.Show();
         planningUI.Initialize(this, session, plan);
+
+        ShowCampaignDecision();
     }
     public void UpdateState()
     {
@@ -162,6 +164,179 @@ public class PlanningState: IGameState
     private void ApplyPlanCosts()
     {
         session.Capital -= plan.GetTotalMaintenanceCost();
+    }
+
+    private void ShowCampaignDecision()
+    {
+        switch (session.CurrentWeek)
+        {
+            case 2:
+                ShowWeek2PressureNotice();
+                break;
+
+            case 3:
+                ShowWeek3ConsolidationDecision();
+                break;
+
+            case 4:
+                ShowWeek4FinancingDecision();
+                break;
+        }
+    }
+
+    private void ShowWeek3ConsolidationDecision()
+    {
+        if (session.ConsolidationDecisionMade)
+            return;
+
+        planningUI.ShowDecision(
+            "CONSOLIDATION DECISION",
+
+            "A cooperative pathway is now available.\n\n" +
+
+            "Joining can improve your readiness for " +
+            "modernization, reduce regulatory exposure, " +
+            "and give your operation access to collective " +
+            "financing pathways.\n\n" +
+
+            "However, membership introduces recurring " +
+            "dues and collective financial obligations.\n\n" +
+
+            "Remaining independent preserves short-term " +
+            "autonomy, but increases regulatory exposure.",
+
+            "BEGIN CONSOLIDATION",
+            OnJoinCooperative,
+
+            "REMAIN INDEPENDENT",
+            OnRemainIndependent
+        );
+    }
+
+    private void OnJoinCooperative()
+    {
+        gameManager.CooperativeManager.JoinCooperative();
+
+        planningUI.Refresh();
+
+        planningUI.ShowInformation(
+            "CONSOLIDATION BEGUN",
+            "You have chosen to begin the cooperative " +
+            "consolidation pathway.\n\n" +
+
+            "Modernization readiness has increased, " +
+            "and regulatory pressure has been reduced.\n\n" +
+
+            "The operation will now take on cooperative " +
+            "dues and collective obligations.",
+
+            "CONTINUE",
+            planningUI.HideCampaignDecision
+        );
+    }
+
+    private void OnRemainIndependent()
+    {
+        gameManager.CooperativeManager.RemainIndependent();
+
+        planningUI.Refresh();
+
+        planningUI.ShowInformation(
+            "CONTINUING INDEPENDENTLY",
+            "You have chosen to remain independent " +
+            "for now.\n\n" +
+
+            "This preserves your current operating autonomy, " +
+            "but increases your exposure to regulatory pressure " +
+            "as the campaign progresses.",
+
+            "CONTINUE",
+            planningUI.HideCampaignDecision
+        );
+    }
+
+    private void ShowWeek2PressureNotice()
+    {
+        planningUI.ShowInformation(
+            "WEEK 2 — PRESSURE",
+            "The modernization transition is beginning " +
+            "to affect your operation.\n\n" +
+            "Your traditional units can continue operating " +
+            "for now, but the decisions you make about " +
+            "the transition will increasingly affect " +
+            "your future options.",
+            "UNDERSTOOD",
+            planningUI.HideCampaignDecision
+        );
+    }
+
+    private void ShowWeek4FinancingDecision()
+    {
+        if (session.ConsolidationStatus !=
+            ConsolidationStatus.CooperativeMember)
+        {
+            return;
+        }
+
+        if (!gameManager.CooperativeManager.CanAcceptFinancing())
+            return;
+
+        planningUI.ShowDecision(
+            "COOPERATIVE FINANCING PATH",
+
+            "Your cooperative provides access to a " +
+            "collective financing pathway tied to " +
+            "modernization preparation.\n\n" +
+
+            "Accepting increases modernization readiness, " +
+            "but creates a recurring financial obligation.\n\n" +
+
+            "Declining keeps your current finances flexible " +
+            "but slows your preparation for modernization.",
+
+            "ACCEPT FINANCING",
+            OnAcceptFinancing,
+
+            "DECLINE FOR NOW",
+            OnDeclineFinancing
+        );
+    }
+
+    private void OnAcceptFinancing()
+    {
+        gameManager.CooperativeManager.AcceptFinancing();
+
+        planningUI.Refresh();
+
+        planningUI.ShowInformation(
+            "FINANCING ACCEPTED",
+            "The cooperative financing commitment has " +
+            "been accepted.\n\n" +
+
+            "Modernization readiness increased, but the " +
+            "operation now has a recurring financing obligation.",
+
+            "CONTINUE",
+            planningUI.HideCampaignDecision
+        );
+    }
+
+    private void OnDeclineFinancing()
+    {
+        gameManager.CooperativeManager.DeclineFinancing();
+
+        planningUI.Refresh();
+
+        planningUI.ShowInformation(
+            "FINANCING DECLINED",
+            "You have chosen to keep your finances flexible " +
+            "for now.\n\n" +
+
+            "Your cooperative membership remains active.",
+
+            "CONTINUE",
+            planningUI.HideCampaignDecision
+        );
     }
 
     private List<PlanningHint> GetCurrentHints() // hardcoded for now

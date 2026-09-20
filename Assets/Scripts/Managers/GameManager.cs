@@ -29,6 +29,10 @@ public class GameManager : MonoBehaviour
     private CampaignManager campaignManager;
     public CampaignManager CampaignManager => campaignManager;
 
+    private CooperativeManager cooperativeManager;
+    public CooperativeManager CooperativeManager =>
+    cooperativeManager;
+
     void Start()
     {
         MainMenuState = new MainMenuState();
@@ -42,7 +46,8 @@ public class GameManager : MonoBehaviour
         gameSession.InitializeGameElements();
 
         campaignManager = new CampaignManager(gameSession, allowPostFailureContinuation);
-
+        cooperativeManager = new CooperativeManager(gameSession);
+        
         planningUI.Hide();
         simulationUI.Hide();
         settlementUI.Hide();

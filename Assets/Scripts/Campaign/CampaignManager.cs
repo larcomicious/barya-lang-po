@@ -4,8 +4,8 @@ public class CampaignManager
 {
     private readonly GameSessionData session;
     public const int MaximumWeeks = 6;
+    public const int RegulatoryFailureThreshold = 100;
     private bool allowPostFailureContinuation;
-
     public CampaignManager(GameSessionData gameSession, bool allowContinue)
     {
         session = gameSession;
@@ -311,33 +311,72 @@ public class CampaignManager
         }
     }
 
-    public void ApplyWeeklyPressure()
+    public int ApplyWeeklyPressure()
     {
+        int basePressure = 0;
+
         switch (session.CurrentWeek)
         {
             case 1:
+                basePressure = 0;
                 break;
 
             case 2:
-                session.RegulatoryPressure += 5;
+                basePressure = 5;
                 break;
 
             case 3:
-                session.RegulatoryPressure += 10;
+                basePressure = 10;
                 break;
 
             case 4:
-                session.RegulatoryPressure += 15;
+                basePressure = 15;
                 break;
 
             case 5:
-                session.RegulatoryPressure += 20;
+                basePressure = 20;
                 break;
 
             case 6:
-                session.RegulatoryPressure += 25;
+                basePressure = 25;
+                break;
+
+            default:
+                basePressure = 25;
                 break;
         }
+
+        bool isCooperativeMember = session.ConsolidationStatus == ConsolidationStatus.CooperativeMember;
+
+        int actualPressure = basePressure;
+
+        if (isCooperativeMember)
+        {
+            // Cooperative membership reduces the rate
+            // of regulatory pressure for this prototype.
+            actualPressure = Mathf.RoundToInt(basePressure * 0.4f);
+        }
+
+        session.RegulatoryPressure =
+            Mathf.Clamp(
+                session.RegulatoryPressure +
+                actualPressure,
+                0,
+                RegulatoryFailureThreshold
+            );
+
+        if (session.RegulatoryPressure >= RegulatoryFailureThreshold)
+        {
+            session.HasRegulatoryFailure = true;
+        }
+
+        Debug.Log(
+            $"Regulatory Pressure: " +
+            $"{session.RegulatoryPressure}/{RegulatoryFailureThreshold} " +
+            $"(+{actualPressure})"
+        );
+
+        return actualPressure;
     }
 
     public string GetFailureMessage()

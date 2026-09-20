@@ -13,25 +13,23 @@ public class GameSessionData : ScriptableObject
     private WeeklyPlan currentPlan;
     public WeeklyPlan CurrentPlan => currentPlan;
     public List<WeeklyReport> WeeklyReports = new();
-
     public CampaignOutcome CampaignOutcome { get; set; }
-
-    // ending flags
     public bool HasRegulatoryFailure { get; set; }
-
     public bool HasCooperativeDebtFailure { get; set; }
-
     public bool HasFleetAttritionFailure { get; set; }
-
     public bool HasMechanicalAttritionFailure { get; set; }
-
     public int ModernizationReadiness { get; set; }
     public bool IsCooperativeMember { get; set; }
-
-    public int RegulatoryPressure { get; set; }
     public CampaignStatus CampaignStatus { get; set; }
     public int FailureWeek { get; set; }
     public bool ContinuedAfterFailure { get; set; }
+    public ConsolidationStatus ConsolidationStatus { get; set; }
+    public int RegulatoryPressure { get; set; }
+    public bool HasCooperativeFinancing { get; set; }
+    public int CooperativeDebt { get; set; }
+
+    public bool ConsolidationDecisionMade { get; set; }
+    public bool CooperativeFinancingDecisionMade { get; set; }
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
@@ -50,9 +48,16 @@ public class GameSessionData : ScriptableObject
         CampaignOutcome = CampaignOutcome.None;
         ModernizationReadiness = 0;
         IsCooperativeMember = false;
-        RegulatoryPressure = 0;
         CampaignStatus = CampaignStatus.Operational;
         ContinuedAfterFailure = false;
+
+        ConsolidationStatus = ConsolidationStatus.Independent;
+        RegulatoryPressure = 0;
+        HasCooperativeFinancing = false;
+        CooperativeDebt = 0;
+
+        ConsolidationDecisionMade = false;
+        CooperativeFinancingDecisionMade = false;
     }
 
     public void SetSimulationVariables(float dur, int num)
@@ -61,7 +66,6 @@ public class GameSessionData : ScriptableObject
         NumberOfDays= num;
     }
 
-    // note to self: outsource this somtime in the future! probably via .asset files or import files like json
     private void CreateFleet()
     {
         Driver driver1 = new Driver("Mang Tani");
@@ -92,11 +96,6 @@ public class GameSessionData : ScriptableObject
 
     public void AddModernizationReadiness(int amount)
     {
-        ModernizationReadiness =
-            Math.Clamp(
-                ModernizationReadiness + amount,
-                0,
-                100
-            );
+        ModernizationReadiness = Math.Clamp(ModernizationReadiness + amount, 0,100);
     }
 }
