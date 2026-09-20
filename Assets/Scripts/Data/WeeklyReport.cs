@@ -8,6 +8,7 @@ public class WeeklyReport
     public int BoundaryIncome;
     public int MaintenanceExpenses;
     public int EventExpenses;
+    public int CooperativeExpenses;
     public int NetIncome;
     public int StartingCapital;
     public int EndingCapital;

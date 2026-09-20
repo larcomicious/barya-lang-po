@@ -34,7 +34,7 @@ public class SimulationState : IGameState
     public GameEvent PendingEvent => pendingEvent;
 
     private WeeklyReport weeklyReport;
-
+    private CooperativeWeekResult cooperativeWeekResult;
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -169,18 +169,6 @@ public class SimulationState : IGameState
 
         CheckForReactiveEvent();
     }
-
-    // private void CheckForReactiveEvent()
-    // {
-    //     foreach (Jeepney jeepney in session.Fleet)
-    //     {
-    //         if (eventManager.TryGetReactiveEvent(jeepney, currentDay, out GameEvent triggeredEvent))
-    //         {
-    //             TriggerEvent(triggeredEvent);
-    //             return;
-    //         }
-    //     }
-    // }
 
     private void CheckForReactiveEvent()
     {
@@ -340,8 +328,9 @@ public class SimulationState : IGameState
             WeekNumber = plan.WeekNumber,
             BoundaryIncome = weeklyIncome,
             MaintenanceExpenses = plan.GetTotalMaintenanceCost(),
+            CooperativeExpenses = cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0,
             EventExpenses = weeklyEventExpenses,
-            NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses,
+            NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
             StartingCapital = plan.StartingCapital,
             EndingCapital = session.Capital
         };
@@ -364,15 +353,19 @@ public class SimulationState : IGameState
 
         simulationUI.AddTerminalMessage("WEEKLY SIMULATION COMPLETE.");
 
-        WeeklyReport report = GenerateWeeklyReport();
-        session.WeeklyReports.Add(report);
+        cooperativeWeekResult = gameManager.CooperativeManager.ProcessWeekEnd();
 
-        // session.HasFleetAttritionFailure = true;
+        WeeklyReport report = GenerateWeeklyReport();
+
+        if (!string.IsNullOrEmpty(cooperativeWeekResult.Summary))
+        {
+            report.Summary.Add(cooperativeWeekResult.Summary);
+        }
+
+        session.WeeklyReports.Add(report);
 
         gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);
-        
-
     }
 }
