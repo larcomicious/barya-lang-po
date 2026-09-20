@@ -211,6 +211,54 @@ public class Jeepney
         IsPermanentlyLost = true;
         PermanentLossReason = reason;
     }
+
+    public bool IsAvailable
+    {
+        get
+        {
+            if (IsPermanentlyLost)
+                return false;
+
+            if (AssignedDriver == null)
+                return false;
+
+            if (!AssignedDriver.IsAvailable)
+                return false;
+
+            if (AssignedDriver.HasResigned)
+                return false;
+
+            return true;
+        }
+    }
+
+    public string UnavailableReason
+    {
+        get
+        {
+            if (IsPermanentlyLost)
+            {
+                return PermanentLossReason switch
+                {
+                    PermanentLossReason.Mechanical => "Vehicle permanently lost",
+                    PermanentLossReason.Driver => "Driver resigned",
+                    PermanentLossReason.Regulatory => "Vehicle confiscated",
+                    _ => "Vehicle unavailable"
+                };
+            }
+
+            if (AssignedDriver == null)
+                return "No driver assigned";
+
+            if (AssignedDriver.HasResigned)
+                return "Driver resigned";
+
+            if (!AssignedDriver.IsAvailable)
+                return "Driver unavailable";
+
+            return "";
+        }
+    }
 }
 
 [Serializable]

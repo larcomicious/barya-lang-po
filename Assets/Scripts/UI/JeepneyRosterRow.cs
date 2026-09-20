@@ -13,7 +13,7 @@ public class JeepneyRosterRow : MonoBehaviour
     [Header("Interaction")]
     [SerializeField] private Button selectButton;
     [SerializeField] private GameObject selectedIndicator;
-
+    // [SerializeField] private JeepneyAvailabilityUI availabilityUI;
     private Jeepney jeepney;
     private Action<Jeepney> onSelected;
 
@@ -25,7 +25,6 @@ public class JeepneyRosterRow : MonoBehaviour
         Refresh();
 
         selectButton.onClick.AddListener(OnSelected);
-
         SetSelected(false);
     }
     public Jeepney GetJeepney()
@@ -38,9 +37,17 @@ public class JeepneyRosterRow : MonoBehaviour
         if (jeepney == null)
             return;
 
+        RefreshData();
+        // availabilityUI?.Bind(jeepney);
+    }
+
+    private void RefreshData()
+    {
         jeepneyNameText.text = jeepney.Name;
 
-        driverNameText.text = jeepney.AssignedDriver.Name;
+        driverNameText.text = jeepney.AssignedDriver == null
+            ? "NO DRIVER"
+            : jeepney.AssignedDriver.Name;
 
         conditionText.text = jeepney.Condition.ToString();
     }
@@ -48,7 +55,11 @@ public class JeepneyRosterRow : MonoBehaviour
     public void SetSelected(bool selected)
     {
         if (selectedIndicator != null)
+        {
+            selectedIndicator.GetComponent<Image>().color = jeepney.IsAvailable ? Color.green : Color.red;
             selectedIndicator.SetActive(selected);
+        }
+
     }
 
     private void OnSelected()

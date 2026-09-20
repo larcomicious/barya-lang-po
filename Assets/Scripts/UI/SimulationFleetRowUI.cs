@@ -40,8 +40,20 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
-        routeStatusText.text = "EN ROUTE";
+        if (!jeepney.IsAvailable)
+        {
+            routeStatusText.text = jeepney.UnavailableReason.ToUpperInvariant();
+            earningsText.text = "—";
+            conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
+            fatigueText.text = "NO OPERATION";
 
+            if (routeProgressBar != null)
+                routeProgressBar.value = 0f;
+
+            return;
+        }
+
+        routeStatusText.text = "EN ROUTE";
 
         if (jeepney.IsPermanentlyLost)
         {

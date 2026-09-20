@@ -22,7 +22,7 @@ public class DriverProfileUI : MonoBehaviour
     [SerializeField] private GameObject protectSelected;
     [SerializeField] private GameObject balancedSelected;
     [SerializeField] private GameObject pushSelected;
-
+    [SerializeField] private JeepneyAvailabilityUI availabilityUI;
     private PlanningState planningState;
     private Jeepney selectedJeepney;
 
@@ -43,6 +43,8 @@ public class DriverProfileUI : MonoBehaviour
 
         gameObject.SetActive(true);
 
+        availabilityUI?.Bind(jeepney);
+
         Refresh();
     }
 
@@ -61,10 +63,14 @@ public class DriverProfileUI : MonoBehaviour
 
         if (driver == null)
         {
-            Debug.LogError(
-                $"DriverProfileUI: {selectedJeepney.Name} has no assigned driver."
-            );
-
+            jeepneyNameText.text = selectedJeepney.Name;
+            driverNameText.text = "NO DRIVER";
+            trustText.text = "TRUST —";
+            fatigueText.text = "FATIGUE —";
+            conditionText.text = $"CONDITION {selectedJeepney.Condition}";
+            protectButton.interactable = false;
+            balancedButton.interactable = false;
+            pushButton.interactable = false;
             return;
         }
 
@@ -108,8 +114,11 @@ public class DriverProfileUI : MonoBehaviour
 
     private void SetAgreement(DriverAgreement agreement)
     {
-        if (selectedJeepney == null)
+        if (selectedJeepney == null || planningState == null || !selectedJeepney.IsAvailable)
+        {
+            availabilityUI?.Bind(selectedJeepney);
             return;
+        }
 
         planningState.SetAgreement(selectedJeepney.Id,agreement);
     }

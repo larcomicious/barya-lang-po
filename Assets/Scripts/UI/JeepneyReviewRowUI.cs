@@ -7,6 +7,8 @@ public class JeepneyReviewRowUI : MonoBehaviour
     [SerializeField] private TMP_Text driverNameText;
     [SerializeField] private TMP_Text agreementText;
     [SerializeField] private TMP_Text maintenanceText;
+    [SerializeField] private TMP_Text availabilityText;
+    [SerializeField] private GameObject unavailableIndicator;
 
     public void Initialize(Jeepney jeepney, JeepneyPlan plan)
     {
@@ -14,9 +16,30 @@ public class JeepneyReviewRowUI : MonoBehaviour
             return;
 
         jeepneyNameText.text = jeepney.Name;
-        driverNameText.text = jeepney.AssignedDriver.Name;
-        agreementText.text = GetAgreementDisplayName(plan.Agreement);
-        maintenanceText.text = GetMaintenanceDisplayName(plan.MaintenanceTier);
+
+        driverNameText.text = jeepney.AssignedDriver == null
+            ? "NO DRIVER"
+            : jeepney.AssignedDriver.Name;
+
+        agreementText.text = jeepney.IsAvailable
+            ? GetAgreementDisplayName(plan.Agreement)
+            : "NOT OPERATING";
+
+        maintenanceText.text = jeepney.IsAvailable
+            ? GetMaintenanceDisplayName(plan.MaintenanceTier)
+            : "NOT APPLICABLE";
+
+        bool available = jeepney.IsAvailable;
+
+        if (unavailableIndicator != null)
+            unavailableIndicator.SetActive(!available);
+
+        if (availabilityText != null)
+        {
+            availabilityText.text = available
+                ? "AVAILABLE"
+                : jeepney.UnavailableReason.ToUpperInvariant();
+        }
     }
 
     private string GetAgreementDisplayName(DriverAgreement agreement)

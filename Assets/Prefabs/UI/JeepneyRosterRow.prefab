@@ -222,6 +222,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8894376678769571269}
   - component: {fileID: 1250630549688386344}
+  - component: {fileID: 7249971861146102134}
   m_Layer: 5
   m_Name: JeepneyRosterRow
   m_TagString: Untagged
@@ -271,6 +272,22 @@ MonoBehaviour:
   conditionText: {fileID: 3873582226005304200}
   selectButton: {fileID: 2815834038920499159}
   selectedIndicator: {fileID: 5115018704292157930}
+  availabilityUI: {fileID: 7249971861146102134}
+--- !u!114 &7249971861146102134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4408523759483834389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2240c9152f041c54d81876ae3fd64c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JeepneyAvailabilityUI
+  statusText: {fileID: 0}
+  statusPanel: {fileID: 0}
+  editControls: []
 --- !u!1 &4587826284913800124
 GameObject:
   m_ObjectHideFlags: 0

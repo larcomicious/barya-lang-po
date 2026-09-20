@@ -19,9 +19,11 @@ public class MaintenanceRowUI : MonoBehaviour
     [SerializeField] private GameObject basicSelected;
     [SerializeField] private GameObject standardSelected;
     [SerializeField] private GameObject preventativeSelected;
-
+    [SerializeField] private CanvasGroup interactionGroup;
     private Jeepney jeepney;
     private Action<string, MaintenanceTier> onMaintenanceChanged;
+
+    [SerializeField] private JeepneyAvailabilityUI availabilityUI;
 
     public void Initialize(Jeepney targetJeepney, MaintenanceTier currentTier, Action<string, MaintenanceTier> maintenanceCallback)
     {
@@ -36,11 +38,28 @@ public class MaintenanceRowUI : MonoBehaviour
         preventativeButton.onClick.AddListener(OnPreventativeClicked);
 
         SetSelectedTier(currentTier);
+        availabilityUI?.Bind(jeepney);
     }
 
     public void Refresh(MaintenanceTier currentTier)
     {
         SetSelectedTier(currentTier);
+
+        availabilityUI?.Bind(jeepney);
+
+        if (jeepney.IsPermanentlyLost)
+            SetVehicleLost();
+    }
+
+    private void ChangeMaintenance(MaintenanceTier tier)
+    {
+        if (jeepney == null || !jeepney.IsAvailable)
+        {
+            availabilityUI?.Bind(jeepney);
+            return;
+        }
+
+        onMaintenanceChanged?.Invoke(jeepney.Id, tier);
     }
 
     public string GetJeepneyId()
@@ -73,11 +92,6 @@ public class MaintenanceRowUI : MonoBehaviour
         ChangeMaintenance(MaintenanceTier.Preventative);
     }
 
-    private void ChangeMaintenance(MaintenanceTier tier)
-    {
-        onMaintenanceChanged?.Invoke(jeepney.Id, tier);
-    }
-
     private void SetSelectedTier(MaintenanceTier tier)
     {
         minimalSelected.SetActive(tier == MaintenanceTier.Minimal);
@@ -107,6 +121,12 @@ public class MaintenanceRowUI : MonoBehaviour
 
         if (preventativeButton != null)
             preventativeButton.onClick.RemoveListener(OnPreventativeClicked);
+    }
+
+    private void SetInteractable(bool interactable)
+    {
+        interactionGroup.interactable = interactable;
+        interactionGroup.blocksRaycasts = interactable;
     }
 
 }
