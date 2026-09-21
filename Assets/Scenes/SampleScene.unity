@@ -6036,6 +6036,7 @@ RectTransform:
   - {fileID: 908857259}
   - {fileID: 1035357924}
   - {fileID: 1302772211}
+  - {fileID: 1784229580}
   m_Father: {fileID: 957703278}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -6114,6 +6115,7 @@ MonoBehaviour:
   dailyIncomeText: {fileID: 455455613}
   reserveText: {fileID: 828932093}
   impactPopupUI: {fileID: 1302772212}
+  eventQueue: {fileID: 1784229581}
 --- !u!1 &587636321
 GameObject:
   m_ObjectHideFlags: 0
@@ -14896,7 +14898,7 @@ MonoBehaviour:
   messageText: {fileID: 520677759}
   displayDuration: 0.5
   moveDistance: 30
-  fadeDuration: 0.1
+  fadeDuration: 0.3
 --- !u!1 &1302849861
 GameObject:
   m_ObjectHideFlags: 0
@@ -21204,6 +21206,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1782697550}
   m_CullTransparentMesh: 1
+--- !u!1 &1784229579
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1784229580}
+  - component: {fileID: 1784229581}
+  m_Layer: 5
+  m_Name: SimulationEventQueue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1784229580
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784229579}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 580613985}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1784229581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1784229579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 397cec383bb6e6943a688a9559549eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SimulationEventQueue
+  delayBeforeEvent: 0.6
+  delayAfterEvent: 1.2
 --- !u!1 &1785727498
 GameObject:
   m_ObjectHideFlags: 0
@@ -22144,7 +22196,7 @@ MonoBehaviour:
   simulationUI: {fileID: 580613988}
   settlementUI: {fileID: 2078455983}
   endingUI: {fileID: 316600603}
-  dayDuration: 0.2
+  dayDuration: 5
   numberOfDays: 7
   allowPostFailureContinuation: 1
 --- !u!4 &1867182268

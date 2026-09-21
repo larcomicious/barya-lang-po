@@ -3,67 +3,274 @@ using UnityEngine;
 
 public class EventManager
 {
-    private readonly Dictionary<string, int> lastTriggeredDay = new();
-
-    public bool TryGetReactiveEvent(Jeepney jeepney, int currentDay, out GameEvent gameEvent)
+    private class EventCandidate
     {
-        gameEvent = null;
+        public Jeepney Jeepney;
+        public GameEventType Type;
+        public float Weight;
+    }
+    private readonly Dictionary<string, int> lastTriggeredDayByJeep = new();
 
-        if (jeepney == null || jeepney.AssignedDriver == null)
-            return false;
-        
-        string key = jeepney.Id;
+    private readonly Dictionary<string, int> weeklyTriggerCounts = new();
 
-        if (lastTriggeredDay.TryGetValue(key, out int lastDay))
-        {
-            if (lastDay == currentDay)
-                return false;
-        }
+    private int currentWeek;
 
-        int fatigue = jeepney.AssignedDriver.Fatigue;
-        float drowsinessChance = 0f;
+    public void BeginWeek(int week)
+    {
+        currentWeek = week;
 
-        if (fatigue >= 80)
-        {
-            drowsinessChance = 0.40f;
-        }
-        else if (fatigue >= 60)
-        {
-            drowsinessChance = 0.25f;
-        }
+        lastTriggeredDayByJeep.Clear();
+        weeklyTriggerCounts.Clear();
+    }
 
-        if (drowsinessChance > 0f && Random.value < drowsinessChance)
-        {
-            gameEvent = CreateDrowsinessEvent(jeepney);
+    private string GetEventKey(
+        Jeepney jeepney,
+        GameEventType type)
+    {
+        return $"{currentWeek}:{jeepney.Id}:{type}";
+    }
 
-            lastTriggeredDay[key] = currentDay;
-
+    private bool HasTriggeredToday(
+        Jeepney jeepney,
+        int currentDay)
+    {
+        if (jeepney == null)
             return true;
-        }
-        
-        float mechanicalChance = 0f;
 
-        float condition = jeepney.ConditionValue;
-
-        if (condition <= 20)
+        if (lastTriggeredDayByJeep.TryGetValue(
+                jeepney.Id,
+                out int lastDay))
         {
-            mechanicalChance = 0.35f;
-        }
-        else if (condition <= 40)
-        {
-            mechanicalChance = 0.20f;
-        }
-
-        if (mechanicalChance > 0f && Random.value < mechanicalChance)
-        {
-            gameEvent = CreateMechanicalEvent(jeepney);
-
-            lastTriggeredDay[key] = currentDay;
-
-            return true;
+            return lastDay == currentDay;
         }
 
         return false;
+    }
+
+    private int GetWeeklyTriggerCount(
+        Jeepney jeepney,
+        GameEventType type)
+    {
+        string key =
+            GetEventKey(jeepney, type);
+
+        return weeklyTriggerCounts.TryGetValue(
+            key,
+            out int count)
+            ? count
+            : 0;
+    }
+
+    private void RecordTriggeredEvent(
+        Jeepney jeepney,
+        GameEventType type,
+        int currentDay)
+    {
+        lastTriggeredDayByJeep[jeepney.Id] =
+            currentDay;
+
+        string key =
+            GetEventKey(jeepney, type);
+
+        if (weeklyTriggerCounts.ContainsKey(key))
+        {
+            weeklyTriggerCounts[key]++;
+        }
+        else
+        {
+            weeklyTriggerCounts[key] = 1;
+        }
+    }
+
+    private int GetMaximumWeeklyOccurrences(
+        GameEventType type)
+    {
+        switch (type)
+        {
+            case GameEventType.Drowsiness:
+                return 1;
+
+            case GameEventType.DriverAttrition:
+                return 1;
+
+            case GameEventType.Mechanical:
+                return 2;
+
+            default:
+                return 2;
+        }
+    }
+
+    private bool CanTriggerType(
+        Jeepney jeepney,
+        GameEventType type,
+        int currentDay)
+    {
+        if (jeepney == null)
+            return false;
+
+        if (jeepney.IsPermanentlyLost)
+            return false;
+
+        if (jeepney.AssignedDriver == null)
+            return false;
+
+        if (jeepney.AssignedDriver.HasResigned)
+            return false;
+
+        if (HasTriggeredToday(
+                jeepney,
+                currentDay))
+        {
+            return false;
+        }
+
+        int occurrences =
+            GetWeeklyTriggerCount(
+                jeepney,
+                type);
+
+        if (occurrences >=
+            GetMaximumWeeklyOccurrences(type))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool TryGetEvent(List<Jeepney> fleet,int currentDay,int difficultyLevel,out GameEvent gameEvent)
+    {
+        gameEvent = null;
+
+        List<EventCandidate> candidates = new List<EventCandidate>();
+
+        foreach (Jeepney jeepney in fleet)
+        {
+            if (jeepney == null)
+                continue;
+
+            if (!jeepney.IsOperational())
+                continue;
+
+            /*
+            * DRIVER DROWSINESS
+            */
+            Driver driver = jeepney.AssignedDriver;
+
+            if (driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney,GameEventType.Drowsiness,currentDay))
+            {
+                float fatigueWeight = Mathf.InverseLerp(60f, 100f,
+                        driver.Fatigue
+                    );
+
+                float weight =
+                    0.5f +
+                    fatigueWeight * 2f;
+
+                candidates.Add(new EventCandidate
+                    {
+                        Jeepney = jeepney,
+                        Type = GameEventType.Drowsiness,
+                        Weight = weight
+                    }
+                );
+            }
+
+            /*
+            * MECHANICAL TROUBLE
+            */
+            float condition = jeepney.ConditionValue;
+
+            if (condition <= 40 && CanTriggerType(jeepney, GameEventType.Mechanical, currentDay))
+            {
+                float conditionWeight = Mathf.InverseLerp(40f,0f,condition);
+
+                float weight = 0.5f + conditionWeight * 2f;
+
+                candidates.Add(new EventCandidate
+                    {
+                        Jeepney = jeepney,
+                        Type = GameEventType.Mechanical,
+                        Weight = weight
+                    }
+                );
+            }
+
+            /*
+            * DRIVER ATTRITION
+            */
+            if (driver != null && driver.Fatigue >= 90 && driver.Trust <= 10 && CanTriggerType(jeepney, GameEventType.DriverAttrition, currentDay))
+            {
+                candidates.Add(new EventCandidate
+                    {
+                        Jeepney = jeepney,
+                        Type = GameEventType.DriverAttrition,
+                        Weight = 100f
+                    }
+                );
+            }
+        }
+
+        if (candidates.Count == 0)
+            return false;
+
+        EventCandidate selected = SelectWeightedCandidate(candidates);
+
+        if (selected == null)
+            return false;
+
+        gameEvent = CreateEvent(selected.Jeepney, selected.Type);
+
+        if (gameEvent == null)
+            return false;
+
+        RecordTriggeredEvent(selected.Jeepney, selected.Type, currentDay);
+
+        return true;
+    }
+
+    private EventCandidate SelectWeightedCandidate(List<EventCandidate> candidates)
+    {
+        float totalWeight = 0f;
+
+        foreach (EventCandidate candidate in candidates)
+        {
+            totalWeight += Mathf.Max(0f, candidate.Weight);
+        }
+
+        if (totalWeight <= 0f)
+            return null;
+
+        float roll = Random.value * totalWeight;
+
+        foreach (EventCandidate candidate in candidates)
+        {
+            roll -= candidate.Weight;
+
+            if (roll <= 0f)
+                return candidate;
+        }
+
+        return candidates[candidates.Count - 1];
+    }
+
+    private GameEvent CreateEvent(Jeepney jeepney, GameEventType type)
+    {
+        switch (type)
+        {
+            case GameEventType.Drowsiness:
+                return CreateDrowsinessEvent(jeepney);
+
+            case GameEventType.Mechanical:
+                return CreateMechanicalEvent(jeepney);
+
+            case GameEventType.DriverAttrition:
+                return CreateDriverResignationEvent(jeepney);
+
+            default:
+                return null;
+        }
     }
 
     private GameEvent CreateDrowsinessEvent(Jeepney jeepney)
@@ -71,6 +278,8 @@ public class EventManager
         GameEvent gameEvent = new GameEvent
         {
             Id = $"driver_drowsiness_{jeepney.Id}",
+
+            Type = GameEventType.Drowsiness,
 
             Title = "Driver Drowsiness",
 
@@ -146,6 +355,8 @@ public class EventManager
         {
             Id = $"mechanical_trouble_{jeepney.Id}",
 
+            Type = GameEventType.Mechanical,
+
             Title = "Mechanical Trouble",
 
             Description = $"{jeepney.Name} is showing signs of " + "serious mechanical trouble.",
@@ -211,6 +422,8 @@ public class EventManager
             {
                 Id = $"driver_resignation_{jeepney.Id}",
 
+                Type = GameEventType.DriverAttrition,
+                
                 Title = "Driver Resignation",
 
                 Description = severe ? $"{driver.Name} says they can no longer " + "continue under the current working conditions." : $"{driver.Name} says they need a break. Fatigue is catching up",
@@ -259,49 +472,5 @@ public class EventManager
             };
 
         return gameEvent;
-    }
-
-    private bool ShouldResign(Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return driver.Fatigue >= 90 && driver.Trust <= 10;
-    }
-
-    public bool TryGetDriverAttritionEvent(Jeepney jeepney,int currentDay,out GameEvent gameEvent)
-    {
-        gameEvent = null;
-
-        if (jeepney == null)
-            return false;
-
-        if (jeepney.IsPermanentlyLost)
-            return false;
-
-        if (jeepney.AssignedDriver == null)
-            return false;
-
-        Driver driver = jeepney.AssignedDriver;
-
-        if (driver.HasResigned)
-            return false;
-
-        if (lastTriggeredDay.TryGetValue(jeepney.Id + "_driver",out int lastDay))
-        {
-            if (lastDay == currentDay)
-                return false;
-        }
-
-        if (driver.Fatigue < 90)
-            return false;
-
-        if (driver.Trust > 10)
-            return false;
-
-        gameEvent = CreateDriverResignationEvent(jeepney);
-
-        lastTriggeredDay[jeepney.Id + "_driver"] = currentDay;
-
-        return true;
     }
 }

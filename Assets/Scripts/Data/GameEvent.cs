@@ -5,6 +5,7 @@ using System.Collections.Generic;
 public class GameEvent
 {
     public string Id;
+    public GameEventType Type;
     public string Title;
     public string Description;
 
@@ -13,4 +14,19 @@ public class GameEvent
     public Jeepney TargetJeepney;
 
     public bool IsEmergency;
+}
+
+public enum GameEventType
+{
+    Drowsiness,
+    Mechanical,
+    DriverAttrition,
+
+    // Future events
+    LTFRBCheckpoint,
+    BoundaryIssue,
+    TrafficDisruption,
+    PassengerComplaint,
+    FuelProblem,
+    DriverConcern
 }

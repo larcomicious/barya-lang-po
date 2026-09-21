@@ -43,6 +43,9 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private TMP_Text reserveText;
 
     [SerializeField] private ImpactPopupUI impactPopupUI;
+
+    [SerializeField] private SimulationEventQueue eventQueue;
+    public SimulationEventQueue EventQueue => eventQueue;
     private SimulationState simulationState;
     private GameSessionData session;
 

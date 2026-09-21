@@ -29,15 +29,20 @@ public class SimulationState : IGameState
     public int CurrentDay => currentDay;
     public int NumberOfDays => numberOfDays;
     public float DayTimer => dayTimer;
-
     public int WeeklyIncome => weeklyIncome;
-
-    public GameEvent PendingEvent => pendingEvent;
 
     private WeeklyReport weeklyReport;
     private CooperativeWeekResult cooperativeWeekResult;
 
     private readonly List<SimulationChange> weeklyChanges = new();
+
+    // event system
+    private float eventTimer;
+    private int eventsScheduledThisWeek;
+    private int eventsTargetThisWeek;
+    private int eventsScheduledToday;
+    private int dailyEventLimit;
+    private SimulationEventQueue eventQueue;
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -102,6 +107,8 @@ public class SimulationState : IGameState
         {
             CompleteCurrentDay();
         }
+
+        UpdateEventScheduler();
     }
 
     private void SetupSimulation()
@@ -119,6 +126,16 @@ public class SimulationState : IGameState
         Debug.Log($"Emergency Reserve: ₱{emergencyReserveRemaining:N0}");
 
         weeklyChanges.Clear();
+
+        eventsScheduledThisWeek = 0;
+        eventsScheduledToday = 0;
+        eventsTargetThisWeek = GetWeeklyEventTarget();
+        dailyEventLimit = GetDailyEventLimit();
+        eventTimer = GetNextEventDelay();
+
+        eventQueue = simulationUI.EventQueue;
+        eventQueue.Initialize(OnEventReady);
+        eventManager.BeginWeek(session.CurrentWeek);
     }
 
     private void StartSimulation()
@@ -173,31 +190,31 @@ public class SimulationState : IGameState
 
         simulationUI.Refresh();
 
-        CheckForReactiveEvent();
+        // CheckForReactiveEvent();
     }
 
-    private void CheckForReactiveEvent()
-    {
-        foreach (Jeepney jeepney in session.Fleet)
-        {
-            if (jeepney.IsPermanentlyLost)
-                continue;
+    // private void CheckForReactiveEvent()
+    // {
+    //     foreach (Jeepney jeepney in session.Fleet)
+    //     {
+    //         if (jeepney.IsPermanentlyLost)
+    //             continue;
 
-            // 1. Deterministic driver attrition
-            if (eventManager.TryGetDriverAttritionEvent(jeepney,currentDay,out GameEvent driverEvent))
-            {
-                TriggerEvent(driverEvent);
-                return;
-            }
+    //         // 1. Deterministic driver attrition
+    //         if (eventManager.TryGetDriverAttritionEvent(jeepney,currentDay,out GameEvent driverEvent))
+    //         {
+    //             TriggerEvent(driverEvent);
+    //             return;
+    //         }
 
-            // 2. Existing fatigue/mechanical events
-            if (eventManager.TryGetReactiveEvent(jeepney,currentDay,out GameEvent reactiveEvent))
-            {
-                TriggerEvent(reactiveEvent);
-                return;
-            }
-        }
-    }
+    //         // 2. Existing fatigue/mechanical events
+    //         if (eventManager.TryGetReactiveEvent(jeepney,currentDay,out GameEvent reactiveEvent))
+    //         {
+    //             TriggerEvent(reactiveEvent);
+    //             return;
+    //         }
+    //     }
+    // }
 
     private void TriggerEvent(GameEvent triggeredEvent)
     {
@@ -218,20 +235,42 @@ public class SimulationState : IGameState
         simulationUI.OpenEventPanel(pendingEvent);
     }
 
+    // public void ResolvePendingEvent(int choiceIndex)
+    // {
+    //     if (pendingEvent == null)
+    //         return;
+
+    //     if (choiceIndex < 0 ||
+    //         choiceIndex >= pendingEvent.Choices.Count)
+    //     {
+    //         return;
+    //     }
+
+    //     EventChoice choice = pendingEvent.Choices[choiceIndex];
+
+    //     ApplyChoice(pendingEvent, choice);
+
+    //     // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
+    //     RecordChange("EVENT", choice.Summary);
+
+    //     pendingEvent = null;
+
+    //     simulationUI.CloseEventPanel();
+
+    //     FinishDay();
+    // }
+
     public void ResolvePendingEvent(int choiceIndex)
     {
         if (pendingEvent == null)
             return;
 
-        if (choiceIndex < 0 ||
-            choiceIndex >= pendingEvent.Choices.Count)
-        {
+        if (choiceIndex < 0 || choiceIndex >= pendingEvent.Choices.Count)
             return;
-        }
 
         EventChoice choice = pendingEvent.Choices[choiceIndex];
 
-        ApplyChoice(pendingEvent, choice);
+        ApplyChoice(pendingEvent,choice);
 
         // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
         RecordChange("EVENT", choice.Summary);
@@ -240,7 +279,9 @@ public class SimulationState : IGameState
 
         simulationUI.CloseEventPanel();
 
-        FinishDay();
+        eventQueue.MarkCurrentEventResolved();
+
+        isPaused = false;
     }
 
     private void ApplyChoice(GameEvent gameEvent, EventChoice choice)
@@ -515,6 +556,8 @@ public class SimulationState : IGameState
 
         currentDay++;
 
+        eventsScheduledToday = 0;
+
         dayTimer = dayDuration;
 
         isPaused = false;
@@ -547,6 +590,138 @@ public class SimulationState : IGameState
         Debug.Log($"Ending Capital: {weeklyReport.EndingCapital}");
 
         return weeklyReport;
+    }
+    private int GetWeeklyEventTarget() // to be tweaked. not using current week num lol
+    {
+        switch (session.CurrentWeek)
+        {
+            case 1:
+                return 2;
+
+            case 2:
+                return 3;
+
+            case 3:
+                return 4;
+
+            case 4:
+                return 5;
+
+            case 5:
+                return 6;
+
+            case 6:
+                return 7;
+
+            default:
+                return 6;
+        }
+    }
+    private int GetDailyEventLimit()
+    {
+        switch (session.CurrentWeek)
+        {
+            case 1:
+            case 2:
+                return 1;
+
+            case 3:
+            case 4:
+                return 2;
+
+            case 5:
+            case 6:
+                return 3;
+
+            default:
+                return 3;
+        }
+    }
+
+    private float GetNextEventDelay()
+    {
+        if (eventsScheduledThisWeek >= eventsTargetThisWeek)
+        {
+            return float.MaxValue;
+        }
+
+        int eventsRemaining = eventsTargetThisWeek - eventsScheduledThisWeek;
+        float totalSimulationTime = dayDuration * numberOfDays;
+
+        float approximateInterval = totalSimulationTime / (eventsTargetThisWeek + 1);
+
+        float jitter = Random.Range(0.75f,1.25f);
+
+        return approximateInterval * jitter;
+    }
+
+    private void UpdateEventScheduler()
+    {
+        if (eventsScheduledThisWeek >= eventsTargetThisWeek)
+        {
+            return;
+        }
+
+        if (eventsScheduledToday >= dailyEventLimit)
+        {
+            return;
+        }
+
+        if (eventQueue.IsBusy)
+        {
+            return;
+        }
+
+        eventTimer -= Time.deltaTime;
+
+        if (eventTimer > 0f)
+            return;
+
+        TryScheduleEvent();
+    }
+
+    private void TryScheduleEvent()
+    {
+        int difficulty = gameManager.CampaignManager.GetDifficultyLevel();
+
+        if (eventManager.TryGetEvent(session.Fleet, currentDay,difficulty, out GameEvent gameEvent))
+        {
+            eventQueue.Enqueue(gameEvent);
+
+            eventsScheduledThisWeek++;
+            eventsScheduledToday++;
+
+            eventTimer = GetNextEventDelay();
+
+            simulationUI.AddTerminalMessage($"EVENT QUEUED: {gameEvent.Title}");
+        }
+        else
+        {
+            /*
+            * No eligible event right now.
+            * Retry soon rather than consuming
+            * the weekly event slot.
+            */
+            eventTimer = Mathf.Min(1.0f, dayDuration * 0.25f);
+        }
+    }
+
+    private void OnEventReady(GameEvent queuedEvent)
+    {
+        if (queuedEvent == null)
+        {
+            eventQueue.MarkCurrentEventResolved();
+            return;
+        }
+
+        pendingEvent =
+            queuedEvent;
+
+        isPaused = true;
+
+        simulationUI.AddTerminalMessage($"ALERT: {queuedEvent.Title}");
+
+        simulationUI.ShowEventNotification(queuedEvent);
     }
 
     private void EndSimulation()
