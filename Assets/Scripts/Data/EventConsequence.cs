@@ -13,4 +13,6 @@ public class EventConsequence
 
     public bool PermanentlyLoseVehicle;
     public bool DriverResigns;
+    public int RegulatoryPressureChange;
+    public int ModernizationReadinessChange;
 }

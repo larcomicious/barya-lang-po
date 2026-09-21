@@ -6,6 +6,7 @@ public class GameEvent
 {
     public string Id;
     public GameEventType Type;
+    public EventCategory Category;
     public string Title;
     public string Description;
 
@@ -22,11 +23,30 @@ public enum GameEventType
     Mechanical,
     DriverAttrition,
 
-    // Future events
     LTFRBCheckpoint,
+    RegulatoryInspection,
+    RegulatoryNotice,
+    EnforcementWarning,
+
     BoundaryIssue,
-    TrafficDisruption,
+    DriverConcern,
+    DriverRequest,
+
     PassengerComplaint,
-    FuelProblem,
-    DriverConcern
+    TrafficDisruption,
+    UnexpectedRepair,
+
+    CooperativeUpdate,
+    FinancingUpdate
+}
+
+public enum EventCategory
+{
+    Operational,
+    Driver,
+    Mechanical,
+    Regulatory,
+    Financial,
+    Cooperative,
+    Milestone
 }

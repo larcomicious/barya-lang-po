@@ -50,7 +50,7 @@ public class SimulationState : IGameState
 
         plan = session.CurrentPlan;
 
-        eventManager = new EventManager();
+        eventManager = new EventManager(session);
 
         simulationUI = gameManager.GetSimulationUI();
 
@@ -533,6 +533,54 @@ public class SimulationState : IGameState
                     "DRIVER RESIGNED"
                 );
             }
+        }
+        /*
+        * REGULATORY PRESSURE
+        */
+        if (consequence.RegulatoryPressureChange != 0)
+        {
+            session.RegulatoryPressure = 
+                Mathf.Clamp(
+                    session.RegulatoryPressure +
+                    consequence.RegulatoryPressureChange,
+                    0,
+                    100
+                );
+
+            RecordChange(
+                "REGULATORY",
+                $"Regulatory Pressure " +
+                $"{(consequence.RegulatoryPressureChange > 0 ? "+" : "")}" +
+                $"{consequence.RegulatoryPressureChange}"
+            );
+
+            simulationUI.ShowImpact(
+                consequence.RegulatoryPressureChange > 0
+                    ? $"+{consequence.RegulatoryPressureChange} REG. PRESSURE"
+                    : $"{consequence.RegulatoryPressureChange} REG. PRESSURE"
+            );
+        }
+        /*
+        * MODERNIZATION READINESS
+        */
+        if (consequence.ModernizationReadinessChange != 0)
+        {
+            session.AddModernizationReadiness(
+                consequence.ModernizationReadinessChange
+            );
+
+            RecordChange(
+                "MODERNIZATION",
+                $"Modernization Readiness " +
+                $"{(consequence.ModernizationReadinessChange > 0 ? "+" : "")}" +
+                $"{consequence.ModernizationReadinessChange}"
+            );
+
+            simulationUI.ShowImpact(
+                consequence.ModernizationReadinessChange > 0
+                    ? $"+{consequence.ModernizationReadinessChange} READINESS"
+                    : $"{consequence.ModernizationReadinessChange} READINESS"
+            );
         }
     }
 

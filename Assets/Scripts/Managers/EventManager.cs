@@ -15,6 +15,90 @@ public class EventManager
 
     private int currentWeek;
 
+    private readonly List<EventDefinition> eventDefinitions = new();
+
+    private GameSessionData session;
+
+    public EventManager(GameSessionData gameSession)
+    {
+        session = gameSession;
+
+        InitializeEventDefinitions();
+    }
+
+    private void InitializeEventDefinitions()
+    {
+        eventDefinitions.Clear();
+
+        eventDefinitions.Add(
+            new EventDefinition
+            {
+                Type = GameEventType.Drowsiness,
+                Category = EventCategory.Driver,
+
+                MinimumWeek = 1,
+                MaximumWeek = 6,
+
+                MaximumOccurrencesPerWeek = 1,
+
+                BaseWeight = 1f
+            }
+        );
+
+        eventDefinitions.Add(
+            new EventDefinition
+            {
+                Type = GameEventType.Mechanical,
+                Category = EventCategory.Mechanical,
+
+                MinimumWeek = 1,
+                MaximumWeek = 6,
+
+                MaximumOccurrencesPerWeek = 2,
+
+                BaseWeight = 1f
+            }
+        );
+
+        eventDefinitions.Add(
+            new EventDefinition
+            {
+                Type = GameEventType.LTFRBCheckpoint,
+                Category = EventCategory.Regulatory,
+
+                MinimumWeek = 2,
+                MaximumWeek = 6,
+
+                MinimumRegulatoryPressure = 10,
+
+                IndependentOnly = true,
+
+                MaximumOccurrencesPerWeek = 2,
+
+                BaseWeight = 1.5f
+            }
+        );
+        // eventDefinitions.Add(
+        //     new EventDefinition
+        //     {
+        //         Type = GameEventType.LTFRBCheckpoint,
+        //         Category = EventCategory.Regulatory,
+
+        //         MinimumWeek = 2,
+        //         MaximumWeek = 6,
+
+        //         MinimumRegulatoryPressure = 10,
+
+        //         IndependentOnly = true,
+
+        //         Guaranteed = false,
+
+        //         MaximumOccurrencesPerWeek = 1,
+
+        //         BaseWeight = 1.5f
+        //     }
+        // );
+    }
     public void BeginWeek(int week)
     {
         currentWeek = week;
@@ -139,6 +223,85 @@ public class EventManager
         return true;
     }
 
+    private bool IsDefinitionEligible(EventDefinition definition)
+    {
+        if (session.CurrentWeek < definition.MinimumWeek)
+        {
+            return false;
+        }
+
+        if (session.CurrentWeek > definition.MaximumWeek)
+        {
+            return false;
+        }
+
+        if (session.RegulatoryPressure <definition.MinimumRegulatoryPressure)
+        {
+            return false;
+        }
+
+        if (session.RegulatoryPressure > definition.MaximumRegulatoryPressure)
+        {
+            return false;
+        }
+
+        if (definition.IndependentOnly && session.ConsolidationStatus != ConsolidationStatus.Independent)
+        {
+            return false;
+        }
+
+        if (definition.CooperativeOnly && session.ConsolidationStatus != ConsolidationStatus.CooperativeMember)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private float GetWeight(EventDefinition definition) // for regulatory events
+    {
+        float weight = definition.BaseWeight;
+
+        if (definition.Category == EventCategory.Regulatory)
+        {
+            float pressureFactor =
+                Mathf.Lerp(
+                    1f,
+                    3f,
+                    session.RegulatoryPressure / 100f
+                );
+
+            weight *= pressureFactor;
+        }
+
+        return weight;
+    }
+    // approx:
+    // Pressure 0
+    // → normal regulatory weight
+    // Pressure 50
+    // → ~2× regulatory weight
+    // Pressure 100
+    // → ~3× regulatory weight
+
+//     Independent
+    //     ↓
+    // Regulatory Pressure rises
+    //     ↓
+    // Regulatory events become more likely
+    //     ↓
+    // Regulatory events can further increase pressure
+    //     ↓
+    // More enforcement pressure
+
+    // Cooperative
+    //     ↓
+    // Lower regulatory pressure growth
+    //     ↓
+    // Lower regulatory event weighting
+    //     ↓
+    // More access to modernization-related events
+
     public bool TryGetEvent(List<Jeepney> fleet,int currentDay,int difficultyLevel,out GameEvent gameEvent)
     {
         gameEvent = null;
@@ -255,6 +418,10 @@ public class EventManager
         return candidates[candidates.Count - 1];
     }
 
+    // 1. Add event type
+    // 2. Add definition
+    // 3. Write CreateXEvent()
+    // 4. Add one factory switch case
     private GameEvent CreateEvent(Jeepney jeepney, GameEventType type)
     {
         switch (type)
@@ -267,6 +434,9 @@ public class EventManager
 
             case GameEventType.DriverAttrition:
                 return CreateDriverResignationEvent(jeepney);
+            
+            case GameEventType.LTFRBCheckpoint:
+                return CreateLTFRBCheckpointEvent(jeepney);
 
             default:
                 return null;
@@ -473,4 +643,153 @@ public class EventManager
 
         return gameEvent;
     }
+
+    private GameEvent CreateLTFRBCheckpointEvent(Jeepney jeepney)
+    {
+        Driver driver = jeepney.AssignedDriver;
+
+        return new GameEvent
+        {
+            Id = $"ltfrb_checkpoint_{jeepney.Id}",
+
+            Type = GameEventType.LTFRBCheckpoint,
+
+            Title = "LTFRB Checkpoint",
+
+            Description =
+                $"An LTFRB checkpoint is being conducted along the route. " +
+                $"{jeepney.Name}, operated by {driver.Name}, has been flagged for inspection.",
+
+            TargetJeepney = jeepney,
+
+            IsEmergency = false,
+
+            Choices = new List<EventChoice>
+            {
+                new EventChoice
+                {
+                    Text = "Present the Vehicle",
+
+                    Summary =
+                        $"{jeepney.Name} was presented for inspection.",
+
+                    Consequences = new List<EventConsequence>
+                    {
+                        new EventConsequence
+                        {
+                            CapitalChange = -500,
+                            FatigueChange = 5,
+                            RegulatoryPressureChange = -2
+                        }
+                    }
+                },
+
+                new EventChoice
+                {
+                    Text = "Dispute the Inspection",
+
+                    Summary =
+                        $"{driver.Name} disputed the checkpoint inspection.",
+
+                    Consequences = new List<EventConsequence>
+                    {
+                        new EventConsequence
+                        {
+                            CapitalChange = -100,
+                            TrustChange = -5,
+                            RegulatoryPressureChange = 5
+                        }
+                    }
+                }
+            }
+        };
+    }
+
+    // template
+    private GameEvent CreateYOUR_EVENT_NAME(Jeepney jeepney)
+    {
+        Driver driver = jeepney.AssignedDriver;
+
+        return new GameEvent
+        {
+            Id = $"your_event_id_{jeepney.Id}",
+
+            Type = GameEventType.Mechanical,
+
+            Title = "YOUR EVENT TITLE",
+
+            Description =
+                $"YOUR EVENT DESCRIPTION",
+
+            TargetJeepney = jeepney,
+
+            IsEmergency = false,
+
+            Choices = new List<EventChoice>
+            {
+                new EventChoice
+                {
+                    Text = "CHOICE ONE",
+
+                    Summary =
+                        "WHAT HAPPENED AFTER CHOICE ONE.",
+
+                    Consequences = new List<EventConsequence>
+                    {
+                        new EventConsequence
+                        {
+                            CapitalChange = 0,
+                            TrustChange = 0,
+                            FatigueChange = 0,
+                            ConditionChange = 0,
+                            RegulatoryPressureChange = 0,
+                            ModernizationReadinessChange = 0
+                        }
+                    }
+                },
+
+                new EventChoice
+                {
+                    Text = "CHOICE TWO",
+
+                    Summary =
+                        "WHAT HAPPENED AFTER CHOICE TWO.",
+
+                    Consequences = new List<EventConsequence>
+                    {
+                        new EventConsequence
+                        {
+                            CapitalChange = 0,
+                            TrustChange = 0,
+                            FatigueChange = 0,
+                            ConditionChange = 0,
+                            RegulatoryPressureChange = 0,
+                            ModernizationReadinessChange = 0
+                        }
+                    }
+                }
+            }
+        };
+    }
+}
+
+public class EventDefinition
+{
+    public GameEventType Type;
+    public EventCategory Category;
+
+    public int MinimumWeek;
+    public int MaximumWeek;
+
+    public int MinimumRegulatoryPressure;
+    public int MaximumRegulatoryPressure;
+
+    public bool IndependentOnly;
+    public bool CooperativeOnly;
+
+    public bool Guaranteed;
+    
+    public int MaximumOccurrencesPerWeek;
+
+    public float BaseWeight;
 }
