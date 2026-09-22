@@ -94,13 +94,13 @@ public class DriverProfileUI : MonoBehaviour
         driverNameText.text = driver.Name;
         jeepneyNameText.text = selectedJeepney.Name;
 
-        trustText.text = $"TRUST  {driver.Trust}";
+        trustText.text = $"TRUST:  {driver.Trust}";
 
         // Fatigue is not implemented yet, so temporarily display 0.
         // replace this when Driver gets its Fatigue property.
-        fatigueText.text = "FATIGUE  0";
+        fatigueText.text = "FATIGUE:  0";
 
-        conditionText.text = $"CONDITION  {selectedJeepney.Condition}";
+        conditionText.text = $"CONDITION:  {selectedJeepney.Condition}";
 
         UpdateAgreementSelection(jeepneyPlan.Agreement);
     }

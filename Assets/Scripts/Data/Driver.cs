@@ -20,7 +20,7 @@ public class Driver
     public Driver(string name)
     {
         Name = name;
-        Trust = 15;
+        Trust = 50;
         Agreement = DriverAgreement.Balanced;
         Fatigue = 0;
         IsAvailable = true;
