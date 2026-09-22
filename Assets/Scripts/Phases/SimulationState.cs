@@ -180,12 +180,16 @@ public class SimulationState : IGameState
             if (jeepney.AssignedDriver.HasResigned)
                 continue;
 
-            int income = jeepney.SimulateDailyOperation();
+            int boundaryRemittance = jeepney.SimulateDailyOperation();
 
-            session.Capital += income;
-            weeklyIncome += income;
+            session.Capital += boundaryRemittance;
+            weeklyIncome += boundaryRemittance;
 
-            simulationUI.AddTerminalMessage($"{jeepney.AssignedDriver.Name}: " + $"{jeepney.Name} earned ₱{income:N0}");
+            simulationUI.AddTerminalMessage(
+                $"{jeepney.AssignedDriver.Name}: " + 
+                $"{jeepney.Name} collected ₱{jeepney.LastDailyGrossEarnings:N0}. " +
+                $"Boundary: ₱{jeepney.DailyBoundary:N0}. " +
+                $"Operator received ₱{boundaryRemittance:N0}.");
         }
 
         simulationUI.Refresh();

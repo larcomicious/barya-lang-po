@@ -36,6 +36,15 @@ public class Jeepney
     public int CurrentEarnings;
     public int LastDailyIncome { get; private set; }
 
+
+    public int DailyBoundary { get; private set; } = 500;
+
+    public int LastDailyGrossEarnings { get; private set; }
+    public int LastDailyBoundaryRemittance { get; private set; }
+    public int LastDailyDriverSurplus { get; private set; }
+    public int LastDailyBoundaryShortfall { get; private set; }
+    public bool LastDailyBoundaryMet { get; private set; }
+
     public bool IsPermanentlyLost { get; private set; }
 
     public PermanentLossReason PermanentLossReason { get; private set; }
@@ -186,18 +195,28 @@ public class Jeepney
 
         CurrentEarnings = Mathf.RoundToInt(CurrentEarnings * incomeMultiplier);
 
+        LastDailyGrossEarnings = Mathf.Max(0, CurrentEarnings);
+
+        LastDailyBoundaryMet = LastDailyGrossEarnings >= DailyBoundary;
+
+        LastDailyBoundaryRemittance = Mathf.Min(LastDailyGrossEarnings, DailyBoundary);
+
+        LastDailyDriverSurplus = Mathf.Max(0, LastDailyGrossEarnings - DailyBoundary);
+
+        LastDailyBoundaryShortfall = Mathf.Max(0, DailyBoundary - LastDailyGrossEarnings);
+
         int fatigue = SimulationBalance.GetDailyFatigue(AssignedDriver.Agreement);
 
         AssignedDriver.AddFatigue(fatigue);
 
         DegradeJeep(driverWearMultiplier);
 
-        int earnings = CurrentEarnings;
-        LastDailyIncome = earnings;
+        // int earnings = CurrentEarnings;
+        LastDailyIncome = CurrentEarnings;
 
         PayOutEarnings();
 
-        return earnings;
+        return LastDailyBoundaryRemittance;
     }
 
     public bool IsOperational()

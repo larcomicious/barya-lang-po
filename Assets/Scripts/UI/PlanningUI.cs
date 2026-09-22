@@ -152,6 +152,7 @@ public class PlanningUI : MonoBehaviour
         fleetPage.SetActive(true);
         financesPage.SetActive(false);
         intelligencePage.SetActive(false);
+        modernizationPage.SetActive(false);
         reviewPage.SetActive(false);
     }
 
