@@ -171,8 +171,7 @@ public class EndingUI : MonoBehaviour
             if (jeepney == null)
                 continue;
 
-            if (jeepney.ConditionValue > 0 &&
-                jeepney.AssignedDriver != null)
+            if (jeepney.IsOperational())
             {
                 count++;
             }

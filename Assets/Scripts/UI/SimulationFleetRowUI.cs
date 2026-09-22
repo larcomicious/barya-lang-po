@@ -9,6 +9,7 @@ public class SimulationFleetRowUI : MonoBehaviour
     [SerializeField] private TMP_Text agreementText;
     [SerializeField] private TMP_Text conditionText;
     [SerializeField] private TMP_Text fatigueText;
+    [SerializeField] private TMP_Text trustText;
     [SerializeField] private TMP_Text earningsText;
     [SerializeField] private TMP_Text routeStatusText;
 
@@ -34,17 +35,19 @@ public class SimulationFleetRowUI : MonoBehaviour
             agreementText.text = GetAgreementName(jeepney.AssignedDriver.Agreement);
 
             fatigueText.text = $"FATIGUE {jeepney.AssignedDriver.Fatigue}";
+
+            trustText.text = $"TRUST {jeepney.AssignedDriver.Trust}";
         }
 
         conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
 
         earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
-        if (!jeepney.IsAvailable)
+        if (!jeepney.IsAvailable || jeepney.IsPermanentlyLost || jeepney.AssignedDriver.HasResigned)
         {
             routeStatusText.text = jeepney.UnavailableReason.ToUpperInvariant();
             earningsText.text = "—";
-            conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
+            // conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
             fatigueText.text = "NO OPERATION";
 
             if (routeProgressBar != null)
@@ -54,21 +57,6 @@ public class SimulationFleetRowUI : MonoBehaviour
         }
 
         routeStatusText.text = "EN ROUTE";
-
-        if (jeepney.IsPermanentlyLost)
-        {
-            routeStatusText.text = "UNIT LOST";
-
-            earningsText.text = "—";
-
-            conditionText.text = "CONDITION —";
-
-            fatigueText.text = "NO DRIVER";
-
-            if (routeProgressBar != null)
-                routeProgressBar.value = 0f;
-            return;
-        }
     }
 
     public void SetProgress(float progress)

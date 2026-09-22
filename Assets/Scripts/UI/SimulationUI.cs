@@ -157,11 +157,11 @@ public class SimulationUI : MonoBehaviour
 
         if (gameEvent.TargetJeepney != null)
         {
-            eventTargetText.text = $"{gameEvent.TargetJeepney.Name} — " + $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
+            eventTargetText.text = $"{gameEvent.TargetJeepney.Name} - " + $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
         }
         else
         {
-            eventTargetText.text = "FLEET";
+            eventTargetText.text = "";
         }
 
         ClearChoiceButtons();

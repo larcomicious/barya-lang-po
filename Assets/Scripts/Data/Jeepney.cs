@@ -166,6 +166,27 @@ public class Jeepney
         float wear = UnityEngine.Random.Range(1f, 5f) * ConditionWearMultiplier * additionalWearMultiplier;
 
         ChangeConditionBy(-wear);
+
+        if (ConditionValue <= 0f)
+        {
+            PermanentlyLose(PermanentLossReason.Mechanical);
+        }
+    }
+
+    public void FatigueDriver()
+    {
+        if (AssignedDriver == null)
+            return;
+
+        int fatigue = SimulationBalance.GetDailyFatigue(AssignedDriver.Agreement);
+
+        AssignedDriver.AddFatigue(fatigue);
+
+        // if (AssignedDriver.Fatigue >= 100)
+        // {
+        //     AssignedDriver.Resign();
+        //     PermanentlyLose(PermanentLossReason.Driver);
+        // }
     }
 
     // for events
@@ -202,9 +223,7 @@ public class Jeepney
 
         LastDailyBoundaryShortfall = Mathf.Max(0, DailyBoundary - LastDailyGrossEarnings);
 
-        int fatigue = SimulationBalance.GetDailyFatigue(AssignedDriver.Agreement);
-
-        AssignedDriver.AddFatigue(fatigue);
+        FatigueDriver();
 
         DegradeJeep(driverWearMultiplier);
 

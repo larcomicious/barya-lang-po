@@ -96,9 +96,7 @@ public class DriverProfileUI : MonoBehaviour
 
         trustText.text = $"TRUST:  {driver.Trust}";
 
-        // Fatigue is not implemented yet, so temporarily display 0.
-        // replace this when Driver gets its Fatigue property.
-        fatigueText.text = "FATIGUE:  0";
+        fatigueText.text = $"FATIGUE:  {driver.Fatigue}";
 
         conditionText.text = $"CONDITION:  {selectedJeepney.Condition}";
 

@@ -138,8 +138,9 @@ public class SettlementState : IGameState
             if (jeepney.AssignedDriver == null)
                 continue;
 
-            jeepney.AssignedDriver.ResetFatigue();
-            jeepney.AssignedDriver.AddFatigue(20);
+            int currentFatigue = jeepney.AssignedDriver.Fatigue;
+            int recoveryAmount = Mathf.RoundToInt(currentFatigue * 0.3f);
+            jeepney.AssignedDriver.ReduceFatigue(recoveryAmount);
         }
     }
 

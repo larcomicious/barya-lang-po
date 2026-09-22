@@ -1,16 +1,81 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class IntelligenceUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Readiness")]
+    [SerializeField] private Slider readinessBar;
+    [SerializeField] private TMP_Text readinessValueText;
+    [SerializeField] private TMP_Text readinessStatusText;
+
+    [Header("Regulatory Pressure")]
+    [SerializeField] private Slider pressureBar;
+    [SerializeField] private TMP_Text pressureValueText;
+
+    [Header("Consolidation")]
+    [SerializeField] private TMP_Text consolidationStatusText;
+
+    [Header("Financing")]
+    [SerializeField] private TMP_Text financingStatusText;
+    [SerializeField] private TMP_Text debtText;
+
+    private GameSessionData session;
+
+    public void Initialize(GameSessionData gameSession)
     {
-        
+        session = gameSession;
+        Refresh();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Refresh()
     {
-        
+        if (session == null)
+            return;
+
+        readinessBar.value =
+            session.ModernizationReadiness;
+
+        readinessValueText.text =
+            $"{session.ModernizationReadiness}/100";
+
+        readinessStatusText.text =
+            GetReadinessLabel(
+                session.ModernizationReadiness
+            );
+
+        pressureBar.value =
+            session.RegulatoryPressure;
+
+        pressureValueText.text =
+            $"{session.RegulatoryPressure}/100";
+
+        consolidationStatusText.text =
+            session.ConsolidationStatus ==
+            ConsolidationStatus.CooperativeMember
+                ? "COOPERATIVE MEMBER"
+                : "INDEPENDENT";
+
+        financingStatusText.text =
+            session.HasCooperativeFinancing
+                ? "ACTIVE"
+                : "NONE";
+
+        debtText.text =
+            $"₱{session.CooperativeDebt:N0}";
+    }
+
+    private string GetReadinessLabel(int value)
+    {
+        if (value >= 75)
+            return "READY";
+
+        if (value >= 50)
+            return "PREPARING";
+
+        if (value >= 25)
+            return "ORGANIZING";
+
+        return "NOT STARTED";
     }
 }
