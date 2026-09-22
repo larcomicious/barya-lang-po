@@ -1,6 +1,11 @@
 public static class SimulationBalance // prototype class for testing values
 {
-    public static int GetBaseDailyIncome()
+    public static int GetBaseDailyIncome() // before boundary
+    {
+        return 700;
+    }
+
+    public static int GetBaseDailyBoundary()
     {
         return 500;
     }

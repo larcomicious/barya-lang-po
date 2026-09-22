@@ -651,19 +651,19 @@ public class SimulationState : IGameState
                 return 2;
 
             case 2:
-                return 3;
-
-            case 3:
                 return 4;
 
-            case 4:
-                return 5;
-
-            case 5:
+            case 3:
                 return 6;
 
+            case 4:
+                return 8;
+
+            case 5:
+                return 10;
+
             case 6:
-                return 7;
+                return 12;
 
             default:
                 return 6;
@@ -697,7 +697,7 @@ public class SimulationState : IGameState
             return float.MaxValue;
         }
 
-        int eventsRemaining = eventsTargetThisWeek - eventsScheduledThisWeek;
+        // int eventsRemaining = eventsTargetThisWeek - eventsScheduledThisWeek;
         float totalSimulationTime = dayDuration * numberOfDays;
 
         float approximateInterval = totalSimulationTime / (eventsTargetThisWeek + 1);
@@ -736,7 +736,7 @@ public class SimulationState : IGameState
     {
         int difficulty = gameManager.CampaignManager.GetDifficultyLevel();
 
-        if (eventManager.TryGetEvent(session.Fleet, currentDay,difficulty, out GameEvent gameEvent))
+        if (eventManager.TryGetEvent(session.Fleet, currentDay, difficulty, out GameEvent gameEvent))
         {
             eventQueue.Enqueue(gameEvent);
 

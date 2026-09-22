@@ -37,10 +37,6 @@ public class ImpactPopupUI : MonoBehaviour
 
         messageQueue.Enqueue(message);
 
-        Debug.Log(
-            $"[ImpactPopup] Queued: {message} | " +
-            $"Queue Count: {messageQueue.Count}"
-        );
 
         if (queueRoutine == null)
         {
@@ -51,19 +47,9 @@ public class ImpactPopupUI : MonoBehaviour
 
     private IEnumerator ProcessQueue()
     {
-        Debug.Log(
-            $"[ImpactPopup] ProcessQueue START | " +
-            $"Queue Count: {messageQueue.Count}"
-        );
-
         while (messageQueue.Count > 0)
         {
             string message = messageQueue.Dequeue();
-
-            Debug.Log(
-                $"[ImpactPopup] Playing: {message} | " +
-                $"Remaining: {messageQueue.Count}"
-            );
 
             yield return PlayPopup(message);
         }
@@ -77,10 +63,6 @@ public class ImpactPopupUI : MonoBehaviour
 
     private IEnumerator PlayPopup(string message)
     {
-        Debug.Log(
-            $"[ImpactPopup] PlayPopup START: {message}"
-        );
-
         root.SetActive(true);
 
         messageText.text = message;
@@ -119,12 +101,7 @@ public class ImpactPopupUI : MonoBehaviour
             yield return null;
         }
 
-        Debug.Log(
-            $"[ImpactPopup] PlayPopup END: {message}"
-        );
 
-        // Only hide this popup.
-        // DO NOT clear the queue.
         HideVisualImmediate();
     }
 
@@ -149,9 +126,6 @@ public class ImpactPopupUI : MonoBehaviour
 
     public void HideImmediate()
     {
-        // This method is for externally cancelling
-        // the entire popup system.
-
         if (queueRoutine != null)
         {
             StopCoroutine(queueRoutine);

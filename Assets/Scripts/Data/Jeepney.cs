@@ -37,7 +37,7 @@ public class Jeepney
     public int LastDailyIncome { get; private set; }
 
 
-    public int DailyBoundary { get; private set; } = 500;
+    public int DailyBoundary { get; private set; }
 
     public int LastDailyGrossEarnings { get; private set; }
     public int LastDailyBoundaryRemittance { get; private set; }
@@ -69,6 +69,8 @@ public class Jeepney
         this.name = name;
 
         SetMaintenanceTier(MaintenanceTier.Standard);
+
+        DailyBoundary = SimulationBalance.GetBaseDailyBoundary();
 
         EarningsChance = 1.0f;
 
@@ -142,14 +144,9 @@ public class Jeepney
         }
     }
 
-    public void GenerateIncome()
+    public int GenerateIncome()
     {
-        float randomFactor = UnityEngine.Random.Range(0, 10);
-
-        if (randomFactor/10.0f <= EarningsChance)
-        {
-            CurrentEarnings += SimulationBalance.GetBaseDailyIncome() + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax);
-        }
+        return SimulationBalance.GetBaseDailyIncome() + UnityEngine.Random.Range(EarningsVarianceMin, EarningsVarianceMax);
     }
 
     public int PayOutEarnings()
@@ -191,7 +188,7 @@ public class Jeepney
 
         float driverWearMultiplier = SimulationBalance.GetDriverWearMultiplier(AssignedDriver.Agreement);
 
-        GenerateIncome();
+        CurrentEarnings = GenerateIncome();
 
         CurrentEarnings = Mathf.RoundToInt(CurrentEarnings * incomeMultiplier);
 

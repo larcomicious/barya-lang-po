@@ -22,24 +22,26 @@ public enum GameEventType
     Drowsiness,
     Mechanical,
     DriverAttrition,
-
     LTFRBCheckpoint,
-    RegulatoryInspection,
-    RegulatoryNotice,
-    EnforcementWarning,
 
-    BoundaryIssue,
-    DriverConcern,
     DriverRequest,
+    DriverConcern,
+
+    EngineRoughness,
+    BrakeConcern,
+
+    RegulatoryInspection,
+    EnforcementWarning,
 
     PassengerComplaint,
     TrafficDisruption,
-    UnexpectedRepair,
 
-    CooperativeUpdate,
-    FinancingUpdate
+    CooperativeMeeting,
+    CooperativeDispatchUpdate,
+
+    ModernizationNotice,
+    ConsolidationFollowUp
 }
-
 public enum EventCategory
 {
     Operational,

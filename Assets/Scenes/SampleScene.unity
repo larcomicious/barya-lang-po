@@ -15035,9 +15035,9 @@ MonoBehaviour:
   popupTransform: {fileID: 836752754}
   canvasGroup: {fileID: 836752756}
   messageText: {fileID: 520677759}
-  displayDuration: 0.5
-  moveDistance: 30
-  fadeDuration: 0.3
+  displayDuration: 1
+  moveDistance: 60
+  fadeDuration: 0.5
 --- !u!1 &1302849861
 GameObject:
   m_ObjectHideFlags: 0
