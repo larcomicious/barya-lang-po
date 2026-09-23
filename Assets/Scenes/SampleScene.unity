@@ -1520,6 +1520,10 @@ PrefabInstance:
       value: This is da terminal
       objectReference: {fileID: 0}
     - target: {fileID: 4991104354146735109, guid: ef9160992d50bba4aa2815e0c2248e76, type: 3}
+      propertyPath: m_margin.w
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4991104354146735109, guid: ef9160992d50bba4aa2815e0c2248e76, type: 3}
       propertyPath: m_margin.x
       value: 8.25
       objectReference: {fileID: 0}
@@ -18407,7 +18411,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 653857549}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.99999416
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:

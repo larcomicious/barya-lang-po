@@ -4,38 +4,32 @@ public class CooperativeManager
 {
     private readonly GameSessionData session;
 
-    // Prototype balancing values.
-    // These are intentionally easy to tune later.
     public const int JoiningReadinessGain = 25;
     public const int JoiningPressureReduction = 10;
-
-    public const int WeeklyDues = 250;
-    public const int WeeklyReadinessGain = 5;
-
-    public const int FinancingDebtAmount = 3000;
-    public const int FinancingReadinessGain = 20;
-    public const int WeeklyFinancingPayment = 1000;
 
     public CooperativeManager(GameSessionData gameSession)
     {
         session = gameSession;
     }
 
-    public bool IsMember =>
-        session.ConsolidationStatus ==
-        ConsolidationStatus.CooperativeMember;
+    public bool IsMember => session.ConsolidationStatus == ConsolidationStatus.CooperativeMember;
 
     public void JoinCooperative()
     {
         if (IsMember)
             return;
 
-        session.ConsolidationStatus =
+        session.ConsolidationStatus = 
             ConsolidationStatus.CooperativeMember;
 
         session.IsCooperativeMember = true;
 
         session.ConsolidationDecisionMade = true;
+
+        // Begin the ₱20,000 cooperative share commitment.
+        session.CooperativeSharePaid = 0;
+        session.CooperativeDebt =
+            GameSessionData.CooperativeShareRequirement;
 
         session.AddModernizationReadiness(
             JoiningReadinessGain
@@ -61,43 +55,11 @@ public class CooperativeManager
 
         session.ConsolidationDecisionMade = true;
 
-        // Short-term choice, but it exposes
-        // the operation to additional pressure.
         session.RegulatoryPressure =
             Math.Min(
                 100,
                 session.RegulatoryPressure + 10
             );
-    }
-
-    public bool CanAcceptFinancing()
-    {
-        return IsMember &&
-               !session.HasCooperativeFinancing &&
-               !session.CooperativeFinancingDecisionMade;
-    }
-
-    public void AcceptFinancing()
-    {
-        if (!CanAcceptFinancing())
-            return;
-
-        session.HasCooperativeFinancing = true;
-        session.CooperativeDebt = FinancingDebtAmount;
-
-        session.CooperativeFinancingDecisionMade = true;
-
-        session.AddModernizationReadiness(
-            FinancingReadinessGain
-        );
-    }
-
-    public void DeclineFinancing()
-    {
-        if (!CanAcceptFinancing())
-            return;
-
-        session.CooperativeFinancingDecisionMade = true;
     }
 
     public CooperativeWeekResult ProcessWeekEnd()
@@ -111,64 +73,74 @@ public class CooperativeManager
         // Cooperative participation gradually advances
         // modernization readiness.
         session.AddModernizationReadiness(
-            WeeklyReadinessGain
+            GameSessionData.CooperativeWeeklyReadinessGain
         );
 
         result.ReadinessChange =
-            WeeklyReadinessGain;
+            GameSessionData.CooperativeWeeklyReadinessGain;
 
-        // Weekly cooperative dues.
-        session.Capital -= WeeklyDues;
+        int weeklyDues =
+            GameSessionData.CooperativeWeeklyDues;
 
-        result.DuesPaid = WeeklyDues;
+        int sharePayment =
+            Math.Min(
+                GameSessionData.CooperativeWeeklySharePayment,
+                session.CooperativeDebt
+            );
 
-        // Financing obligation.
-        if (session.HasCooperativeFinancing)
+        int totalRequired =
+            weeklyDues + sharePayment;
+
+        /*
+         * Cooperative settlement is treated as a single
+         * weekly obligation. The player must have enough
+         * capital for both dues and the share contribution.
+         *
+         * If they cannot afford it, the cooperative
+         * financial obligation fails.
+         */
+        if (session.Capital < totalRequired)
         {
-            if (session.Capital <
-                WeeklyFinancingPayment)
-            {
-                session.HasCooperativeDebtFailure = true;
+            session.HasCooperativeDebtFailure = true;
 
-                result.FinancingPayment = 0;
-                result.FinancingDefaulted = true;
+            result.DuesPaid = 0;
+            result.SharePayment = 0;
+            result.FinancingDefaulted = true;
 
-                result.Summary =
-                    "The cooperative financing payment " +
-                    "could not be met.";
-            }
-            else
-            {
-                session.Capital -=
-                    WeeklyFinancingPayment;
+            result.Summary =
+                $"The cooperative obligations of " +
+                $"₱{totalRequired:N0} could not be met.";
 
-                session.CooperativeDebt -=
-                    WeeklyFinancingPayment;
+            return result;
+        }
 
-                result.FinancingPayment =
-                    WeeklyFinancingPayment;
+        // Pay weekly cooperative dues.
+        session.Capital -= weeklyDues;
+        result.DuesPaid = weeklyDues;
 
-                if (session.CooperativeDebt <= 0)
-                {
-                    session.CooperativeDebt = 0;
-                    session.HasCooperativeFinancing = false;
+        // Pay weekly share contribution.
+        session.Capital -= sharePayment;
 
-                    result.Summary =
-                        "The cooperative financing " +
-                        "obligation was fully paid.";
-                }
-                else
-                {
-                    result.Summary =
-                        "Cooperative dues and financing " +
-                        "obligations were paid.";
-                }
-            }
+        session.CooperativeSharePaid += sharePayment;
+        session.CooperativeDebt -= sharePayment;
+
+        result.SharePayment = sharePayment;
+
+        if (session.CooperativeDebt <= 0)
+        {
+            session.CooperativeDebt = 0;
+            session.CooperativeSharePaid =
+                GameSessionData.CooperativeShareRequirement;
+
+            result.Summary =
+                "Cooperative dues were paid and the " +
+                "₱20,000 share commitment was completed.";
         }
         else
         {
             result.Summary =
-                "Cooperative dues were paid.";
+                $"Cooperative dues and ₱{sharePayment:N0} " +
+                "share contribution were paid.";
         }
 
         return result;
@@ -178,7 +150,7 @@ public class CooperativeManager
 public class CooperativeWeekResult
 {
     public int DuesPaid;
-    public int FinancingPayment;
+    public int SharePayment;
 
     public int ReadinessChange;
 
@@ -187,5 +159,5 @@ public class CooperativeWeekResult
     public string Summary;
 
     public int TotalExpenses =>
-        DuesPaid + FinancingPayment;
+        DuesPaid + SharePayment;
 }

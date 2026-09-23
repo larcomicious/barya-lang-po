@@ -178,9 +178,9 @@ public class PlanningState: IGameState
                 ShowWeek3ConsolidationDecision();
                 break;
 
-            case 4:
-                ShowWeek4FinancingDecision();
-                break;
+            // case 4:
+            //     ShowWeek4FinancingDecision();
+            //     break;
         }
     }
 
@@ -191,19 +191,15 @@ public class PlanningState: IGameState
 
         planningUI.ShowDecision(
             "CONSOLIDATION DECISION",
-
             "A cooperative pathway is now available.\n\n" +
-
-            "Joining can improve your readiness for " +
-            "modernization, reduce regulatory exposure, " +
-            "and give your operation access to collective " +
-            "financing pathways.\n\n" +
-
-            "However, membership introduces recurring " +
-            "dues and collective financial obligations.\n\n" +
-
-            "Remaining independent preserves short-term " +
-            "autonomy, but increases regulatory exposure.",
+            "Joining improves your readiness for modernization, reduces regulatory pressure, " +
+            "and gives your operation access to the cooperative pathway.\n\n" +
+            "However, consolidation creates a ₱20,000 cooperative share commitment.\n\n" +
+            "For this operation, ₱5,000 will be deducted from your capital at the end of " +
+            "each week from Week 3 through Week 6, plus ₱250 in weekly cooperative dues.\n\n" +
+            "You must maintain enough capital to meet these obligations.\n\n" +
+            "Remaining independent preserves short-term financial flexibility, " +
+            "but increases regulatory exposure.",
 
             "BEGIN CONSOLIDATION",
             OnJoinCooperative,
@@ -217,24 +213,20 @@ public class PlanningState: IGameState
     {
         gameManager.CooperativeManager.JoinCooperative();
 
-        planningUI.Refresh();
-
         planningUI.ShowInformation(
             "CONSOLIDATION BEGUN",
-            "You have chosen to begin the cooperative " +
-            "consolidation pathway.\n\n" +
-
-            "Modernization readiness has increased, " +
-            "and regulatory pressure has been reduced.\n\n" +
-
-            "The operation will now take on cooperative " +
-            "dues and collective obligations.",
-
-            "CONTINUE",
+            "Your operation has entered the cooperative pathway.\n\n" +
+            "Share commitment: ₱20,000\n" +
+            "Weekly share contribution: ₱5,000\n" +
+            "Weekly cooperative dues: ₱250\n\n" +
+            "The ₱5,000 share contribution will be deducted " +
+            "at the end of Weeks 3, 4, 5, and 6.\n\n" +
+            "Failure to meet the cooperative financial obligation " +
+            "will result in the Buried in Debt outcome.",
+            "UNDERSTOOD",
             planningUI.HideCampaignDecision
         );
     }
-
     private void OnRemainIndependent()
     {
         gameManager.CooperativeManager.RemainIndependent();
@@ -270,74 +262,88 @@ public class PlanningState: IGameState
         );
     }
 
-    private void ShowWeek4FinancingDecision()
-    {
-        if (session.ConsolidationStatus !=
-            ConsolidationStatus.CooperativeMember)
-        {
-            return;
-        }
+    // private void ShowWeek4FinancingDecision()
+    // {
+    //     if (session.ConsolidationStatus !=
+    //         ConsolidationStatus.CooperativeMember)
+    //     {
+    //         return;
+    //     }
 
-        if (!gameManager.CooperativeManager.CanAcceptFinancing())
-            return;
+    //     if (!gameManager.CooperativeManager.CanAcceptFinancing())
+    //         return;
 
-        planningUI.ShowDecision(
-            "COOPERATIVE FINANCING PATH",
+    //     planningUI.ShowDecision(
+    //         "COOPERATIVE SHARE FINANCING",
 
-            "Your cooperative provides access to a " +
-            "collective financing pathway tied to " +
-            "modernization preparation.\n\n" +
+    //         "Your cooperative share requires a " +
+    //         "₱20,000 financial commitment.\n\n" +
 
-            "Accepting increases modernization readiness, " +
-            "but creates a recurring financial obligation.\n\n" +
+    //         "The cooperative provides a financing " +
+    //         "pathway that allows you to manage this " +
+    //         "commitment while continuing to operate " +
+    //         "your traditional fleet.\n\n" +
 
-            "Declining keeps your current finances flexible " +
-            "but slows your preparation for modernization.",
+    //         "Accepting the arrangement increases " +
+    //         "modernization readiness, but creates an " +
+    //         "outstanding financial obligation with " +
+    //         "weekly repayments of ₱1,000.\n\n" +
 
-            "ACCEPT FINANCING",
-            OnAcceptFinancing,
+    //         "Declining keeps your finances flexible " +
+    //         "for now, but does not advance your " +
+    //         "financing-based modernization progress.",
 
-            "DECLINE FOR NOW",
-            OnDeclineFinancing
-        );
-    }
+    //         "ACCEPT SHARE FINANCING",
+    //         OnAcceptFinancing,
 
-    private void OnAcceptFinancing()
-    {
-        gameManager.CooperativeManager.AcceptFinancing();
+    //         "DECLINE FOR NOW",
+    //         OnDeclineFinancing
+    //     );
+    // }
 
-        planningUI.Refresh();
+    // private void OnAcceptFinancing()
+    // {
+    //     gameManager.CooperativeManager.AcceptFinancing();
 
-        planningUI.ShowInformation(
-            "FINANCING ACCEPTED",
-            "The cooperative financing commitment has " +
-            "been accepted.\n\n" +
+    //     planningUI.Refresh();
 
-            "Modernization readiness increased, but the " +
-            "operation now has a recurring financing obligation.",
+    //     planningUI.ShowInformation(
+    //         "SHARE FINANCING ACCEPTED",
 
-            "CONTINUE",
-            planningUI.HideCampaignDecision
-        );
-    }
+    //         "You have accepted the cooperative " +
+    //         "financing pathway for the ₱20,000 " +
+    //         "share commitment.\n\n" +
 
-    private void OnDeclineFinancing()
-    {
-        gameManager.CooperativeManager.DeclineFinancing();
+    //         "Modernization readiness increased.\n\n" +
 
-        planningUI.Refresh();
+    //         "Your operation now has an outstanding " +
+    //         "financial obligation with weekly repayments " +
+    //         "of ₱1,000.",
 
-        planningUI.ShowInformation(
-            "FINANCING DECLINED",
-            "You have chosen to keep your finances flexible " +
-            "for now.\n\n" +
+    //         "CONTINUE",
+    //         planningUI.HideCampaignDecision
+    //     );
+    // }
 
-            "Your cooperative membership remains active.",
+    // private void OnDeclineFinancing()
+    // {
+    //     gameManager.CooperativeManager.DeclineFinancing();
 
-            "CONTINUE",
-            planningUI.HideCampaignDecision
-        );
-    }
+    //     planningUI.Refresh();
+
+    //     planningUI.ShowInformation(
+    //         "FINANCING DECLINED",
+
+    //         "You have chosen not to use the cooperative " +
+    //         "financing pathway for now.\n\n" +
+
+    //         "Your cooperative membership remains active " +
+    //         "and your ₱20,000 share commitment remains.",
+
+    //         "CONTINUE",
+    //         planningUI.HideCampaignDecision
+    //     );
+    // }
 
     private List<PlanningHint> GetCurrentHints() // hardcoded for now
     {

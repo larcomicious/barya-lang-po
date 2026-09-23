@@ -796,13 +796,13 @@ public class SimulationState : IGameState
             );
         }
 
-        if (cooperativeWeekResult.FinancingPayment > 0)
+        if (cooperativeWeekResult.SharePayment > 0)
         {
             weeklyChanges.Add(
                 new SimulationChange(
                     currentDay,
                     "COOPERATIVE",
-                    $"Financing payment -₱{cooperativeWeekResult.FinancingPayment:N0}"
+                    $"Share contribution -₱{cooperativeWeekResult.SharePayment:N0}"
                 )
             );
         }

@@ -15,6 +15,7 @@ public class SimulationFleetRowUI : MonoBehaviour
 
     [SerializeField] private Slider routeProgressBar;
 
+    private bool isJeepneyAvailable = true;
     public void Initialize(Jeepney jeepney)
     {
         Refresh(jeepney);
@@ -45,6 +46,7 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         if (!jeepney.IsAvailable || jeepney.IsPermanentlyLost || jeepney.AssignedDriver.HasResigned)
         {
+            isJeepneyAvailable = false;
             routeStatusText.text = jeepney.UnavailableReason.ToUpperInvariant();
             earningsText.text = "—";
             // conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
@@ -64,6 +66,12 @@ public class SimulationFleetRowUI : MonoBehaviour
         if (routeProgressBar == null)
             return;
 
+        if (!isJeepneyAvailable)
+        {
+            routeProgressBar.value = 0f;
+            return;
+        }
+        
         routeProgressBar.value = Mathf.Clamp01(progress);
     }
 

@@ -56,10 +56,10 @@ public class ModernizationUI : MonoBehaviour
                 ? "COOPERATIVE MEMBER"
                 : "INDEPENDENT";
 
-        financingStatusText.text =
-            session.HasCooperativeFinancing
-                ? "ACTIVE"
-                : "NONE";
+        // financingStatusText.text =
+        //     session.HasCooperativeFinancing
+        //         ? "ACTIVE"
+        //         : "NONE";
 
         debtText.text =
             $"₱{session.CooperativeDebt:N0}";

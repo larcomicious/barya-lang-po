@@ -391,8 +391,8 @@ public class CampaignManager
         if (session.HasCooperativeDebtFailure)
         {
             return
-                "The cooperative financing arrangement has reached " +
-                "a severe failure state.";
+                "The cooperative share financing obligation " +
+                "could no longer be sustained.";
         }
 
         return "";

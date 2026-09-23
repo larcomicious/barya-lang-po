@@ -57,12 +57,12 @@ public class IntelligenceUI : MonoBehaviour
                 : "INDEPENDENT";
 
         financingStatusText.text =
-            session.HasCooperativeFinancing
-                ? "ACTIVE"
-                : "NONE";
+            session.IsCooperativeMember
+                ? "SHARE COMMITMENT ACTIVE"
+                : "NOT APPLICABLE";
 
         debtText.text =
-            $"₱{session.CooperativeDebt:N0}";
+            $"₱{session.CooperativeShareRemaining:N0} REMAINING";
     }
 
     private string GetReadinessLabel(int value)

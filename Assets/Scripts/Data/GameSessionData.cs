@@ -25,15 +25,28 @@ public class GameSessionData : ScriptableObject
     public bool ContinuedAfterFailure { get; set; }
     public ConsolidationStatus ConsolidationStatus { get; set; }
     public int RegulatoryPressure { get; set; }
-    public bool HasCooperativeFinancing { get; set; }
+
+
+    // Cooperative share commitment
+    public int CooperativeSharePaid { get; set; }
     public int CooperativeDebt { get; set; }
 
     public bool ConsolidationDecisionMade { get; set; }
-    public bool CooperativeFinancingDecisionMade { get; set; }
+
+    // Cooperative system constants
+    public const int CooperativeShareRequirement = 20000;
+    public const int CooperativeWeeklyDues = 250;
+    public const int CooperativeWeeklySharePayment = 5000;
+    public const int CooperativeWeeklyReadinessGain = 5;
+
+    public int CooperativeShareRemaining => Mathf.Max(0, CooperativeShareRequirement - CooperativeSharePaid);
+
+    public bool CooperativeShareRequirementMet => CooperativeShareRemaining <= 0;
+
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
-        Capital = 5000; // initial capital
+        Capital = 15000; // initial capital
         
         Fleet.Clear();
         WeeklyReports.Clear();
@@ -49,15 +62,18 @@ public class GameSessionData : ScriptableObject
         ModernizationReadiness = 0;
         IsCooperativeMember = false;
         CampaignStatus = CampaignStatus.Operational;
+        FailureWeek = 0;
         ContinuedAfterFailure = false;
 
         ConsolidationStatus = ConsolidationStatus.Independent;
         RegulatoryPressure = 0;
-        HasCooperativeFinancing = false;
+        // HasCooperativeFinancing = false;
+
+        CooperativeDebt = 0;
+        CooperativeSharePaid = 0;
         CooperativeDebt = 0;
 
         ConsolidationDecisionMade = false;
-        CooperativeFinancingDecisionMade = false;
     }
 
     public void SetSimulationVariables(float dur, int num)
@@ -114,9 +130,8 @@ public class GameSessionData : ScriptableObject
             $"Consolidation Status: {ConsolidationStatus} | " +
             $"Consolidation Decision Made: {ConsolidationDecisionMade} | " +
             $"Cooperative Member: {IsCooperativeMember} | " +
-            $"Cooperative Financing: {HasCooperativeFinancing} | " +
-            $"Cooperative Financing Decision Made: {CooperativeFinancingDecisionMade} | " +
-            $"Cooperative Debt: ₱{CooperativeDebt} | " +
+            $"Share Paid: ₱{CooperativeSharePaid} | " +
+            $"Share Remaining: ₱{CooperativeShareRemaining} | " +
             $"Regulatory Pressure: {RegulatoryPressure}/100 | " +
             $"Modernization Readiness: {ModernizationReadiness}/100"
         );
