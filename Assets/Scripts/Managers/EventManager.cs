@@ -1271,11 +1271,11 @@ public class EventManager
         GameEvent gameEvent =
             new GameEvent
             {
-                Id = $"driver_resignation_{jeepney.Id}",
+                Id = severe ? $"driver_resignation_{jeepney.Id}" : $"driver_fatigue_buildup_{jeepney.Id}",
 
                 Type = GameEventType.DriverAttrition,
 
-                Title = "Driver Resignation",
+                Title = severe ? "Driver Resignation" : "Driver Fatigue Buildup",
 
                 Description = severe ? $"{driver.Name} says they can no longer " + "continue under the current working conditions." : $"{driver.Name} says they need a break. Fatigue is catching up",
 
