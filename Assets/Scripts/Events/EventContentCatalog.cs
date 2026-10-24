@@ -8,6 +8,8 @@ public class EventCatalogFile
     public int SchemaVersion = 1;
     public List<EventContentDefinition> Events =
         new List<EventContentDefinition>();
+    public List<EventScheduleContentDefinition> Schedules =
+        new List<EventScheduleContentDefinition>();
 }
 
 [Serializable]
@@ -37,6 +39,26 @@ public class EventContentChoice
     public List<EventConsequence> Consequences =
         new List<EventConsequence>();
 }
+[Serializable]
+public class EventScheduleContentDefinition
+{
+    public string Type;
+    public string Category;
+
+    public int MinimumWeek = 1;
+    public int MaximumWeek = 6;
+
+    public int MinimumRegulatoryPressure = 0;
+    public int MaximumRegulatoryPressure = 100;
+
+    public bool IndependentOnly;
+    public bool CooperativeOnly;
+    public bool Guaranteed;
+
+    public int MaximumOccurrencesPerWeek = 1;
+
+    public float BaseWeight = 1f;
+}
 
 public sealed class EventContentCatalog
 {
@@ -48,6 +70,8 @@ public sealed class EventContentCatalog
 
     private readonly HashSet<string> registeredIds =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private readonly List<EventDefinition> schedulingDefinitions =
+        new List<EventDefinition>();
 
     public static EventContentCatalog LoadFromResources()
     {
@@ -99,16 +123,152 @@ public sealed class EventContentCatalog
             return catalog;
         }
 
-        foreach (EventContentDefinition definition in file.Events)
+        if (file.Events != null)
         {
-            catalog.RegisterDefinition(definition);
+            foreach (EventContentDefinition definition in file.Events)
+            {
+                catalog.RegisterDefinition(definition);
+            }
         }
+
+        if (file.Schedules != null)
+        {
+            foreach (EventScheduleContentDefinition schedule in file.Schedules)
+            {
+                catalog.RegisterScheduleDefinition(schedule);
+            }
+        }
+
+        Debug.Log(
+            $"Loaded {catalog.registeredIds.Count} event content definition(s) " +
+            $"and {catalog.schedulingDefinitions.Count} scheduling definition(s)."
+        );
 
         Debug.Log(
             $"Loaded {catalog.registeredIds.Count} event content definition(s)."
         );
 
         return catalog;
+    }
+
+    private void RegisterScheduleDefinition(EventScheduleContentDefinition schedule)
+    {
+        if (schedule == null)
+        {
+            Debug.LogError("Event catalog contains a null schedule.");
+            return;
+        }
+
+        if (!Enum.TryParse<GameEventType>(
+                schedule.Type,
+                true,
+                out GameEventType type))
+        {
+            Debug.LogError(
+                $"Schedule has an unknown event Type: '{schedule.Type}'."
+            );
+            return;
+        }
+
+        if (!Enum.TryParse<EventCategory>(
+                schedule.Category,
+                true,
+                out EventCategory category))
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' has an unknown Category: " +
+                $"'{schedule.Category}'."
+            );
+            return;
+        }
+
+        if (schedule.MinimumWeek < 1 ||
+            schedule.MaximumWeek < schedule.MinimumWeek)
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' has an invalid week range."
+            );
+            return;
+        }
+
+        if (schedule.MinimumRegulatoryPressure < 0 ||
+            schedule.MaximumRegulatoryPressure > 100 ||
+            schedule.MaximumRegulatoryPressure <
+                schedule.MinimumRegulatoryPressure)
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' has an invalid " +
+                "regulatory-pressure range."
+            );
+            return;
+        }
+
+        if (schedule.MaximumOccurrencesPerWeek < 1)
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' must allow at least " +
+                "one occurrence per week."
+            );
+            return;
+        }
+
+        if (schedule.BaseWeight < 0f)
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' has a negative BaseWeight."
+            );
+            return;
+        }
+
+        if (schedule.IndependentOnly && schedule.CooperativeOnly)
+        {
+            Debug.LogError(
+                $"Schedule for '{schedule.Type}' cannot be both " +
+                "IndependentOnly and CooperativeOnly."
+            );
+            return;
+        }
+
+        foreach (EventDefinition existing in schedulingDefinitions)
+        {
+            if (existing.Type == type)
+            {
+                Debug.LogError(
+                    $"Duplicate schedule for event type '{type}'. " +
+                    "Each event type must currently have one schedule."
+                );
+                return;
+            }
+        }
+
+        schedulingDefinitions.Add(new EventDefinition
+        {
+            Type = type,
+            Category = category,
+
+            MinimumWeek = schedule.MinimumWeek,
+            MaximumWeek = schedule.MaximumWeek,
+
+            MinimumRegulatoryPressure =
+                schedule.MinimumRegulatoryPressure,
+
+            MaximumRegulatoryPressure =
+                schedule.MaximumRegulatoryPressure,
+
+            IndependentOnly = schedule.IndependentOnly,
+            CooperativeOnly = schedule.CooperativeOnly,
+            Guaranteed = schedule.Guaranteed,
+
+            MaximumOccurrencesPerWeek =
+                schedule.MaximumOccurrencesPerWeek,
+
+            BaseWeight = schedule.BaseWeight
+        });
+    }
+
+    public List<EventDefinition> GetSchedulingDefinitions()
+    {
+        return new List<EventDefinition>(schedulingDefinitions);
     }
 
     private void RegisterDefinition(EventContentDefinition definition)

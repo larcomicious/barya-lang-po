@@ -33,6 +33,33 @@ public class EventManager
     {
         eventDefinitions.Clear();
 
+        List<EventDefinition> loadedDefinitions =
+            eventContentCatalog.GetSchedulingDefinitions();
+
+        if (loadedDefinitions.Count > 0)
+        {
+            eventDefinitions.AddRange(loadedDefinitions);
+
+            Debug.Log(
+                $"EventManager loaded {eventDefinitions.Count} " +
+                "data-driven scheduling definitions."
+            );
+
+            return;
+        }
+
+        Debug.LogWarning(
+            "No event scheduling definitions were loaded. " +
+            "Using the fallback definitions in EventManager."
+        );
+
+        InitializeFallbackEventDefinitions();
+    }
+
+    private void InitializeFallbackEventDefinitions()
+    {
+        eventDefinitions.Clear();
+
         eventDefinitions.Add(new EventDefinition
         {
             Type = GameEventType.Drowsiness,
@@ -462,6 +489,14 @@ public class EventManager
 
     private bool IsDefinitionEligible(EventDefinition definition)
     {
+        // new event catalog system
+        if (eventContentCatalog.HasDefinitionsForType(definition.Type) &&
+            !eventContentCatalog.HasEnabledContentForType(definition.Type))
+        {
+            return false;
+        }
+
+
         if (session.CurrentWeek < definition.MinimumWeek)
         {
             Debug.Log("current week is less than min week of " + $"{definition.Type}");
@@ -1074,6 +1109,26 @@ public class EventManager
     // 4. Add one factory switch case
     private GameEvent CreateEvent(Jeepney jeepney, GameEventType type)
     {
+        // event catalog system
+        if (eventContentCatalog.HasDefinitionsForType(type))
+        {
+            if (eventContentCatalog.TryCreateEvent(
+                    type,
+                    jeepney,
+                    out GameEvent catalogEvent))
+            {
+                return catalogEvent;
+            }
+
+            Debug.LogWarning(
+                $"Event content for '{type}' exists, but no enabled definition " +
+                "could be created."
+            );
+
+            return null;
+        }
+
+
         switch (type)
         {
             case GameEventType.Drowsiness:

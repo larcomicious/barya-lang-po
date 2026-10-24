@@ -1,0 +1,261 @@
+{
+  "SchemaVersion": 1,
+  "Events": [
+    {
+      "Id": "driver_drowsiness",
+      "Type": "Drowsiness",
+      "Category": "Driver",
+      "Title": "Driver Drowsiness",
+      "Description": "{DriverName} reports feeling dangerously tired while operating {JeepneyName}.",
+      "IsEmergency": true,
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "Text": "Pull Over and Rest",
+          "Summary": "{DriverName} was allowed to rest.",
+          "Consequences": [
+            {
+              "CapitalChange": -700,
+              "ConditionChange": 0,
+              "TrustChange": 5,
+              "FatigueChange": -25,
+              "PermanentlyLoseVehicle": false,
+              "VehicleLossReason": 1,
+              "DriverResigns": false,
+              "RegulatoryPressureChange": 0,
+              "ModernizationReadinessChange": 0
+            }
+          ]
+        },
+        {
+          "Text": "Keep Running",
+          "Summary": "{JeepneyName} continued operating despite the driver's fatigue.",
+          "Consequences": [
+            {
+              "CapitalChange": 0,
+              "ConditionChange": -5,
+              "TrustChange": -5,
+              "FatigueChange": 15,
+              "PermanentlyLoseVehicle": false,
+              "VehicleLossReason": 1,
+              "DriverResigns": false,
+              "RegulatoryPressureChange": 0,
+              "ModernizationReadinessChange": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Schedules": [
+    {
+      "Type": "Drowsiness",
+      "Category": "Driver",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.0
+    },
+    {
+      "Type": "Mechanical",
+      "Category": "Mechanical",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 2,
+      "BaseWeight": 1.0
+    },
+    {
+      "Type": "LTFRBCheckpoint",
+      "Category": "Regulatory",
+      "MinimumWeek": 2,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 10,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 2,
+      "BaseWeight": 1.5
+    },
+    {
+      "Type": "DriverRequest",
+      "Category": "Driver",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 3,
+      "BaseWeight": 1.0
+    },
+    {
+      "Type": "DriverConcern",
+      "Category": "Driver",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 3,
+      "BaseWeight": 0.8
+    },
+    {
+      "Type": "DriverAttrition",
+      "Category": "Driver",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 3,
+      "BaseWeight": 0.9
+    },
+    {
+      "Type": "EngineRoughness",
+      "Category": "Mechanical",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.8
+    },
+    {
+      "Type": "BrakeConcern",
+      "Category": "Mechanical",
+      "MinimumWeek": 2,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.6
+    },
+    {
+      "Type": "RegulatoryInspection",
+      "Category": "Regulatory",
+      "MinimumWeek": 2,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 25,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.1
+    },
+    {
+      "Type": "EnforcementWarning",
+      "Category": "Regulatory",
+      "MinimumWeek": 3,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 45,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": true,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.8
+    },
+    {
+      "Type": "PassengerComplaint",
+      "Category": "Operational",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.7
+    },
+    {
+      "Type": "TrafficDisruption",
+      "Category": "Operational",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.9
+    },
+    {
+      "Type": "CooperativeMeeting",
+      "Category": "Cooperative",
+      "MinimumWeek": 3,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": true,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.0
+    },
+    {
+      "Type": "CooperativeDispatchUpdate",
+      "Category": "Cooperative",
+      "MinimumWeek": 4,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": true,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.8
+    },
+    {
+      "Type": "ModernizationNotice",
+      "Category": "Milestone",
+      "MinimumWeek": 2,
+      "MaximumWeek": 2,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": true,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.0
+    },
+    {
+      "Type": "ConsolidationFollowUp",
+      "Category": "Milestone",
+      "MinimumWeek": 3,
+      "MaximumWeek": 3,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": true,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.0
+    }
+  ]
+}
