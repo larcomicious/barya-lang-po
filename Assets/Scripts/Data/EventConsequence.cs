@@ -12,6 +12,7 @@ public class EventConsequence
     public int FatigueChange;
 
     public bool PermanentlyLoseVehicle;
+    public PermanentLossReason VehicleLossReason = PermanentLossReason.Mechanical;
     public bool DriverResigns;
     public int RegulatoryPressureChange;
     public int ModernizationReadinessChange;

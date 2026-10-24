@@ -1,0 +1,51 @@
+{
+  "SchemaVersion": 1,
+  "Events": [
+    {
+      "Id": "driver_drowsiness",
+      "Type": "Drowsiness",
+      "Category": "Driver",
+      "Title": "Driver Drowsiness",
+      "Description": "{DriverName} reports feeling dangerously tired while operating {JeepneyName}.",
+      "IsEmergency": true,
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "Text": "Pull Over and Rest",
+          "Summary": "{DriverName} was allowed to rest.",
+          "Consequences": [
+            {
+              "CapitalChange": -700,
+              "ConditionChange": 0,
+              "TrustChange": 5,
+              "FatigueChange": -25,
+              "PermanentlyLoseVehicle": false,
+              "VehicleLossReason": 1,
+              "DriverResigns": false,
+              "RegulatoryPressureChange": 0,
+              "ModernizationReadinessChange": 0
+            }
+          ]
+        },
+        {
+          "Text": "Keep Running",
+          "Summary": "{JeepneyName} continued operating despite the driver's fatigue.",
+          "Consequences": [
+            {
+              "CapitalChange": 0,
+              "ConditionChange": -5,
+              "TrustChange": -5,
+              "FatigueChange": 15,
+              "PermanentlyLoseVehicle": false,
+              "VehicleLossReason": 1,
+              "DriverResigns": false,
+              "RegulatoryPressureChange": 0,
+              "ModernizationReadinessChange": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

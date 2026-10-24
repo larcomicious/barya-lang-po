@@ -18,10 +18,13 @@ public class EventManager
     private readonly List<EventDefinition> eventDefinitions = new();
 
     private GameSessionData session;
-
+    private readonly EventContentCatalog eventContentCatalog;
+    
     public EventManager(GameSessionData gameSession)
     {
         session = gameSession;
+        
+        eventContentCatalog = EventContentCatalog.LoadFromResources();
 
         InitializeEventDefinitions();
     }
@@ -307,6 +310,8 @@ public class EventManager
         Jeepney jeepney,
         GameEventType type)
     {
+        if (type == GameEventType.CooperativeMeeting)
+            return $"{currentWeek}:GLOBAL:{type}";
         return $"{currentWeek}:{jeepney.Id}:{type}";
     }
 
@@ -1107,11 +1112,11 @@ public class EventManager
             case GameEventType.TrafficDisruption:
                 return CreateTrafficDisruptionEvent(jeepney);
 
-            // case GameEventType.CooperativeMeeting:
-            //     return CreateCooperativeMeetingEvent(jeepney);
+            case GameEventType.CooperativeMeeting:
+                return CreateCooperativeMeetingEvent(jeepney);
 
-            // case GameEventType.CooperativeDispatchUpdate:
-            //     return CreateCooperativeDispatchUpdateEvent(jeepney);
+            case GameEventType.CooperativeDispatchUpdate:
+                return CreateCooperativeDispatchUpdateEvent(jeepney);
 
             case GameEventType.ModernizationNotice:
                 return CreateModernizationNoticeEvent(jeepney);

@@ -14,6 +14,7 @@ public class SettlementUI : MonoBehaviour
     [SerializeField] private TMP_Text boundaryIncomeText;
     [SerializeField] private TMP_Text maintenanceText;
     [SerializeField] private TMP_Text eventExpensesText;
+    [SerializeField] private TMP_Text eventIncomeText; // Optional; assign a TMP label in the Inspector to display event gains.
     [SerializeField] private TMP_Text cooperativeExpensesText;
     [SerializeField] private TMP_Text netIncomeText;
     [SerializeField] private TMP_Text endingCapitalText;
@@ -62,6 +63,9 @@ public class SettlementUI : MonoBehaviour
         maintenanceText.text = $"-₱{report.MaintenanceExpenses:N0}";
 
         eventExpensesText.text = $"-₱{report.EventExpenses:N0}";
+
+        if (eventIncomeText != null)
+            eventIncomeText.text = $"+₱{report.EventIncome:N0}";
 
         cooperativeExpensesText.text = $"-₱{report.CooperativeExpenses:N0}";
 

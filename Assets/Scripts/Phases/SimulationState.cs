@@ -22,6 +22,7 @@ public class SimulationState : IGameState
     private bool isPaused;
 
     private int weeklyIncome;
+    private int weeklyEventIncome;
     private int weeklyEventExpenses;
 
     private int emergencyReserveRemaining;
@@ -120,6 +121,7 @@ public class SimulationState : IGameState
         dayTimer = dayDuration;
 
         weeklyIncome = 0;
+        weeklyEventIncome = 0;
         weeklyEventExpenses = 0;
 
         emergencyReserveRemaining = plan != null ? plan.EmergencyReserve : 0;
@@ -387,15 +389,17 @@ public class SimulationState : IGameState
                 session.Capital -= cost;
 
                 directCapitalChange = -cost;
+                weeklyEventExpenses += -consequence.CapitalChange;
             }
             else
             {
                 session.Capital += consequence.CapitalChange;
 
                 directCapitalChange = consequence.CapitalChange;
+                weeklyEventIncome += consequence.CapitalChange;
             }
 
-            weeklyEventExpenses += Mathf.Abs(consequence.CapitalChange);
+            // weeklyEventExpenses += Mathf.Abs(consequence.CapitalChange);
 
             if (reserveUsed > 0)
             {
@@ -424,7 +428,49 @@ public class SimulationState : IGameState
                 );
             }
         }
+/*
+        * CAMPAIGN-LEVEL EFFECTS
+        * These effects also apply to global events with no target jeepney.
+        */
+        if (consequence.RegulatoryPressureChange != 0)
+        {
+            session.RegulatoryPressure = Mathf.Clamp(
+                session.RegulatoryPressure + consequence.RegulatoryPressureChange,
+                0,
+                100
+            );
 
+            RecordChange(
+                "REGULATORY",
+                $"Regulatory Pressure " +
+                $"{(consequence.RegulatoryPressureChange > 0 ? "+" : "")}" +
+                $"{consequence.RegulatoryPressureChange}"
+            );
+
+            simulationUI.ShowImpact(
+                consequence.RegulatoryPressureChange > 0
+                    ? $"+{consequence.RegulatoryPressureChange} REG. PRESSURE"
+                    : $"{consequence.RegulatoryPressureChange} REG. PRESSURE"
+            );
+        }
+
+        if (consequence.ModernizationReadinessChange != 0)
+        {
+            session.AddModernizationReadiness(consequence.ModernizationReadinessChange);
+
+            RecordChange(
+                "MODERNIZATION",
+                $"Modernization Readiness " +
+                $"{(consequence.ModernizationReadinessChange > 0 ? "+" : "")}" +
+                $"{consequence.ModernizationReadinessChange}"
+            );
+
+            simulationUI.ShowImpact(
+                consequence.ModernizationReadinessChange > 0
+                    ? $"+{consequence.ModernizationReadinessChange} READINESS"
+                    : $"{consequence.ModernizationReadinessChange} READINESS"
+            );
+        }
         /*
         * TARGET VEHICLE / DRIVER
         */
@@ -502,7 +548,12 @@ public class SimulationState : IGameState
         */
         if (consequence.PermanentlyLoseVehicle)
         {
-            target.PermanentlyLose(PermanentLossReason.Mechanical );
+            PermanentLossReason lossReason = consequence.VehicleLossReason;
+
+            if (lossReason == PermanentLossReason.None)
+                lossReason = PermanentLossReason.Mechanical;
+
+            target.PermanentlyLose(lossReason);
 
             RecordChange(
                 "FLEET",
@@ -537,54 +588,6 @@ public class SimulationState : IGameState
                     "DRIVER RESIGNED"
                 );
             }
-        }
-        /*
-        * REGULATORY PRESSURE
-        */
-        if (consequence.RegulatoryPressureChange != 0)
-        {
-            session.RegulatoryPressure = 
-                Mathf.Clamp(
-                    session.RegulatoryPressure +
-                    consequence.RegulatoryPressureChange,
-                    0,
-                    100
-                );
-
-            RecordChange(
-                "REGULATORY",
-                $"Regulatory Pressure " +
-                $"{(consequence.RegulatoryPressureChange > 0 ? "+" : "")}" +
-                $"{consequence.RegulatoryPressureChange}"
-            );
-
-            simulationUI.ShowImpact(
-                consequence.RegulatoryPressureChange > 0
-                    ? $"+{consequence.RegulatoryPressureChange} REG. PRESSURE"
-                    : $"{consequence.RegulatoryPressureChange} REG. PRESSURE"
-            );
-        }
-        /*
-        * MODERNIZATION READINESS
-        */
-        if (consequence.ModernizationReadinessChange != 0)
-        {
-            session.AddModernizationReadiness(
-                consequence.ModernizationReadinessChange
-            );
-
-            RecordChange(
-                "MODERNIZATION",
-                $"Modernization Readiness " +
-                $"{(consequence.ModernizationReadinessChange > 0 ? "+" : "")}" +
-                $"{consequence.ModernizationReadinessChange}"
-            );
-
-            simulationUI.ShowImpact(
-                consequence.ModernizationReadinessChange > 0
-                    ? $"+{consequence.ModernizationReadinessChange} READINESS"
-                    : $"{consequence.ModernizationReadinessChange} READINESS"
-            );
         }
     }
 
@@ -628,7 +631,9 @@ public class SimulationState : IGameState
             MaintenanceExpenses = plan.GetTotalMaintenanceCost(),
             CooperativeExpenses = cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0,
             EventExpenses = weeklyEventExpenses,
-            NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
+            EventIncome = weeklyEventIncome,
+            NetIncome = weeklyIncome + weeklyEventIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
+            // NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
             StartingCapital = plan.StartingCapital,
             EndingCapital = session.Capital
         };
@@ -636,6 +641,7 @@ public class SimulationState : IGameState
         Debug.Log($"Weekly Report - Week {weeklyReport.WeekNumber}");
         Debug.Log($"Boundary Income: {weeklyReport.BoundaryIncome}");
         Debug.Log($"Maintenance Expenses: {weeklyReport.MaintenanceExpenses}");
+        Debug.Log($"Event Income: {weeklyReport.EventIncome}");
         Debug.Log($"Event Expenses: {weeklyReport.EventExpenses}");
         Debug.Log($"Net Income: {weeklyReport.NetIncome}");
         Debug.Log($"Starting Capital: {weeklyReport.StartingCapital}");
