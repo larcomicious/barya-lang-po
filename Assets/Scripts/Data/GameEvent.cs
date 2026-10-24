@@ -40,7 +40,10 @@ public enum GameEventType
     CooperativeDispatchUpdate,
 
     ModernizationNotice,
-    ConsolidationFollowUp
+    ConsolidationFollowUp,
+
+    // Used by catalog-driven events without a legacy type.
+    Generic
 }
 public enum EventCategory
 {

@@ -46,11 +46,48 @@
           ]
         }
       ]
+    },
+    {
+      "Id": "zz_catalog_path_test",
+      "Category": "Operational",
+      "Title": "Catalog Path Test",
+      "Description": "This test event was created from catalog data for {JeepneyName}.",
+      "IsEmergency": false,
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "Text": "Acknowledge",
+          "Summary": "The catalog-only event was resolved.",
+          "Consequences": []
+        }
+      ]
     }
   ],
   "Schedules": [
     {
+      "EventId": "zz_catalog_path_test",
+      "Category": "Operational",
+      "MinimumWeek": 1,
+      "MaximumWeek": 1,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 100.0,
+      "TriggerConditions": [
+        {
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
+          "Value": 1
+        }
+      ]
+    },
+    {
       "Type": "Drowsiness",
+      "EventId": "driver_drowsiness",
       "Category": "Driver",
       "MinimumWeek": 1,
       "MaximumWeek": 6,
@@ -60,7 +97,19 @@
       "CooperativeOnly": false,
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 1.0
+      "BaseWeight": 1.0,
+      "TriggerConditions": [
+        {
+          "Property": "DriverFatigue",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 60
+        }
+      ],
+      "WeightProperty": "DriverFatigue",
+      "WeightMinimumValue": 60,
+      "WeightMaximumValue": 100,
+      "WeightAtMinimum": 0.5,
+      "WeightAtMaximum": 2.5
     },
     {
       "Type": "Mechanical",

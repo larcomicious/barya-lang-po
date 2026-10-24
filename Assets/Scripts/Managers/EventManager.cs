@@ -7,6 +7,7 @@ public class EventManager
     {
         public Jeepney Jeepney;
         public GameEventType Type;
+        public string EventId;
         public float Weight;
     }
     private readonly Dictionary<string, int> lastTriggeredDayByJeep = new();
@@ -347,6 +348,31 @@ public class EventManager
         return $"{currentWeek}:{type}";
     }
 
+    private string GetContentEventKey(
+        Jeepney jeepney,
+        string eventId)
+    {
+        return $"{currentWeek}:{jeepney.Id}:content:{eventId}";
+    }
+
+    private void RecordTriggeredContentEvent(
+        Jeepney jeepney,
+        string eventId,
+        int currentDay)
+    {
+        if (jeepney == null || string.IsNullOrWhiteSpace(eventId))
+            return;
+
+        lastTriggeredDayByJeep[jeepney.Id] = currentDay;
+
+        string key = GetContentEventKey(jeepney, eventId);
+
+        if (weeklyTriggerCounts.ContainsKey(key))
+            weeklyTriggerCounts[key]++;
+        else
+            weeklyTriggerCounts[key] = 1;
+    }
+
     private bool HasTriggeredToday(
         Jeepney jeepney,
         int currentDay)
@@ -425,7 +451,11 @@ public class EventManager
 
     private EventDefinition GetDefinition(GameEventType type)
     {
-        return eventDefinitions.Find(definition => definition.Type == type);
+        return eventDefinitions.Find(
+            definition =>
+                definition.HasLegacyType &&
+                definition.Type == type
+        );
     }
 
     private bool CanTriggerType(Jeepney jeepney, GameEventType type, int currentDay)
@@ -485,6 +515,179 @@ public class EventManager
         }
 
         return true;
+    }
+
+    private bool CanTriggerContentEvent(
+        Jeepney jeepney,
+        EventDefinition definition,
+        int currentDay)
+    {
+        if (jeepney == null || definition == null)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(definition.EventId))
+            return false;
+
+        if (eventContentCatalog == null ||
+            !eventContentCatalog.HasEnabledContentForId(definition.EventId))
+        {
+            return false;
+        }
+
+        if (!IsDefinitionEligible(definition))
+            return false;
+
+        if (!jeepney.IsOperational())
+            return false;
+
+        if (jeepney.AssignedDriver == null ||
+            jeepney.AssignedDriver.HasResigned)
+        {
+            return false;
+        }
+
+        if (HasTriggeredToday(jeepney, currentDay))
+            return false;
+
+        string key = GetContentEventKey(
+            jeepney,
+            definition.EventId
+        );
+
+        int occurrences = weeklyTriggerCounts.TryGetValue(
+            key,
+            out int count)
+            ? count
+            : 0;
+
+        if (occurrences >= definition.MaximumOccurrencesPerWeek)
+            return false;
+
+        return AreTriggerConditionsSatisfied(definition, jeepney);
+    }
+
+    private bool AreTriggerConditionsSatisfied(
+        EventDefinition definition,
+        Jeepney jeepney)
+    {
+        foreach (EventTriggerCondition condition in definition.TriggerConditions)
+        {
+            if (condition == null)
+                return false;
+
+            if (!TryGetNumericValue(
+                    condition.Property,
+                    jeepney,
+                    out float actualValue))
+            {
+                return false;
+            }
+
+            if (!System.Enum.TryParse<EventConditionOperator>(
+                    condition.Operator,
+                    true,
+                    out EventConditionOperator comparison))
+            {
+                return false;
+            }
+
+            bool satisfied;
+
+            switch (comparison)
+            {
+                case EventConditionOperator.GreaterThan:
+                    satisfied = actualValue > condition.Value;
+                    break;
+
+                case EventConditionOperator.GreaterThanOrEqual:
+                    satisfied = actualValue >= condition.Value;
+                    break;
+
+                case EventConditionOperator.LessThan:
+                    satisfied = actualValue < condition.Value;
+                    break;
+
+                case EventConditionOperator.LessThanOrEqual:
+                    satisfied = actualValue <= condition.Value;
+                    break;
+
+                case EventConditionOperator.Equal:
+                    satisfied = Mathf.Approximately(
+                        actualValue,
+                        condition.Value
+                    );
+                    break;
+
+                case EventConditionOperator.NotEqual:
+                    satisfied = !Mathf.Approximately(
+                        actualValue,
+                        condition.Value
+                    );
+                    break;
+
+                default:
+                    return false;
+            }
+
+            // Every condition must be true.
+            if (!satisfied)
+                return false;
+        }
+
+        // No trigger conditions means the schedule's other eligibility
+        // rules are sufficient.
+        return true;
+    }
+
+    private bool TryGetNumericValue(
+        string property,
+        Jeepney jeepney,
+        out float value)
+    {
+        value = 0f;
+
+        switch (property)
+        {
+            case "DriverFatigue":
+                if (jeepney?.AssignedDriver == null)
+                    return false;
+
+                value = jeepney.AssignedDriver.Fatigue;
+                return true;
+
+            case "DriverTrust":
+                if (jeepney?.AssignedDriver == null)
+                    return false;
+
+                value = jeepney.AssignedDriver.Trust;
+                return true;
+
+            case "VehicleCondition":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.ConditionValue;
+                return true;
+
+            case "RegulatoryPressure":
+                value = session.RegulatoryPressure;
+                return true;
+
+            case "ModernizationReadiness":
+                value = session.ModernizationReadiness;
+                return true;
+
+            case "Capital":
+                value = session.Capital;
+                return true;
+
+            case "CurrentWeek":
+                value = session.CurrentWeek;
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     private bool IsDefinitionEligible(EventDefinition definition)
@@ -589,6 +792,35 @@ public class EventManager
 
         return weight;
     }
+
+    private float GetConfiguredWeightMultiplier(
+        EventDefinition definition,
+        Jeepney jeepney)
+    {
+        if (string.IsNullOrWhiteSpace(definition.WeightProperty))
+            return 1f;
+
+        if (!TryGetNumericValue(
+                definition.WeightProperty,
+                jeepney,
+                out float value))
+        {
+            return 1f;
+        }
+
+        float normalized = Mathf.InverseLerp(
+            definition.WeightMinimumValue,
+            definition.WeightMaximumValue,
+            value
+        );
+
+        return Mathf.Lerp(
+            definition.WeightAtMinimum,
+            definition.WeightAtMaximum,
+            normalized
+        );
+    }
+
     // approx:
     // Pressure 0
     // → normal regulatory weight
@@ -628,6 +860,43 @@ public class EventManager
 
         List<EventCandidate> candidates = new List<EventCandidate>();
 
+        // DATA-DRIVEN CATALOG EVENTS
+        foreach (EventDefinition definition in eventDefinitions)
+        {
+            if (string.IsNullOrWhiteSpace(definition.EventId))
+                continue;
+
+            // Guaranteed milestones continue using the existing pathway for now.
+            if (definition.Guaranteed)
+                continue;
+
+            foreach (Jeepney target in fleet)
+            {
+                if (!CanTriggerContentEvent(
+                        target,
+                        definition,
+                        currentDay))
+                {
+                    continue;
+                }
+
+                float weight =
+                    GetWeight(definition, target) *
+                    GetConfiguredWeightMultiplier(definition, target);
+
+                if (weight <= 0f)
+                    continue;
+
+                candidates.Add(new EventCandidate
+                {
+                    Jeepney = target,
+                    Type = definition.Type,
+                    EventId = definition.EventId,
+                    Weight = weight
+                });
+            }
+        }
+
         foreach (Jeepney jeepney in fleet)
         {
             if (jeepney == null)
@@ -642,26 +911,62 @@ public class EventManager
             Driver driver = jeepney.AssignedDriver;
             Debug.Log("driver: " + $"{driver?.Name}" + " fatigue: " + $"{driver?.Fatigue}" + " trust: " + $"{driver?.Trust}");
 
-            Debug.Log("drowsiness " + $"{driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay)}");
-            if (driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay))
-            {
-                float fatigueWeight = Mathf.InverseLerp(60f, 100f,
-                        driver.Fatigue
-                    );
+            // Debug.Log("drowsiness " + $"{driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay)}");
+            // if (driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay))
+            // {
+            //     float fatigueWeight = Mathf.InverseLerp(60f, 100f,
+            //             driver.Fatigue
+            //         );
 
-                float weight =
-                    0.5f +
-                    fatigueWeight * 2f;
+            //     float weight =
+            //         0.5f +
+            //         fatigueWeight * 2f;
+
+            //     candidates.Add(new EventCandidate
+            //     {
+            //         Jeepney = jeepney,
+            //         Type = GameEventType.Drowsiness,
+            //         Weight = weight
+            //     }
+            //     );
+
+            //     Debug.Log("added drowsiness candidate for " + $"{jeepney.Name}" + " with weight " + weight);
+            // }
+
+            EventDefinition drowsinessDefinition =
+                GetDefinition(GameEventType.Drowsiness);
+
+            bool drowsinessIsCatalogDriven =
+                drowsinessDefinition != null &&
+                !string.IsNullOrWhiteSpace(drowsinessDefinition.EventId);
+
+            if (!drowsinessIsCatalogDriven &&
+                driver != null &&
+                driver.Fatigue >= 60 &&
+                CanTriggerType(
+                    jeepney,
+                    GameEventType.Drowsiness,
+                    currentDay))
+            {
+                float fatigueWeight = Mathf.InverseLerp(
+                    60f,
+                    100f,
+                    driver.Fatigue
+                );
+
+                float weight = 0.5f + fatigueWeight * 2f;
 
                 candidates.Add(new EventCandidate
                 {
                     Jeepney = jeepney,
                     Type = GameEventType.Drowsiness,
                     Weight = weight
-                }
-                );
+                });
 
-                Debug.Log("added drowsiness candidate for " + $"{jeepney.Name}" + " with weight " + weight);
+                Debug.Log(
+                    $"Added legacy drowsiness candidate for {jeepney.Name} " +
+                    $"with weight {weight}"
+                );
             }
 
             /*
@@ -983,17 +1288,56 @@ public class EventManager
             return false;
         }
 
-        gameEvent = CreateEvent(selected.Jeepney, selected.Type);
+        if (!string.IsNullOrWhiteSpace(selected.EventId))
+        {
+            if (eventContentCatalog == null ||
+                !eventContentCatalog.TryCreateEventById(
+                    selected.EventId,
+                    selected.Jeepney,
+                    out gameEvent))
+            {
+                gameEvent = null;
+            }
+        }
+        else
+        {
+            gameEvent = CreateEvent(
+                selected.Jeepney,
+                selected.Type
+            );
+        }
 
         if (gameEvent == null)
         {
-            Debug.Log("game event is null");
+            Debug.Log(
+                $"Could not create selected event: " +
+                $"{selected.EventId ?? selected.Type.ToString()}"
+            );
+
             return false;
         }
 
-        RecordTriggeredEvent(selected.Jeepney, selected.Type, currentDay);
+        if (!string.IsNullOrWhiteSpace(selected.EventId))
+        {
+            RecordTriggeredContentEvent(
+                selected.Jeepney,
+                selected.EventId,
+                currentDay
+            );
+        }
+        else
+        {
+            RecordTriggeredEvent(
+                selected.Jeepney,
+                selected.Type,
+                currentDay
+            );
+        }
 
-        Debug.Log("event get successful");
+        Debug.Log(
+            $"Event get successful: " +
+            $"{selected.EventId ?? selected.Type.ToString()}"
+        );
 
         return true;
     }
@@ -2301,7 +2645,15 @@ public class EventManager
 
 public class EventDefinition
 {
-    public GameEventType Type;
+    public GameEventType Type = GameEventType.Generic;
+
+    // Defaults to true so existing hardcoded fallback definitions
+    // continue to behave as legacy event types.
+    public bool HasLegacyType = true;
+
+    // Empty for events using only the legacy factory.
+    public string EventId;
+
     public EventCategory Category;
 
     public int MinimumWeek;
@@ -2312,10 +2664,17 @@ public class EventDefinition
 
     public bool IndependentOnly;
     public bool CooperativeOnly;
-
     public bool Guaranteed;
 
     public int MaximumOccurrencesPerWeek;
-
     public float BaseWeight;
+
+    public List<EventTriggerCondition> TriggerConditions =
+        new List<EventTriggerCondition>();
+
+    public string WeightProperty;
+    public float WeightMinimumValue;
+    public float WeightMaximumValue = 100f;
+    public float WeightAtMinimum = 1f;
+    public float WeightAtMaximum = 1f;
 }

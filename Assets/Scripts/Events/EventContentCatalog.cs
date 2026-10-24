@@ -42,7 +42,11 @@ public class EventContentChoice
 [Serializable]
 public class EventScheduleContentDefinition
 {
+    // Optional legacy type. New catalog events can omit this.
     public string Type;
+
+    // Exact ID of the event content to create.
+    public string EventId;
     public string Category;
 
     public int MinimumWeek = 1;
@@ -58,6 +62,35 @@ public class EventScheduleContentDefinition
     public int MaximumOccurrencesPerWeek = 1;
 
     public float BaseWeight = 1f;
+
+    // All trigger conditions must be satisfied.
+    public List<EventTriggerCondition> TriggerConditions =
+        new List<EventTriggerCondition>();
+
+    // Optional state-based weight scaling.
+    public string WeightProperty;
+    public float WeightMinimumValue = 0f;
+    public float WeightMaximumValue = 100f;
+    public float WeightAtMinimum = 1f;
+    public float WeightAtMaximum = 1f;
+}
+
+[Serializable]
+public class EventTriggerCondition
+{
+    public string Property;
+    public string Operator;
+    public float Value;
+}
+
+public enum EventConditionOperator
+{
+    GreaterThan,
+    GreaterThanOrEqual,
+    LessThan,
+    LessThanOrEqual,
+    Equal,
+    NotEqual
 }
 
 public sealed class EventContentCatalog
@@ -67,7 +100,11 @@ public sealed class EventContentCatalog
     private readonly Dictionary<GameEventType, List<EventContentDefinition>>
         definitionsByType =
             new Dictionary<GameEventType, List<EventContentDefinition>>();
-
+    private readonly Dictionary<string, EventContentDefinition>
+        definitionsById =
+            new Dictionary<string, EventContentDefinition>(
+                StringComparer.OrdinalIgnoreCase
+            );
     private readonly HashSet<string> registeredIds =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     private readonly List<EventDefinition> schedulingDefinitions =
@@ -151,7 +188,8 @@ public sealed class EventContentCatalog
         return catalog;
     }
 
-    private void RegisterScheduleDefinition(EventScheduleContentDefinition schedule)
+    private void RegisterScheduleDefinition(
+        EventScheduleContentDefinition schedule)
     {
         if (schedule == null)
         {
@@ -159,13 +197,25 @@ public sealed class EventContentCatalog
             return;
         }
 
-        if (!Enum.TryParse<GameEventType>(
+        bool hasLegacyType = !string.IsNullOrWhiteSpace(schedule.Type);
+        GameEventType type = GameEventType.Generic;
+
+        if (hasLegacyType &&
+            !Enum.TryParse(
                 schedule.Type,
                 true,
-                out GameEventType type))
+                out type))
         {
             Debug.LogError(
                 $"Schedule has an unknown event Type: '{schedule.Type}'."
+            );
+            return;
+        }
+
+        if (!hasLegacyType && string.IsNullOrWhiteSpace(schedule.EventId))
+        {
+            Debug.LogError(
+                "A catalog schedule must specify EventId when Type is omitted."
             );
             return;
         }
@@ -176,8 +226,16 @@ public sealed class EventContentCatalog
                 out EventCategory category))
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' has an unknown Category: " +
-                $"'{schedule.Category}'."
+                $"Schedule has an unknown Category: '{schedule.Category}'."
+            );
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(schedule.EventId) &&
+            !registeredIds.Contains(schedule.EventId))
+        {
+            Debug.LogError(
+                $"Schedule references unknown EventId '{schedule.EventId}'."
             );
             return;
         }
@@ -186,7 +244,8 @@ public sealed class EventContentCatalog
             schedule.MaximumWeek < schedule.MinimumWeek)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' has an invalid week range."
+                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                "has an invalid week range."
             );
             return;
         }
@@ -197,8 +256,8 @@ public sealed class EventContentCatalog
                 schedule.MinimumRegulatoryPressure)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' has an invalid " +
-                "regulatory-pressure range."
+                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                "has an invalid regulatory-pressure range."
             );
             return;
         }
@@ -206,8 +265,8 @@ public sealed class EventContentCatalog
         if (schedule.MaximumOccurrencesPerWeek < 1)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' must allow at least " +
-                "one occurrence per week."
+                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                "must allow at least one occurrence per week."
             );
             return;
         }
@@ -215,7 +274,8 @@ public sealed class EventContentCatalog
         if (schedule.BaseWeight < 0f)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' has a negative BaseWeight."
+                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                "has a negative BaseWeight."
             );
             return;
         }
@@ -223,19 +283,91 @@ public sealed class EventContentCatalog
         if (schedule.IndependentOnly && schedule.CooperativeOnly)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.Type}' cannot be both " +
-                "IndependentOnly and CooperativeOnly."
+                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                "cannot be both IndependentOnly and CooperativeOnly."
             );
             return;
         }
 
-        foreach (EventDefinition existing in schedulingDefinitions)
+        // Guaranteed events still use the existing milestone pathway.
+        // We'll migrate guaranteed events separately.
+        if (schedule.Guaranteed && !hasLegacyType)
         {
-            if (existing.Type == type)
+            Debug.LogError(
+                $"Guaranteed catalog event '{schedule.EventId}' " +
+                "cannot yet omit Type. Keep it on the legacy milestone " +
+                "pathway until guaranteed scheduling is migrated."
+            );
+            return;
+        }
+
+        if (schedule.TriggerConditions == null)
+        {
+            schedule.TriggerConditions =
+                new List<EventTriggerCondition>();
+        }
+
+        foreach (EventTriggerCondition condition in schedule.TriggerConditions)
+        {
+            if (condition == null ||
+                !IsSupportedNumericProperty(condition.Property))
             {
                 Debug.LogError(
-                    $"Duplicate schedule for event type '{type}'. " +
-                    "Each event type must currently have one schedule."
+                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    "contains an unsupported trigger property."
+                );
+                return;
+            }
+
+            if (!Enum.TryParse<EventConditionOperator>(
+                    condition.Operator,
+                    true,
+                    out _))
+            {
+                Debug.LogError(
+                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    $"contains an unknown comparison operator: " +
+                    $"'{condition.Operator}'."
+                );
+                return;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(schedule.WeightProperty))
+        {
+            if (!IsSupportedNumericProperty(schedule.WeightProperty) ||
+                schedule.WeightMaximumValue <= schedule.WeightMinimumValue ||
+                schedule.WeightAtMinimum < 0f ||
+                schedule.WeightAtMaximum < 0f)
+            {
+                Debug.LogError(
+                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    "has invalid weight-scaling settings."
+                );
+                return;
+            }
+        }
+
+        foreach (EventDefinition existing in schedulingDefinitions)
+        {
+            bool sameEventId =
+                !string.IsNullOrWhiteSpace(schedule.EventId) &&
+                string.Equals(
+                    existing.EventId,
+                    schedule.EventId,
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+            bool sameLegacyType =
+                hasLegacyType &&
+                existing.HasLegacyType &&
+                existing.Type == type;
+
+            if (sameEventId || sameLegacyType)
+            {
+                Debug.LogError(
+                    $"Duplicate scheduling definition for " +
+                    $"'{schedule.EventId ?? schedule.Type}'."
                 );
                 return;
             }
@@ -244,6 +376,8 @@ public sealed class EventContentCatalog
         schedulingDefinitions.Add(new EventDefinition
         {
             Type = type,
+            HasLegacyType = hasLegacyType,
+            EventId = schedule.EventId,
             Category = category,
 
             MinimumWeek = schedule.MinimumWeek,
@@ -262,8 +396,33 @@ public sealed class EventContentCatalog
             MaximumOccurrencesPerWeek =
                 schedule.MaximumOccurrencesPerWeek,
 
-            BaseWeight = schedule.BaseWeight
+            BaseWeight = schedule.BaseWeight,
+            TriggerConditions = schedule.TriggerConditions,
+
+            WeightProperty = schedule.WeightProperty,
+            WeightMinimumValue = schedule.WeightMinimumValue,
+            WeightMaximumValue = schedule.WeightMaximumValue,
+            WeightAtMinimum = schedule.WeightAtMinimum,
+            WeightAtMaximum = schedule.WeightAtMaximum
         });
+    }
+
+    private static bool IsSupportedNumericProperty(string property)
+    {
+        switch (property)
+        {
+            case "DriverFatigue":
+            case "DriverTrust":
+            case "VehicleCondition":
+            case "RegulatoryPressure":
+            case "ModernizationReadiness":
+            case "Capital":
+            case "CurrentWeek":
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     public List<EventDefinition> GetSchedulingDefinitions()
@@ -285,16 +444,19 @@ public sealed class EventContentCatalog
             return;
         }
 
-        if (!Enum.TryParse<GameEventType>(
+        bool hasLegacyType = !string.IsNullOrWhiteSpace(definition.Type);
+        GameEventType legacyType = GameEventType.Generic;
+
+        if (hasLegacyType &&
+            !Enum.TryParse(
                 definition.Type,
                 true,
-                out GameEventType type))
+                out legacyType))
         {
             Debug.LogError(
                 $"Event '{definition.Id}' has an unknown Type: " +
                 $"'{definition.Type}'."
             );
-
             return;
         }
 
@@ -307,26 +469,18 @@ public sealed class EventContentCatalog
                 $"Event '{definition.Id}' has an unknown Category: " +
                 $"'{definition.Category}'."
             );
-
             return;
         }
 
         if (string.IsNullOrWhiteSpace(definition.Title))
         {
-            Debug.LogError(
-                $"Event '{definition.Id}' has no title."
-            );
-
+            Debug.LogError($"Event '{definition.Id}' has no title.");
             return;
         }
 
-        if (definition.Choices == null ||
-            definition.Choices.Count == 0)
+        if (definition.Choices == null || definition.Choices.Count == 0)
         {
-            Debug.LogError(
-                $"Event '{definition.Id}' has no choices."
-            );
-
+            Debug.LogError($"Event '{definition.Id}' has no choices.");
             return;
         }
 
@@ -335,19 +489,16 @@ public sealed class EventContentCatalog
             Debug.LogError(
                 $"Event '{definition.Id}' has a negative ContentWeight."
             );
-
             return;
         }
 
         foreach (EventContentChoice choice in definition.Choices)
         {
-            if (choice == null ||
-                string.IsNullOrWhiteSpace(choice.Text))
+            if (choice == null || string.IsNullOrWhiteSpace(choice.Text))
             {
                 Debug.LogError(
                     $"Event '{definition.Id}' contains a choice with no text."
                 );
-
                 return;
             }
 
@@ -362,19 +513,24 @@ public sealed class EventContentCatalog
             Debug.LogError(
                 $"Duplicate event content ID: '{definition.Id}'."
             );
-
             return;
         }
 
-        if (!definitionsByType.TryGetValue(
-                type,
-                out List<EventContentDefinition> definitions))
-        {
-            definitions = new List<EventContentDefinition>();
-            definitionsByType.Add(type, definitions);
-        }
+        definitionsById.Add(definition.Id, definition);
 
-        definitions.Add(definition);
+        // Maintain compatibility with the old type-based factory path.
+        if (hasLegacyType)
+        {
+            if (!definitionsByType.TryGetValue(
+                    legacyType,
+                    out List<EventContentDefinition> definitions))
+            {
+                definitions = new List<EventContentDefinition>();
+                definitionsByType.Add(legacyType, definitions);
+            }
+
+            definitions.Add(definition);
+        }
     }
 
     public bool HasDefinitionsForType(GameEventType type)
@@ -400,6 +556,16 @@ public sealed class EventContentCatalog
         return false;
     }
 
+    public bool HasEnabledContentForId(string eventId)
+    {
+        return !string.IsNullOrWhiteSpace(eventId) &&
+            definitionsById.TryGetValue(
+                eventId,
+                out EventContentDefinition definition) &&
+            definition.Enabled &&
+            definition.ContentWeight > 0f;
+    }
+
     public bool TryCreateEvent(
         GameEventType type,
         Jeepney target,
@@ -420,21 +586,59 @@ public sealed class EventContentCatalog
         foreach (EventContentDefinition definition in definitions)
         {
             if (definition.Enabled && definition.ContentWeight > 0f)
+            {
                 eligible.Add(definition);
+            }
         }
-
-        if (eligible.Count == 0)
-            return false;
 
         EventContentDefinition selected = SelectByWeight(eligible);
 
-        if (selected == null)
+        return selected != null &&
+            TryBuildGameEvent(selected, target, out gameEvent);
+    }
+
+    public bool TryCreateEventById(
+        string eventId,
+        Jeepney target,
+        out GameEvent gameEvent)
+    {
+        gameEvent = null;
+
+        if (string.IsNullOrWhiteSpace(eventId) ||
+            !definitionsById.TryGetValue(
+                eventId,
+                out EventContentDefinition definition) ||
+            !definition.Enabled ||
+            definition.ContentWeight <= 0f)
+        {
             return false;
+        }
+
+        return TryBuildGameEvent(definition, target, out gameEvent);
+    }
+
+    private bool TryBuildGameEvent(
+        EventContentDefinition definition,
+        Jeepney target,
+        out GameEvent gameEvent)
+    {
+        gameEvent = null;
 
         if (!Enum.TryParse<EventCategory>(
-                selected.Category,
+                definition.Category,
                 true,
                 out EventCategory category))
+        {
+            return false;
+        }
+
+        GameEventType type = GameEventType.Generic;
+
+        if (!string.IsNullOrWhiteSpace(definition.Type) &&
+            !Enum.TryParse(
+                definition.Type,
+                true,
+                out type))
         {
             return false;
         }
@@ -443,17 +647,17 @@ public sealed class EventContentCatalog
 
         gameEvent = new GameEvent
         {
-            Id = $"{selected.Id}_{targetId}",
+            Id = $"{definition.Id}_{targetId}",
             Type = type,
             Category = category,
-            Title = ApplyTokens(selected.Title, target),
-            Description = ApplyTokens(selected.Description, target),
-            IsEmergency = selected.IsEmergency,
+            Title = ApplyTokens(definition.Title, target),
+            Description = ApplyTokens(definition.Description, target),
+            IsEmergency = definition.IsEmergency,
             TargetJeepney = target,
             Choices = new List<EventChoice>()
         };
 
-        foreach (EventContentChoice contentChoice in selected.Choices)
+        foreach (EventContentChoice contentChoice in definition.Choices)
         {
             EventChoice choice = new EventChoice
             {
@@ -467,8 +671,6 @@ public sealed class EventContentCatalog
                 if (consequence == null)
                     continue;
 
-                // Copy the data so runtime events don't share mutable
-                // consequence objects with the catalog.
                 choice.Consequences.Add(new EventConsequence
                 {
                     CapitalChange = consequence.CapitalChange,
@@ -489,7 +691,7 @@ public sealed class EventContentCatalog
             gameEvent.Choices.Add(choice);
         }
 
-        return true;
+        return gameEvent.Choices.Count > 0;
     }
 
     private static EventContentDefinition SelectByWeight(
