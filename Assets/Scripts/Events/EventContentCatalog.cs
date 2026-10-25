@@ -671,20 +671,18 @@ public sealed class EventContentCatalog
                 if (consequence == null)
                     continue;
 
-                choice.Consequences.Add(new EventConsequence
-                {
+                choice.Consequences.Add(new EventConsequence {
                     CapitalChange = consequence.CapitalChange,
                     ConditionChange = consequence.ConditionChange,
                     TrustChange = consequence.TrustChange,
                     FatigueChange = consequence.FatigueChange,
-                    PermanentlyLoseVehicle =
-                        consequence.PermanentlyLoseVehicle,
+                    PermanentlyLoseVehicle = consequence.PermanentlyLoseVehicle,
                     VehicleLossReason = consequence.VehicleLossReason,
                     DriverResigns = consequence.DriverResigns,
-                    RegulatoryPressureChange =
-                        consequence.RegulatoryPressureChange,
-                    ModernizationReadinessChange =
-                        consequence.ModernizationReadinessChange
+                    TemporaryUnavailableDays = consequence.TemporaryUnavailableDays,
+                    TemporaryUnavailableReason = consequence.TemporaryUnavailableReason,
+                    RegulatoryPressureChange = consequence.RegulatoryPressureChange,
+                    ModernizationReadinessChange = consequence.ModernizationReadinessChange
                 });
             }
 

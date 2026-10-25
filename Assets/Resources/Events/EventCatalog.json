@@ -59,7 +59,12 @@
         {
           "Text": "Acknowledge",
           "Summary": "The catalog-only event was resolved.",
-          "Consequences": []
+          "Consequences": [
+            {
+              "TemporaryUnavailableDays": 2,
+              "TemporaryUnavailableReason": "Temporary downtime test"
+            }
+          ]
         }
       ]
     }

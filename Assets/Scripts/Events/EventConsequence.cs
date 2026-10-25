@@ -14,6 +14,9 @@ public class EventConsequence
     public bool PermanentlyLoseVehicle;
     public PermanentLossReason VehicleLossReason = PermanentLossReason.Mechanical;
     public bool DriverResigns;
+    public int TemporaryUnavailableDays;
+    public string TemporaryUnavailableReason; // optional explanation
+
     public int RegulatoryPressureChange;
     public int ModernizationReadinessChange;
 }

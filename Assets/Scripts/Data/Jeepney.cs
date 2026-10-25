@@ -49,6 +49,18 @@ public class Jeepney
 
     public PermanentLossReason PermanentLossReason { get; private set; }
 
+    private int temporaryUnavailableDaysRemaining;
+    private string temporaryUnavailableReason;
+
+    public int TemporaryUnavailableDaysRemaining =>
+        temporaryUnavailableDaysRemaining;
+
+    public bool IsTemporarilyUnavailable =>
+        temporaryUnavailableDaysRemaining > 0;
+
+    public string TemporaryUnavailableReason =>
+        temporaryUnavailableReason;
+
     public JeepCondition Condition
     {
         get
@@ -247,6 +259,35 @@ public class Jeepney
         PermanentLossReason = reason;
     }
 
+    public void SetTemporaryUnavailability(int days, string reason)
+    {
+        if (days <= 0 || IsPermanentlyLost)
+            return;
+
+        // Ensure the jeepney remains unavailable for at least
+        // the specified number of operating days.
+        temporaryUnavailableDaysRemaining = Mathf.Max(
+            temporaryUnavailableDaysRemaining,
+            days
+        );
+
+        if (!string.IsNullOrWhiteSpace(reason))
+            temporaryUnavailableReason = reason.Trim();
+        else
+            temporaryUnavailableReason = "Temporarily unavailable";
+    }
+
+    public void CompleteUnavailableOperatingDay()
+    {
+        if (temporaryUnavailableDaysRemaining <= 0)
+            return;
+
+        temporaryUnavailableDaysRemaining--;
+
+        if (temporaryUnavailableDaysRemaining == 0)
+            temporaryUnavailableReason = string.Empty;
+    }
+
     public bool IsAvailable
     {
         get
@@ -261,6 +302,9 @@ public class Jeepney
                 return false;
 
             if (AssignedDriver.HasResigned)
+                return false;
+
+            if (IsTemporarilyUnavailable)
                 return false;
 
             return true;
@@ -290,6 +334,17 @@ public class Jeepney
 
             if (!AssignedDriver.IsAvailable)
                 return "Driver unavailable";
+            
+            if (IsTemporarilyUnavailable)
+            {
+                string reason = string.IsNullOrWhiteSpace(
+                    temporaryUnavailableReason)
+                    ? "Temporarily unavailable"
+                    : temporaryUnavailableReason;
+
+                return $"{reason} " +
+                    $"({temporaryUnavailableDaysRemaining} day(s) remaining)";
+            }
 
             return "";
         }

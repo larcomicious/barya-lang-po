@@ -486,6 +486,9 @@ public class EventManager
             return false;
         }
 
+        if (jeepney.IsTemporarilyUnavailable)
+            return false;
+
         if (jeepney.AssignedDriver == null)
         {
             Debug.Log("why: assigned driver null for " + $"{type}");
@@ -538,6 +541,9 @@ public class EventManager
             return false;
 
         if (!jeepney.IsOperational())
+            return false;
+
+        if (jeepney.IsTemporarilyUnavailable)
             return false;
 
         if (jeepney.AssignedDriver == null ||

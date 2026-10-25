@@ -182,6 +182,21 @@ public class SimulationState : IGameState
             if (jeepney.AssignedDriver.HasResigned)
                 continue;
 
+            if (jeepney.IsTemporarilyUnavailable)
+            {
+                string reason = jeepney.TemporaryUnavailableReason;
+
+                RecordChange(
+                    "FLEET",
+                    $"{jeepney.Name} did not operate today. " +
+                    $"{reason}. No boundary income was collected."
+                );
+
+                jeepney.CompleteUnavailableOperatingDay();
+
+                continue;
+            }
+
             int boundaryRemittance = jeepney.SimulateDailyOperation();
 
             session.Capital += boundaryRemittance;
@@ -476,6 +491,34 @@ public class SimulationState : IGameState
         */
         if (target == null)
             return;
+        
+        /*
+        * TEMPORARY VEHICLE UNAVAILABILITY
+        */
+        if (consequence.TemporaryUnavailableDays > 0)
+        {
+            string reason =
+                string.IsNullOrWhiteSpace(
+                    consequence.TemporaryUnavailableReason)
+                ? "Temporarily unavailable"
+                : consequence.TemporaryUnavailableReason.Trim();
+
+            target.SetTemporaryUnavailability(
+                consequence.TemporaryUnavailableDays,
+                reason
+            );
+
+            RecordChange(
+                "FLEET",
+                $"{target.Name} will be unavailable for " +
+                $"{consequence.TemporaryUnavailableDays} operating day(s). " +
+                reason
+            );
+
+            simulationUI.ShowImpact(
+                $"{target.Name} OFFLINE"
+            );
+        }
 
         Driver driver = target.AssignedDriver;
 
