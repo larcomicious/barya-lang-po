@@ -310,6 +310,19 @@ public class SimulationState : IGameState
             ApplyConsequence(gameEvent, consequence);
         }
 
+        // only schedules the follow-up associated with the choice that the player actually selected. It doesn't schedule follow-ups for choices that weren't taken.
+        if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+        {
+            eventManager.ScheduleFollowUp(
+                choice.FollowUpEventId,
+                gameEvent.TargetJeepney,
+                choice.FollowUpDelayDays,
+                currentDay,
+                gameEvent.Id,
+                choice.ChoiceId
+            );
+        }
+
         simulationUI.Refresh();
     }
 

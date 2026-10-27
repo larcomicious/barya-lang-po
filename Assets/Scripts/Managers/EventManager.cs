@@ -10,6 +10,19 @@ public class EventManager
         public string EventId;
         public float Weight;
     }
+    // for event chains
+    private sealed class PendingFollowUpEvent
+    {
+        public string EventId;
+        public string TargetJeepneyId;
+
+        public int DueAbsoluteDay;
+        public long Sequence;
+
+        public string SourceEventId;
+        public string SourceChoiceId;
+    }
+
     private readonly Dictionary<string, int> lastTriggeredDayByJeep = new();
 
     private readonly Dictionary<string, int> weeklyTriggerCounts = new();
@@ -20,6 +33,9 @@ public class EventManager
 
     private GameSessionData session;
     private readonly EventContentCatalog eventContentCatalog;
+
+    private readonly List<PendingFollowUpEvent> pendingFollowUps = new List<PendingFollowUpEvent>();
+    private long nextFollowUpSequence;
     
     public EventManager(GameSessionData gameSession)
     {
@@ -409,6 +425,81 @@ public class EventManager
             out int count)
             ? count
             : 0;
+    }
+
+    // works across week boundaries
+    public void ScheduleFollowUp(
+        string eventId,
+        Jeepney target,
+        int delayDays,
+        int currentDay,
+        string sourceEventId,
+        string sourceChoiceId)
+    {
+        if (string.IsNullOrWhiteSpace(eventId))
+            return;
+
+        if (eventContentCatalog == null ||
+            !eventContentCatalog.HasEnabledContentForId(eventId))
+        {
+            Debug.LogError(
+                $"Cannot schedule follow-up '{eventId}'. " +
+                "Its event content is missing or disabled."
+            );
+            return;
+        }
+
+        int safeDelay = Mathf.Max(1, delayDays);
+
+        int dueAbsoluteDay =
+            GetAbsoluteDay(currentWeek, currentDay) + safeDelay;
+
+        string targetId = target != null ? target.Id : string.Empty;
+
+        // Prevent accidentally scheduling the exact same follow-up twice
+        // for the same target and due day.
+        foreach (PendingFollowUpEvent pending in pendingFollowUps)
+        {
+            if (pending.EventId == eventId &&
+                pending.TargetJeepneyId == targetId &&
+                pending.DueAbsoluteDay == dueAbsoluteDay)
+            {
+                Debug.LogWarning(
+                    $"Duplicate follow-up '{eventId}' was not scheduled."
+                );
+                return;
+            }
+        }
+
+        PendingFollowUpEvent followUp = new PendingFollowUpEvent
+        {
+            EventId = eventId,
+            TargetJeepneyId = targetId,
+            DueAbsoluteDay = dueAbsoluteDay,
+            Sequence = nextFollowUpSequence++,
+            SourceEventId = sourceEventId,
+            SourceChoiceId = sourceChoiceId
+        };
+
+        pendingFollowUps.Add(followUp);
+
+        Debug.Log(
+            $"Scheduled follow-up '{eventId}' for absolute day " +
+            $"{dueAbsoluteDay}. Source: '{sourceEventId}', " +
+            $"choice: '{sourceChoiceId}'."
+        );
+    }
+    
+    private int GetAbsoluteDay(int week, int day)
+    {
+        int daysPerWeek =
+            session != null && session.NumberOfDays > 0
+                ? session.NumberOfDays
+                : 7;
+
+        return
+            Mathf.Max(0, week - 1) * daysPerWeek +
+            Mathf.Max(1, day);
     }
 
     private void RecordTriggeredEvent(
@@ -864,6 +955,12 @@ public class EventManager
             return true;
         }
 
+        if (TryGetDueFollowUpEvent(fleet, currentDay, out gameEvent))
+        {
+            Debug.Log("follow-up event triggered: " + gameEvent.Type);
+            return true;
+        }
+
         List<EventCandidate> candidates = new List<EventCandidate>();
 
         // DATA-DRIVEN CATALOG EVENTS
@@ -916,28 +1013,6 @@ public class EventManager
             */
             Driver driver = jeepney.AssignedDriver;
             Debug.Log("driver: " + $"{driver?.Name}" + " fatigue: " + $"{driver?.Fatigue}" + " trust: " + $"{driver?.Trust}");
-
-            // Debug.Log("drowsiness " + $"{driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay)}");
-            // if (driver != null && driver.Fatigue >= 60 && CanTriggerType(jeepney, GameEventType.Drowsiness, currentDay))
-            // {
-            //     float fatigueWeight = Mathf.InverseLerp(60f, 100f,
-            //             driver.Fatigue
-            //         );
-
-            //     float weight =
-            //         0.5f +
-            //         fatigueWeight * 2f;
-
-            //     candidates.Add(new EventCandidate
-            //     {
-            //         Jeepney = jeepney,
-            //         Type = GameEventType.Drowsiness,
-            //         Weight = weight
-            //     }
-            //     );
-
-            //     Debug.Log("added drowsiness candidate for " + $"{jeepney.Name}" + " with weight " + weight);
-            // }
 
             EventDefinition drowsinessDefinition =
                 GetDefinition(GameEventType.Drowsiness);
@@ -1451,6 +1526,111 @@ public class EventManager
         }
 
         return false;
+    }
+
+    private bool TryGetDueFollowUpEvent(
+        List<Jeepney> fleet,
+        int currentDay,
+        out GameEvent gameEvent)
+    {
+        gameEvent = null;
+
+        int todayAbsoluteDay = GetAbsoluteDay(currentWeek, currentDay);
+
+        while (true)
+        {
+            int dueIndex = -1;
+
+            // Find the earliest due event. Sequence preserves insertion order
+            // for events with the same due date.
+            for (int i = 0; i < pendingFollowUps.Count; i++)
+            {
+                PendingFollowUpEvent candidate = pendingFollowUps[i];
+
+                if (candidate.DueAbsoluteDay > todayAbsoluteDay)
+                    continue;
+
+                if (dueIndex < 0)
+                {
+                    dueIndex = i;
+                    continue;
+                }
+
+                PendingFollowUpEvent current =
+                    pendingFollowUps[dueIndex];
+
+                if (candidate.DueAbsoluteDay < current.DueAbsoluteDay ||
+                    (candidate.DueAbsoluteDay == current.DueAbsoluteDay &&
+                    candidate.Sequence < current.Sequence))
+                {
+                    dueIndex = i;
+                }
+            }
+
+            if (dueIndex < 0)
+                return false;
+
+            PendingFollowUpEvent due = pendingFollowUps[dueIndex];
+
+            // Remove it before attempting creation so a broken event cannot
+            // remain permanently stuck at the front of the queue.
+            pendingFollowUps.RemoveAt(dueIndex);
+
+            Jeepney target = null;
+
+            if (!string.IsNullOrWhiteSpace(due.TargetJeepneyId))
+            {
+                if (fleet != null)
+                {
+                    foreach (Jeepney jeepney in fleet)
+                    {
+                        if (jeepney != null &&
+                            jeepney.Id == due.TargetJeepneyId)
+                        {
+                            target = jeepney;
+                            break;
+                        }
+                    }
+                }
+
+                if (target == null)
+                {
+                    Debug.LogWarning(
+                        $"Discarding follow-up '{due.EventId}'. " +
+                        $"Target jeepney '{due.TargetJeepneyId}' " +
+                        "could not be found."
+                    );
+
+                    continue;
+                }
+            }
+
+            if (!eventContentCatalog.TryCreateEventById(
+                    due.EventId,
+                    target,
+                    out gameEvent))
+            {
+                Debug.LogWarning(
+                    $"Could not create due follow-up '{due.EventId}'."
+                );
+
+                continue;
+            }
+
+            RecordTriggeredContentEvent(
+                target,
+                due.EventId,
+                currentDay
+            );
+
+            Debug.Log(
+                $"Follow-up event '{due.EventId}' is now due. " +
+                $"Originally scheduled by '{due.SourceEventId}', " +
+                $"choice '{due.SourceChoiceId}'."
+            );
+
+            return true;
+        }
     }
 
     // 1. Add event type

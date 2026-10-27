@@ -31,12 +31,16 @@ public class EventContentDefinition
 [Serializable]
 public class EventContentChoice
 {
+    public string ChoiceId;
     public string Text;
     public string Summary;
 
-    public List<EventConsequence> Consequences =
-        new List<EventConsequence>();
+    public List<EventConsequence> Consequences = new List<EventConsequence>();
+
+    public string FollowUpEventId;
+    public int FollowUpDelayDays = 1;
 }
+
 [Serializable]
 public class EventScheduleContentDefinition
 {
@@ -173,6 +177,8 @@ public sealed class EventContentCatalog
                 catalog.RegisterScheduleDefinition(schedule);
             }
         }
+
+        catalog.ValidateFollowUpReferences();
 
         Debug.Log(
             $"Loaded {catalog.registeredIds.Count} event content definition(s) " +
@@ -490,12 +496,44 @@ public sealed class EventContentCatalog
             return;
         }
 
-        foreach (EventContentChoice choice in definition.Choices)
+
+        // event chain 
+        HashSet<string> choiceIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        for (int i = 0; i < definition.Choices.Count; i++)
         {
+            EventContentChoice choice = definition.Choices[i];
+
             if (choice == null || string.IsNullOrWhiteSpace(choice.Text))
             {
                 Debug.LogError(
                     $"Event '{definition.Id}' contains a choice with no text."
+                );
+                return;
+            }
+
+            // Existing events do not need to be manually updated immediately.
+            // Generate a stable default based on the event ID and list position.
+            if (string.IsNullOrWhiteSpace(choice.ChoiceId))
+            {
+                choice.ChoiceId = $"{definition.Id}_choice_{i + 1}";
+            }
+
+            if (!choiceIds.Add(choice.ChoiceId))
+            {
+                Debug.LogError(
+                    $"Event '{definition.Id}' has duplicate ChoiceId " +
+                    $"'{choice.ChoiceId}'."
+                );
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId) &&
+                choice.FollowUpDelayDays < 1)
+            {
+                Debug.LogError(
+                    $"Choice '{choice.ChoiceId}' must delay its follow-up " +
+                    "by at least one operating day."
                 );
                 return;
             }
@@ -564,6 +602,27 @@ public sealed class EventContentCatalog
             definition.ContentWeight > 0f;
     }
 
+    public void ValidateFollowUpReferences()
+    {
+        foreach (EventContentDefinition definition in definitionsById.Values)
+        {
+            foreach (EventContentChoice choice in definition.Choices)
+            {
+                if (string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+                    continue;
+
+                if (!definitionsById.ContainsKey(choice.FollowUpEventId))
+                {
+                    Debug.LogError(
+                        $"Event '{definition.Id}', choice '{choice.ChoiceId}', " +
+                        $"references missing follow-up event " +
+                        $"'{choice.FollowUpEventId}'."
+                    );
+                }
+            }
+        }
+    }
+
     public bool TryCreateEvent(
         GameEventType type,
         Jeepney target,
@@ -615,10 +674,7 @@ public sealed class EventContentCatalog
         return TryBuildGameEvent(definition, target, out gameEvent);
     }
 
-    private bool TryBuildGameEvent(
-        EventContentDefinition definition,
-        Jeepney target,
-        out GameEvent gameEvent)
+    private bool TryBuildGameEvent(EventContentDefinition definition, Jeepney target, out GameEvent gameEvent)
     {
         gameEvent = null;
 
@@ -658,11 +714,16 @@ public sealed class EventContentCatalog
         {
             EventChoice choice = new EventChoice
             {
+                ChoiceId = contentChoice.ChoiceId,
                 Text = ApplyTokens(contentChoice.Text, target),
                 Summary = ApplyTokens(contentChoice.Summary, target),
+
+                FollowUpEventId = contentChoice.FollowUpEventId,
+                FollowUpDelayDays = contentChoice.FollowUpDelayDays,
+
                 Consequences = new List<EventConsequence>()
             };
-
+            
             foreach (EventConsequence consequence in contentChoice.Consequences)
             {
                 if (consequence == null)

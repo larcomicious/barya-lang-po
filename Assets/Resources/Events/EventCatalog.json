@@ -65,6 +65,64 @@
           ]
         }
       ]
+    },
+    {
+      "Id": "chain_driver_rest_test",
+      "Category": "Driver",
+      "Title": "Driver Needs Rest",
+      "Description": "{DriverName} asks to stop and rest for a while.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "allow_rest",
+          "Text": "Allow the Rest",
+          "Summary": "You let the driver rest.",
+          "Consequences": [],
+          "FollowUpEventId": "chain_rest_followup",
+          "FollowUpDelayDays": 1
+        },
+        {
+          "ChoiceId": "refuse_rest",
+          "Text": "Keep Running",
+          "Summary": "You tell the driver to continue.",
+          "Consequences": [],
+          "FollowUpEventId": "chain_refusal_followup",
+          "FollowUpDelayDays": 2
+        }
+      ]
+    },
+    {
+      "Id": "chain_rest_followup",
+      "Category": "Driver",
+      "Title": "Driver Returns from Rest",
+      "Description": "{DriverName} returns after being allowed to rest. The earlier decision is now part of the operation's history.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "acknowledge_rest",
+          "Text": "Acknowledge the Driver",
+          "Summary": "The driver returns to work.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "chain_refusal_followup",
+      "Category": "Driver",
+      "Title": "Driver Raises Another Concern",
+      "Description": "{DriverName} brings up the earlier decision to continue operating instead of resting.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "hear_concern",
+          "Text": "Hear the Concern",
+          "Summary": "You listen to the driver's concern.",
+          "Consequences": []
+        }
+      ]
     }
   ],
   "Schedules": [
@@ -80,6 +138,26 @@
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
       "BaseWeight": 100.0,
+      "TriggerConditions": [
+        {
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "EventId": "chain_driver_rest_test",
+      "Category": "Driver",
+      "MinimumWeek": 1,
+      "MaximumWeek": 1,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1000000.0,
       "TriggerConditions": [
         {
           "Property": "CurrentWeek",
