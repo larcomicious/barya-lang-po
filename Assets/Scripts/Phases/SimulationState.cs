@@ -1,6 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+public enum SimulationPhase
+{
+    Operating,
+    WeekComplete
+}
+
 public class SimulationState : IGameState
 {
     private GameManager gameManager;
@@ -44,9 +50,15 @@ public class SimulationState : IGameState
     private SimulationEventQueue eventQueue;
 
     // speed settings
-    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f};
+    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f};
     private int simulationSpeedIndex = 0;
     public float SimulationSpeed => SimulationSpeedOptions[simulationSpeedIndex];
+
+
+    private SimulationPhase currentPhase = SimulationPhase.Operating;
+    public SimulationPhase CurrentPhase => currentPhase;
+    public bool IsWeekComplete => currentPhase == SimulationPhase.WeekComplete;
+    
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -128,6 +140,8 @@ public class SimulationState : IGameState
     {
         dayDuration = session.DayDuration;
         numberOfDays = session.NumberOfDays;
+
+        currentPhase = SimulationPhase.Operating;
 
         currentDay = 1;
         dayTimer = dayDuration;
