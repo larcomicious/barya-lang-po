@@ -109,6 +109,16 @@ public enum EventConditionOperator
 
 public sealed class EventContentCatalog
 {
+    private sealed class FollowUpEdge
+    {
+        public EventContentDefinition Source;
+        public EventContentChoice Choice;
+
+        public EventFollowUpContentDefinition FollowUp;
+        public string TargetId;
+
+        public bool IsLegacy;
+    }
     private const string ResourcePath = "Events/EventCatalog";
 
     private readonly Dictionary<GameEventType, List<EventContentDefinition>>
@@ -679,48 +689,364 @@ public sealed class EventContentCatalog
 
     public bool HasEnabledContentForId(string eventId)
     {
-        return !string.IsNullOrWhiteSpace(eventId) &&
-            definitionsById.TryGetValue(
-                eventId,
-                out EventContentDefinition definition) &&
-            definition.Enabled &&
-            definition.ContentWeight > 0f;
+        return !string.IsNullOrWhiteSpace(eventId) && definitionsById.TryGetValue(eventId, out EventContentDefinition definition) && definition.Enabled;
     }
 
     public void ValidateFollowUpReferences()
     {
+        RemoveInvalidFollowUpReferences();
+
+        List<FollowUpEdge> edges = CollectFollowUpEdges();
+
+        Dictionary<string, List<FollowUpEdge>> graph = BuildFollowUpGraph(edges);
+
+        Dictionary<string, int> visitState = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        List<FollowUpEdge> cyclicEdges = new List<FollowUpEdge>();
+
+        // Visit every event, including events that aren't currently scheduled.
+        foreach (string eventId in definitionsById.Keys)
+        {
+            if (!visitState.ContainsKey(eventId))
+            {
+                FindCycleEdges(eventId, graph, visitState, cyclicEdges);
+            }
+        }
+
+        // Remove only the edges that close cycles. Other valid branches
+        // remain usable.
+        foreach (FollowUpEdge edge in cyclicEdges)
+        {
+            Debug.LogError(
+                $"[EventCatalog] Circular event chain detected: " +
+                $"'{edge.Source.Id}' -> '{edge.TargetId}'. " +
+                "This follow-up link has been disabled."
+            );
+
+            RemoveFollowUpEdge(edge);
+        }
+
+        // Rebuild the graph after the invalid links have been removed.
+        edges = CollectFollowUpEdges();
+        graph = BuildFollowUpGraph(edges);
+
+        WarnAboutUnreachableEvents(graph);
+    }
+
+    private void RemoveInvalidFollowUpReferences()
+    {
         foreach (EventContentDefinition definition in definitionsById.Values)
         {
+            if (definition.Choices == null)
+                continue;
+
             foreach (EventContentChoice choice in definition.Choices)
             {
-                // Validate the legacy single-follow-up field.
-                if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId) &&
-                    !definitionsById.ContainsKey(choice.FollowUpEventId))
+                if (choice.FollowUps != null &&
+                    choice.FollowUps.Count > 0)
                 {
-                    Debug.LogError(
-                        $"Event '{definition.Id}', choice '{choice.ChoiceId}', " +
-                        $"references missing follow-up event " +
-                        $"'{choice.FollowUpEventId}'."
-                    );
-                }
-
-                if (choice.FollowUps == null)
-                    continue;
-
-                foreach (EventFollowUpContentDefinition followUp in choice.FollowUps)
-                {
-                    if (followUp == null)
-                        continue;
-
-                    if (!definitionsById.ContainsKey(followUp.EventId))
+                    for (int i = choice.FollowUps.Count - 1; i >= 0; i--)
                     {
-                        Debug.LogError(
-                            $"Event '{definition.Id}', choice '{choice.ChoiceId}', " +
-                            $"references missing follow-up event " +
-                            $"'{followUp.EventId}'."
-                        );
+                        EventFollowUpContentDefinition followUp = choice.FollowUps[i];
+
+                        if (followUp == null ||
+                            string.IsNullOrWhiteSpace(followUp.EventId))
+                        {
+                            Debug.LogError(
+                                $"[EventCatalog] Event '{definition.Id}', " +
+                                $"choice '{choice.ChoiceId}', contains an " +
+                                "invalid follow-up entry. It has been removed."
+                            );
+
+                            choice.FollowUps.RemoveAt(i);
+                            continue;
+                        }
+
+                        if (!definitionsById.TryGetValue(
+                                followUp.EventId,
+                                out EventContentDefinition target))
+                        {
+                            Debug.LogError(
+                                $"[EventCatalog] Event '{definition.Id}', " +
+                                $"choice '{choice.ChoiceId}', references " +
+                                $"missing event '{followUp.EventId}'. " +
+                                "That branch has been removed."
+                            );
+
+                            choice.FollowUps.RemoveAt(i);
+                            continue;
+                        }
+
+                        if (!target.Enabled)
+                        {
+                            Debug.LogWarning(
+                                $"[EventCatalog] Event '{definition.Id}', " +
+                                $"choice '{choice.ChoiceId}', references " +
+                                $"disabled event '{followUp.EventId}'. " +
+                                "That branch has been removed."
+                            );
+
+                            choice.FollowUps.RemoveAt(i);
+                        }
+                    }
+
+                    // The runtime prioritizes FollowUps when the list is
+                    // populated. Do not accidentally activate a legacy
+                    // FollowUpEventId if all new-format branches were removed.
+                    if (choice.FollowUps.Count == 0)
+                    {
+                        choice.FollowUpEventId = string.Empty;
                     }
                 }
+                else if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+                {
+                    if (!definitionsById.TryGetValue(
+                            choice.FollowUpEventId,
+                            out EventContentDefinition target))
+                    {
+                        Debug.LogError(
+                            $"[EventCatalog] Event '{definition.Id}', " +
+                            $"choice '{choice.ChoiceId}', references missing " +
+                            $"event '{choice.FollowUpEventId}'. " +
+                            "That follow-up has been removed."
+                        );
+
+                        choice.FollowUpEventId = string.Empty;
+                    }
+                    else if (!target.Enabled)
+                    {
+                        Debug.LogWarning(
+                            $"[EventCatalog] Event '{definition.Id}', " +
+                            $"choice '{choice.ChoiceId}', references disabled " +
+                            $"event '{choice.FollowUpEventId}'. " +
+                            "That follow-up has been removed."
+                        );
+
+                        choice.FollowUpEventId = string.Empty;
+                    }
+                }
+            }
+        }
+    }
+
+    private List<FollowUpEdge> CollectFollowUpEdges()
+    {
+        List<FollowUpEdge> edges = new List<FollowUpEdge>();
+
+        foreach (EventContentDefinition definition in definitionsById.Values)
+        {
+            if (definition.Choices == null)
+                continue;
+
+            foreach (EventContentChoice choice in definition.Choices)
+            {
+                if (choice == null)
+                    continue;
+
+                if (choice.FollowUps != null &&
+                    choice.FollowUps.Count > 0)
+                {
+                    foreach (EventFollowUpContentDefinition followUp
+                            in choice.FollowUps)
+                    {
+                        if (followUp == null ||
+                            string.IsNullOrWhiteSpace(followUp.EventId))
+                        {
+                            continue;
+                        }
+
+                        edges.Add(new FollowUpEdge
+                        {
+                            Source = definition,
+                            Choice = choice,
+                            FollowUp = followUp,
+                            TargetId = followUp.EventId,
+                            IsLegacy = false
+                        });
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+                {
+                    edges.Add(new FollowUpEdge
+                    {
+                        Source = definition,
+                        Choice = choice,
+                        TargetId = choice.FollowUpEventId,
+                        IsLegacy = true
+                    });
+                }
+            }
+        }
+
+        return edges;
+    }
+
+    private Dictionary<string, List<FollowUpEdge>> BuildFollowUpGraph(
+        List<FollowUpEdge> edges)
+    {
+        Dictionary<string, List<FollowUpEdge>> graph =
+            new Dictionary<string, List<FollowUpEdge>>(
+                StringComparer.OrdinalIgnoreCase
+            );
+
+        foreach (FollowUpEdge edge in edges)
+        {
+            if (!graph.TryGetValue(
+                    edge.Source.Id,
+                    out List<FollowUpEdge> outgoing))
+            {
+                outgoing = new List<FollowUpEdge>();
+                graph.Add(edge.Source.Id, outgoing);
+            }
+
+            outgoing.Add(edge);
+        }
+
+        return graph;
+    }
+
+    private void FindCycleEdges(
+        string eventId,
+        Dictionary<string, List<FollowUpEdge>> graph,
+        Dictionary<string, int> visitState,
+        List<FollowUpEdge> cyclicEdges)
+    {
+        // 1 = currently visiting, 2 = fully visited.
+        visitState[eventId] = 1;
+
+        if (graph.TryGetValue(
+                eventId,
+                out List<FollowUpEdge> outgoing))
+        {
+            foreach (FollowUpEdge edge in outgoing)
+            {
+                if (!definitionsById.ContainsKey(edge.TargetId))
+                    continue;
+
+                if (!visitState.TryGetValue(
+                        edge.TargetId,
+                        out int targetState))
+                {
+                    FindCycleEdges(
+                        edge.TargetId,
+                        graph,
+                        visitState,
+                        cyclicEdges
+                    );
+                }
+                else if (targetState == 1)
+                {
+                    // This edge points back into the active traversal path.
+                    cyclicEdges.Add(edge);
+                }
+            }
+        }
+
+        visitState[eventId] = 2;
+    }
+
+    private void RemoveFollowUpEdge(FollowUpEdge edge)
+    {
+        if (edge.IsLegacy)
+        {
+            if (edge.Choice.FollowUpEventId == edge.TargetId)
+            {
+                edge.Choice.FollowUpEventId = string.Empty;
+            }
+
+            return;
+        }
+
+        if (edge.Choice.FollowUps == null)
+            return;
+
+        edge.Choice.FollowUps.Remove(edge.FollowUp);
+
+        if (edge.Choice.FollowUps.Count == 0)
+        {
+            edge.Choice.FollowUpEventId = string.Empty;
+        }
+    }
+
+    private void WarnAboutUnreachableEvents(
+        Dictionary<string, List<FollowUpEdge>> graph)
+    {
+        HashSet<string> reachable =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        Queue<string> queue = new Queue<string>();
+
+        // Seed the traversal with events that can be started by a schedule.
+        foreach (EventDefinition schedule in schedulingDefinitions)
+        {
+            if (!string.IsNullOrWhiteSpace(schedule.EventId) &&
+                definitionsById.TryGetValue(
+                    schedule.EventId,
+                    out EventContentDefinition directlyScheduled) &&
+                directlyScheduled.Enabled &&
+                reachable.Add(directlyScheduled.Id))
+            {
+                queue.Enqueue(directlyScheduled.Id);
+            }
+
+            // Legacy schedules can select any content definition registered
+            // for their matching GameEventType.
+            if (!schedule.HasLegacyType)
+                continue;
+
+            foreach (EventContentDefinition definition in definitionsById.Values)
+            {
+                if (!definition.Enabled ||
+                    string.IsNullOrWhiteSpace(definition.Type))
+                {
+                    continue;
+                }
+
+                if (Enum.TryParse(
+                        definition.Type,
+                        true,
+                        out GameEventType contentType) &&
+                    contentType == schedule.Type &&
+                    reachable.Add(definition.Id))
+                {
+                    queue.Enqueue(definition.Id);
+                }
+            }
+        }
+
+        // Follow the graph from scheduled roots.
+        while (queue.Count > 0)
+        {
+            string sourceId = queue.Dequeue();
+
+            if (!graph.TryGetValue(
+                    sourceId,
+                    out List<FollowUpEdge> outgoing))
+            {
+                continue;
+            }
+
+            foreach (FollowUpEdge edge in outgoing)
+            {
+                if (definitionsById.TryGetValue(
+                        edge.TargetId,
+                        out EventContentDefinition target) &&
+                    target.Enabled &&
+                    reachable.Add(target.Id))
+                {
+                    queue.Enqueue(target.Id);
+                }
+            }
+        }
+
+        foreach (EventContentDefinition definition in definitionsById.Values)
+        {
+            if (definition.Enabled && !reachable.Contains(definition.Id))
+            {
+                Debug.LogWarning(
+                    $"[EventCatalog] Event '{definition.Id}' is enabled " +
+                    "but has no path from a schedule. It may be unused content."
+                );
             }
         }
     }
@@ -767,8 +1093,7 @@ public sealed class EventContentCatalog
             !definitionsById.TryGetValue(
                 eventId,
                 out EventContentDefinition definition) ||
-            !definition.Enabled ||
-            definition.ContentWeight <= 0f)
+            !definition.Enabled)
         {
             return false;
         }

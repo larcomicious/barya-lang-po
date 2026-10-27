@@ -47,26 +47,6 @@
       ]
     },
     {
-      "Id": "zz_catalog_path_test",
-      "Category": "Operational",
-      "Title": "Catalog Path Test",
-      "Description": "This test event was created from catalog data for {JeepneyName}.",
-      "Enabled": true,
-      "ContentWeight": 1.0,
-      "Choices": [
-        {
-          "Text": "Acknowledge",
-          "Summary": "The catalog-only event was resolved.",
-          "Consequences": [
-            {
-              "TemporaryUnavailableDays": 2,
-              "TemporaryUnavailableReason": "Temporary downtime test"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "Id": "chain_driver_rest_test",
       "Category": "Driver",
       "Title": "Driver Needs Rest",
@@ -183,26 +163,6 @@
     }
   ],
   "Schedules": [
-    {
-      "EventId": "zz_catalog_path_test",
-      "Category": "Operational",
-      "MinimumWeek": 1,
-      "MaximumWeek": 1,
-      "MinimumRegulatoryPressure": 0,
-      "MaximumRegulatoryPressure": 100,
-      "IndependentOnly": false,
-      "CooperativeOnly": false,
-      "Guaranteed": false,
-      "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 100.0,
-      "TriggerConditions": [
-        {
-          "Property": "CurrentWeek",
-          "Operator": "Equal",
-          "Value": 1
-        }
-      ]
-    },
     {
       "EventId": "chain_driver_rest_test",
       "Category": "Driver",

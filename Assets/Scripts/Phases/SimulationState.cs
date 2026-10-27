@@ -49,7 +49,14 @@ public class SimulationState : IGameState
 
         plan = session.CurrentPlan;
 
-        eventManager = new EventManager(session);
+        if (eventManager == null)
+        {
+            eventManager = new EventManager(session);
+        }
+        else
+        {
+            eventManager.SetSession(session);
+        }
 
         simulationUI = gameManager.GetSimulationUI();
 
@@ -319,7 +326,8 @@ public class SimulationState : IGameState
                 choice.FollowUpDelayDays,
                 currentDay,
                 gameEvent.Id,
-                choice.ChoiceId
+                choice.ChoiceId,
+                gameEvent.ChainDepth
             );
         }
         else if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
@@ -331,7 +339,8 @@ public class SimulationState : IGameState
                 choice.FollowUpDelayDays,
                 currentDay,
                 gameEvent.Id,
-                choice.ChoiceId
+                choice.ChoiceId,
+                gameEvent.ChainDepth
             );
         }
 

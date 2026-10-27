@@ -22,6 +22,8 @@ public class EventManager
 
         public string SourceEventId;
         public string SourceChoiceId;
+
+        public int ChainDepth;
     }
 
     private readonly Dictionary<string, int> lastTriggeredDayByJeep = new();
@@ -37,6 +39,21 @@ public class EventManager
 
     private readonly List<PendingFollowUpEvent> pendingFollowUps = new List<PendingFollowUpEvent>();
     private long nextFollowUpSequence;
+
+    // runtime safeguard
+    private const int MaxPendingFollowUpGroups = 100;
+    private const int MaxFollowUpChainDepth = 12;
+    private const int MaxFollowUpsPerChoice = 12;
+
+    private const bool EnableEventChainDiagnostics = true;
+
+    private void TraceEventChain(string message)
+    {
+        if (EnableEventChainDiagnostics)
+        {
+            Debug.Log($"[EventChain] {message}");
+        }
+    }
     
     public EventManager(GameSessionData gameSession)
     {
@@ -45,6 +62,35 @@ public class EventManager
         eventContentCatalog = EventContentCatalog.LoadFromResources();
 
         InitializeEventDefinitions();
+    }
+
+    public void SetSession(GameSessionData gameSession)
+    {
+        if (gameSession == null)
+        {
+            Debug.LogError(
+                "[EventManager] Cannot attach a null game session."
+            );
+            return;
+        }
+
+        if (session == gameSession)
+            return;
+
+        // A different session represents a different game session.
+        session = gameSession;
+
+        currentWeek = 0;
+        pendingFollowUps.Clear();
+        nextFollowUpSequence = 0;
+
+        lastTriggeredDayByJeep.Clear();
+        weeklyTriggerCounts.Clear();
+
+        Debug.Log(
+            "[EventManager] Attached a new session. " +
+            "Pending follow-ups and trigger history were reset."
+        );
     }
 
     private void InitializeEventDefinitions()
@@ -344,6 +390,20 @@ public class EventManager
     }
     public void BeginWeek(int week)
     {
+
+        if (week == 1 && currentWeek > 0)
+        {
+            // The campaign has restarted. Do not carry old follow-ups
+            // into the new run.
+            pendingFollowUps.Clear();
+            nextFollowUpSequence = 0;
+
+            Debug.Log(
+                "[EventManager] New campaign detected. " +
+                "Cleared pending follow-ups."
+            );
+        }
+
         currentWeek = week;
 
         lastTriggeredDayByJeep.Clear();
@@ -430,30 +490,32 @@ public class EventManager
 
     // works across week boundaries
     public void ScheduleFollowUp(
-    string eventId,
-    Jeepney target,
-    int delayDays,
-    int currentDay,
-    string sourceEventId,
-    string sourceChoiceId)
-{
-    // Compatibility wrapper for existing callers.
-    ScheduleFollowUps(
-        new List<EventFollowUp>
-        {
-            new EventFollowUp
+        string eventId,
+        Jeepney target,
+        int delayDays,
+        int currentDay,
+        string sourceEventId,
+        string sourceChoiceId,
+        int sourceChainDepth = 0)
+    {
+        // Compatibility wrapper for existing callers.
+        ScheduleFollowUps(
+            new List<EventFollowUp>
             {
-                EventId = eventId,
-                Conditions = new List<EventTriggerCondition>()
-            }
-        },
-        target,
-        delayDays,
-        currentDay,
-        sourceEventId,
-        sourceChoiceId
-    );
-}
+                new EventFollowUp
+                {
+                    EventId = eventId,
+                    Conditions = new List<EventTriggerCondition>()
+                }
+            },
+            target,
+            delayDays,
+            currentDay,
+            sourceEventId,
+            sourceChoiceId,
+            sourceChainDepth
+        );
+    }
 
     public void ScheduleFollowUps(
         List<EventFollowUp> alternatives,
@@ -461,10 +523,46 @@ public class EventManager
         int delayDays,
         int currentDay,
         string sourceEventId,
-        string sourceChoiceId)
+        string sourceChoiceId,
+        int sourceChainDepth = 0)
     {
         if (alternatives == null || alternatives.Count == 0)
             return;
+
+        if (alternatives.Count > MaxFollowUpsPerChoice)
+        {
+            Debug.LogError(
+                $"[EventChain] Choice '{sourceChoiceId}' has " +
+                $"{alternatives.Count} alternatives. The maximum is " +
+                $"{MaxFollowUpsPerChoice}. Nothing was scheduled."
+            );
+
+            return;
+        }
+
+        if (pendingFollowUps.Count >= MaxPendingFollowUpGroups)
+        {
+            Debug.LogError(
+                $"[EventChain] Pending follow-up limit of " +
+                $"{MaxPendingFollowUpGroups} reached. " +
+                $"Could not schedule '{sourceEventId}' / '{sourceChoiceId}'."
+            );
+
+            return;
+        }
+
+        int nextChainDepth = sourceChainDepth + 1;
+
+        if (nextChainDepth > MaxFollowUpChainDepth)
+        {
+            Debug.LogError(
+                $"[EventChain] Follow-up depth limit of " +
+                $"{MaxFollowUpChainDepth} reached for " +
+                $"'{sourceEventId}' / '{sourceChoiceId}'."
+            );
+
+            return;
+        }
 
         if (eventContentCatalog == null)
         {
@@ -481,8 +579,7 @@ public class EventManager
 
         string targetId = target != null ? target.Id : string.Empty;
 
-        List<EventFollowUp> alternativesCopy =
-            new List<EventFollowUp>();
+        List<EventFollowUp> alternativesCopy = new List<EventFollowUp>();
 
         for (int i = 0; i < alternatives.Count; i++)
         {
@@ -566,7 +663,8 @@ public class EventManager
             DueAbsoluteDay = dueAbsoluteDay,
             Sequence = nextFollowUpSequence++,
             SourceEventId = sourceEventId,
-            SourceChoiceId = sourceChoiceId
+            SourceChoiceId = sourceChoiceId,
+            ChainDepth = nextChainDepth,
         };
 
         pendingFollowUps.Add(group);
@@ -766,7 +864,8 @@ public class EventManager
 
     private bool AreTriggerConditionsSatisfied(
         List<EventTriggerCondition> conditions,
-        Jeepney jeepney)
+        Jeepney jeepney,
+        string diagnosticContext = null)
     {
         if (conditions == null || conditions.Count == 0)
             return true;
@@ -827,12 +926,40 @@ public class EventManager
                     break;
 
                 default:
+                    if (EnableEventChainDiagnostics && !string.IsNullOrWhiteSpace(diagnosticContext))
+                    {
+                        Debug.LogWarning(
+                            $"[EventChain] Cannot evaluate condition " +
+                            $"'{condition.Property}' for {diagnosticContext}."
+                        );
+                    }
+
                     return false;
             }
 
             // Conditions are ANDed: every condition must pass.
             if (!satisfied)
+            {
+                if (EnableEventChainDiagnostics && !string.IsNullOrWhiteSpace(diagnosticContext))
+                {
+                    Debug.Log(
+                        $"[EventChain] Branch condition failed for " +
+                        $"{diagnosticContext}: {condition.Property} " +
+                        $"{condition.Operator} {condition.Value}; " +
+                        $"actual value: {actualValue}."
+                    );
+                }
+
                 return false;
+            }   
+        }
+
+        if (EnableEventChainDiagnostics && !string.IsNullOrWhiteSpace(diagnosticContext))
+        {
+            Debug.Log(
+                $"[EventChain] All branch conditions passed for " +
+                $"{diagnosticContext}."
+            );
         }
 
         return true;
@@ -1714,12 +1841,18 @@ public class EventManager
                 if (alternative == null)
                     continue;
 
-                if (!AreTriggerConditionsSatisfied(
-                        alternative.Conditions,
-                        target))
-                {
+                string context =
+                    $"source '{due.SourceEventId}', " +
+                    $"choice '{due.SourceChoiceId}', " +
+                    $"candidate '{alternative.EventId}'";
+
+                if (!AreTriggerConditionsSatisfied(alternative.Conditions, target, context))
                     continue;
-                }
+
+                TraceEventChain(
+                    $"Selected branch '{alternative.EventId}' " +
+                    $"from {context}."
+                );
 
                 selectedFollowUp = alternative;
                 break;
@@ -1749,6 +1882,14 @@ public class EventManager
                 gameEvent = null;
                 continue;
             }
+
+            gameEvent.ChainDepth = due.ChainDepth;
+
+            TraceEventChain(
+                $"Created '{selectedFollowUp.EventId}' at depth " +
+                $"{gameEvent.ChainDepth}. Source: '{due.SourceEventId}', " +
+                $"choice: '{due.SourceChoiceId}'."
+            );
 
             RecordTriggeredContentEvent(
                 target,

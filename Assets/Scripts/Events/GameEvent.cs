@@ -13,6 +13,8 @@ public class GameEvent
     public List<EventChoice> Choices = new List<EventChoice>();
 
     public Jeepney TargetJeepney;
+
+    public int ChainDepth;
 }
 
 public enum GameEventType
