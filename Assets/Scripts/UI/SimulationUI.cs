@@ -51,10 +51,22 @@ public class SimulationUI : MonoBehaviour
 
     private readonly List<EventChoiceButtonUI> choiceButtons = new();
 
+    [Header("Simulation Speed")]
+    [SerializeField] private Button speedButton;
+    [SerializeField] private TMP_Text speedButtonText;
+
     public void Initialize(SimulationState state, GameSessionData gameSession)
     {
         simulationState = state;
         session = gameSession;
+
+        if (speedButton != null)
+        {
+            speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
+            speedButton.onClick.AddListener(OnSpeedButtonClicked);
+        }
+
+        RefreshSpeedControl(simulationState.SimulationSpeed);
 
         eventNotification.SetActive(false);
         eventPanel.SetActive(false);
@@ -239,6 +251,11 @@ public class SimulationUI : MonoBehaviour
         ClearFleetRows();
         ClearChoiceButtons();
 
+        if (speedButton != null)
+        {
+            speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
+        }
+
         simulationState = null;
         session = null;
     }
@@ -261,6 +278,22 @@ public class SimulationUI : MonoBehaviour
     public void HideImpactPopup()
     {
         impactPopupUI.HideImmediate();
+    }
+
+    private void OnSpeedButtonClicked()
+    {
+        if (simulationState == null)
+            return;
+
+        simulationState.CycleSimulationSpeed();
+    }
+
+    public void RefreshSpeedControl(float speed)
+    {
+        if (speedButtonText == null)
+            return;
+
+        speedButtonText.text = $"SPEED {speed:0.#}×";
     }
 
 // ┌────────────────────────────────────────────────────┐

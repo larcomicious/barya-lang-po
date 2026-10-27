@@ -42,6 +42,11 @@ public class SimulationState : IGameState
     private int eventsScheduledToday;
     private int dailyEventLimit;
     private SimulationEventQueue eventQueue;
+
+    // speed settings
+    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f};
+    private int simulationSpeedIndex = 0;
+    public float SimulationSpeed => SimulationSpeedOptions[simulationSpeedIndex];
     public void EnterState(GameManager manager)
     {
         gameManager = manager;
@@ -100,7 +105,9 @@ public class SimulationState : IGameState
         if (!isRunning || isPaused)
             return;
 
-        dayTimer -= Time.deltaTime;
+        float simulationDeltaTime = Time.deltaTime * SimulationSpeed;
+
+        dayTimer -= simulationDeltaTime;
 
         if (dayTimer < 0f)
             dayTimer = 0f;
@@ -161,6 +168,9 @@ public class SimulationState : IGameState
     private void CompleteCurrentDay()
     {
         if (!isRunning || pendingEvent != null)
+            return;
+
+        if (eventQueue != null && eventQueue.IsBusy)
             return;
 
         SimulateDay();
@@ -716,7 +726,7 @@ public class SimulationState : IGameState
             return;
         }
 
-        eventTimer -= Time.deltaTime;
+        eventTimer -= Time.deltaTime * SimulationSpeed;
 
         if (eventTimer > 0f)
             return;
@@ -826,5 +836,23 @@ public class SimulationState : IGameState
         gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);
+    }
+
+    public void CycleSimulationSpeed()
+    {
+        simulationSpeedIndex = (simulationSpeedIndex + 1) % SimulationSpeedOptions.Length;
+
+        float newSpeed = SimulationSpeed;
+
+        if (simulationUI != null)
+        {
+            simulationUI.RefreshSpeedControl(newSpeed);
+
+            simulationUI.AddTerminalMessage($"Simulation speed changed to {newSpeed:0.#}×.");
+        }
+
+        Debug.Log(
+            $"[Simulation] Speed changed to {newSpeed:0.#}×."
+        );
     }
 }
