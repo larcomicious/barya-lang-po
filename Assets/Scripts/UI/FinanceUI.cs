@@ -7,9 +7,6 @@ public class FinanceUI : MonoBehaviour
     [SerializeField] private Transform maintenanceContainer;
     [SerializeField] private MaintenanceRowUI maintenanceRowPrefab;
 
-    [Header("Emergency Reserve")]
-    [SerializeField] private EmergencyReserveUI emergencyReserveUI;
-
     private PlanningState planningState;
     private GameSessionData session;
 
@@ -19,8 +16,6 @@ public class FinanceUI : MonoBehaviour
     {
         planningState = state;
         session = gameSession;
-
-        emergencyReserveUI.Initialize(planningState);
 
         BuildMaintenanceRows();
     }
@@ -47,7 +42,6 @@ public class FinanceUI : MonoBehaviour
             }
         }
 
-        emergencyReserveUI.Refresh();
     }
 
     private void BuildMaintenanceRows()
@@ -83,7 +77,6 @@ public class FinanceUI : MonoBehaviour
 
     public void Cleanup()
     {
-        emergencyReserveUI.Cleanup();
         ClearRows();
 
         planningState = null;

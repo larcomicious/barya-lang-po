@@ -14,7 +14,6 @@ public class ReviewUI : MonoBehaviour
 
     [Header("Financial Summary")]
     [SerializeField] private TMP_Text maintenanceCostText;
-    [SerializeField] private TMP_Text reserveText;
     [SerializeField] private TMP_Text remainingCapitalText;
 
     private PlanningState planningState;
@@ -44,8 +43,6 @@ public class ReviewUI : MonoBehaviour
         titleText.text = $"WEEK {plan.WeekNumber} PLAN REVIEW";
 
         maintenanceCostText.text = $"₱{plan.GetTotalMaintenanceCost():N0}";
-
-        reserveText.text = $"₱{plan.EmergencyReserve:N0}";
 
         remainingCapitalText.text = $"₱{plan.GetRemainingCapital():N0}";
 

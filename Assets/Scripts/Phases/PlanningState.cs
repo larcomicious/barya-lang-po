@@ -104,16 +104,6 @@ public class PlanningState: IGameState
         RefreshUI();
     }
 
-    public void SetEmergencyReserve(int amount)
-    {
-        if (amount < 0)
-            amount = 0;
-
-        plan.EmergencyReserve = amount;
-
-        RefreshUI();
-    }
-
     private void RefreshUI()
     {
         if (planningUI != null)
@@ -139,8 +129,6 @@ public class PlanningState: IGameState
         Debug.Log($"Committed Week {plan.WeekNumber} plan.");
 
         Debug.Log($"Maintenance Cost: ₱{plan.GetTotalMaintenanceCost():N0}");
-
-        Debug.Log($"Emergency Reserve: ₱{plan.EmergencyReserve:N0}");
 
         Debug.Log($"Remaining Capital: ₱{plan.GetRemainingCapital():N0}");
 

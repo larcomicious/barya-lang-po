@@ -7,7 +7,6 @@
       "Category": "Driver",
       "Title": "Driver Drowsiness",
       "Description": "{DriverName} reports feeling dangerously tired while operating {JeepneyName}.",
-      "IsEmergency": true,
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
@@ -52,7 +51,6 @@
       "Category": "Operational",
       "Title": "Catalog Path Test",
       "Description": "This test event was created from catalog data for {JeepneyName}.",
-      "IsEmergency": false,
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [

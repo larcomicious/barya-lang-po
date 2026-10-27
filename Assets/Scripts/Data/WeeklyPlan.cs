@@ -7,15 +7,12 @@ public class WeeklyPlan
     public int WeekNumber;
     public int StartingCapital;
 
-    public int EmergencyReserve;
-
     public List<JeepneyPlan> JeepneyPlans = new();
 
     public WeeklyPlan(int weekNumber, int startingCapital)
     {
         WeekNumber = weekNumber;
         StartingCapital = startingCapital;
-        EmergencyReserve = 0;
     }
 
     public int GetTotalMaintenanceCost()
@@ -35,7 +32,7 @@ public class WeeklyPlan
 
     public int GetRemainingCapital()
     {
-        return StartingCapital - GetTotalMaintenanceCost() - EmergencyReserve;
+        return StartingCapital - GetTotalMaintenanceCost();
     }
 
     public List<string> GetValidationErrors()
@@ -45,11 +42,7 @@ public class WeeklyPlan
         if (JeepneyPlans == null || JeepneyPlans.Count == 0)
         {
             errors.Add("No jeepney plans have been created.");
-        }
-
-        if (EmergencyReserve < 0)
-        {
-            errors.Add("Emergency reserve cannot be negative.");
+            return errors;
         }
 
         if (GetTotalMaintenanceCost() < 0)
@@ -59,7 +52,10 @@ public class WeeklyPlan
 
         if (GetRemainingCapital() < 0)
         {
-            errors.Add($"Planned costs exceed your available capital by ₱{-GetRemainingCapital():N0}.");
+            errors.Add(
+                $"Planned costs exceed your available capital by " +
+                $"₱{-GetRemainingCapital():N0}."
+            );
         }
 
         foreach (JeepneyPlan plan in JeepneyPlans)
@@ -72,7 +68,9 @@ public class WeeklyPlan
 
             if (string.IsNullOrEmpty(plan.JeepneyId))
             {
-                errors.Add("One or more jeepney plans has no jeepney assigned.");
+                errors.Add(
+                    "One or more jeepney plans has no jeepney assigned."
+                );
             }
         }
 
@@ -86,6 +84,8 @@ public class WeeklyPlan
 
     public JeepneyPlan GetPlanForJeepney(string jeepneyId)
     {
-        return JeepneyPlans.Find(plan => plan != null && plan.JeepneyId == jeepneyId);
+        return JeepneyPlans.Find(
+            plan => plan != null && plan.JeepneyId == jeepneyId
+        );
     }
 }

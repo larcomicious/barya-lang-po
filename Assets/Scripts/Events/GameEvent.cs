@@ -13,8 +13,6 @@ public class GameEvent
     public List<EventChoice> Choices = new List<EventChoice>();
 
     public Jeepney TargetJeepney;
-
-    public bool IsEmergency;
 }
 
 public enum GameEventType

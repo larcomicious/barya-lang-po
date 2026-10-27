@@ -21,8 +21,6 @@ public class EventContentDefinition
 
     public string Title;
     public string Description;
-
-    public bool IsEmergency;
     public bool Enabled = true;
     public float ContentWeight = 1f;
 
@@ -652,7 +650,6 @@ public sealed class EventContentCatalog
             Category = category,
             Title = ApplyTokens(definition.Title, target),
             Description = ApplyTokens(definition.Description, target),
-            IsEmergency = definition.IsEmergency,
             TargetJeepney = target,
             Choices = new List<EventChoice>()
         };

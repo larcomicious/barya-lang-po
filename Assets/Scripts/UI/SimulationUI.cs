@@ -40,8 +40,6 @@ public class SimulationUI : MonoBehaviour
 
     [Header("Footer")]
     [SerializeField] private TMP_Text dailyIncomeText;
-    [SerializeField] private TMP_Text reserveText;
-
     [SerializeField] private ImpactPopupUI impactPopupUI;
 
     [SerializeField] private SimulationEventQueue eventQueue;
@@ -83,8 +81,6 @@ public class SimulationUI : MonoBehaviour
         capitalText.text = $"₱{session.Capital:N0}";
 
         dailyIncomeText.text = $"INCOME ₱{simulationState.WeeklyIncome:N0}";
-
-        reserveText.text = $"RESERVE ₱{GetReserveRemaining():N0}";
 
         RefreshFleetRows();
     }
@@ -236,14 +232,6 @@ public class SimulationUI : MonoBehaviour
         }
 
         choiceButtons.Clear();
-    }
-
-    private int GetReserveRemaining()
-    {
-        return
-            simulationState != null
-                ? simulationState.EmergencyReserveRemaining
-                : 0;
     }
 
     public void Cleanup()

@@ -1548,7 +1548,6 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = true,
 
             Choices = new List<EventChoice>
                 {
@@ -1624,7 +1623,6 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = true,
 
             Choices = new List<EventChoice>
                 {
@@ -1691,7 +1689,6 @@ public class EventManager
 
                 TargetJeepney = jeepney,
 
-                IsEmergency = false,
 
                 Choices = new List<EventChoice>
                 {
@@ -1754,7 +1751,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -1815,7 +1812,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -1876,7 +1873,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -1938,7 +1935,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = true,
+             
 
             Choices = new List<EventChoice>
         {
@@ -1998,7 +1995,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2059,7 +2056,7 @@ public class EventManager
 
             TargetJeepney = null,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2121,7 +2118,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2182,7 +2179,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2241,7 +2238,7 @@ public class EventManager
 
             TargetJeepney = null,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2301,7 +2298,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2363,7 +2360,7 @@ public class EventManager
 
             TargetJeepney = null,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2426,7 +2423,7 @@ public class EventManager
 
                 TargetJeepney = null,
 
-                IsEmergency = false,
+                 
 
                 Choices = new List<EventChoice>
             {
@@ -2480,7 +2477,7 @@ public class EventManager
 
             TargetJeepney = null,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
         {
@@ -2538,7 +2535,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
             {
@@ -2599,7 +2596,7 @@ public class EventManager
 
             TargetJeepney = jeepney,
 
-            IsEmergency = false,
+             
 
             Choices = new List<EventChoice>
             {

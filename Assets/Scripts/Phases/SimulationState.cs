@@ -25,8 +25,6 @@ public class SimulationState : IGameState
     private int weeklyEventIncome;
     private int weeklyEventExpenses;
 
-    private int emergencyReserveRemaining;
-    public int EmergencyReserveRemaining => emergencyReserveRemaining;
     public int CurrentDay => currentDay;
     public int NumberOfDays => numberOfDays;
     public float DayTimer => dayTimer;
@@ -123,9 +121,6 @@ public class SimulationState : IGameState
         weeklyIncome = 0;
         weeklyEventIncome = 0;
         weeklyEventExpenses = 0;
-
-        emergencyReserveRemaining = plan != null ? plan.EmergencyReserve : 0;
-        Debug.Log($"Emergency Reserve: ₱{emergencyReserveRemaining:N0}");
 
         weeklyChanges.Clear();
 
@@ -318,59 +313,6 @@ public class SimulationState : IGameState
         simulationUI.Refresh();
     }
 
-    // private void ApplyConsequence(GameEvent gameEvent, EventConsequence consequence)
-    // {
-    //     if (consequence.CapitalChange < 0)
-    //     {
-    //         int cost = -consequence.CapitalChange;
-
-    //         if (gameEvent.IsEmergency)
-    //         {
-    //             int reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
-
-    //             emergencyReserveRemaining -= reserveUsed;
-
-    //             cost -= reserveUsed;
-
-    //             session.Capital -= reserveUsed;
-    //         }
-
-    //         session.Capital -= cost;
-
-    //         weeklyEventExpenses += -consequence.CapitalChange;
-    //     }
-    //     else
-    //     {
-    //         session.Capital += consequence.CapitalChange;
-    //     }
-
-    //     Jeepney target = gameEvent.TargetJeepney;
-
-    //     if (target == null)
-    //         return;
-
-    //     if (target.AssignedDriver != null)
-    //     {
-    //         target.AssignedDriver.Trust += consequence.TrustChange;
-
-    //         target.AssignedDriver.AddFatigue(consequence.FatigueChange);
-    //     }
-
-    //     target.ChangeConditionBy(consequence.ConditionChange);
-
-    //     if (consequence.PermanentlyLoseVehicle)
-    //     {
-    //         target.PermanentlyLose(PermanentLossReason.Mechanical);
-    //     }
-
-    //     if (consequence.DriverResigns)
-    //     {
-    //         target.AssignedDriver.Resign();
-    //         target.PermanentlyLose(PermanentLossReason.Driver);
-    //         simulationUI.AddTerminalMessage($"{target.AssignedDriver.Name} has resigned. " +$"{target.Name} is no longer operational.");
-    //     }
-    // }
-
     private void ApplyConsequence(GameEvent gameEvent, EventConsequence consequence)
     {
         if (consequence == null)
@@ -380,71 +322,38 @@ public class SimulationState : IGameState
 
         /*
         * CAPITAL
+        *
+        * All event-related money changes use the shared capital pool.
+        * There is no separate emergency reserve.
         */
         if (consequence.CapitalChange != 0)
         {
-            int reserveUsed = 0;
-            int directCapitalChange;
+            int capitalChange = consequence.CapitalChange;
 
-            if (consequence.CapitalChange < 0)
+            session.Capital += capitalChange;
+
+            if (capitalChange < 0)
             {
-                int cost = -consequence.CapitalChange;
-
-                if (gameEvent.IsEmergency)
-                {
-                    reserveUsed = Mathf.Min(emergencyReserveRemaining, cost);
-
-                    emergencyReserveRemaining -= reserveUsed;
-
-                    session.Capital -= reserveUsed;
-
-                    cost -= reserveUsed;
-                }
-
-                session.Capital -= cost;
-
-                directCapitalChange = -cost;
-                weeklyEventExpenses += -consequence.CapitalChange;
+                weeklyEventExpenses += -capitalChange;
             }
             else
             {
-                session.Capital += consequence.CapitalChange;
-
-                directCapitalChange = consequence.CapitalChange;
-                weeklyEventIncome += consequence.CapitalChange;
+                weeklyEventIncome += capitalChange;
             }
 
-            // weeklyEventExpenses += Mathf.Abs(consequence.CapitalChange);
+            RecordChange(
+                "CAPITAL",
+                $"Capital {(capitalChange > 0 ? "+" : "")}" +
+                $"₱{capitalChange:N0}"
+            );
 
-            if (reserveUsed > 0)
-            {
-                RecordChange(
-                    "RESERVE",
-                    $"Emergency reserve used -₱{reserveUsed:N0}"
-                );
-
-                simulationUI.ShowImpact(
-                    $"-₱{reserveUsed:N0} RESERVE"
-                );
-            }
-
-            if (directCapitalChange != 0)
-            {
-                RecordChange(
-                    "CAPITAL",
-                    $"Capital {(directCapitalChange > 0 ? "+" : "")}" +
-                    $"₱{directCapitalChange:N0}"
-                );
-
-                simulationUI.ShowImpact(
-                    directCapitalChange > 0
-                        ? $"+₱{directCapitalChange:N0}"
-                        : $"-₱{-directCapitalChange:N0}"
-                );
-            }
+            simulationUI.ShowImpact(
+                capitalChange > 0
+                    ? $"+₱{capitalChange:N0}"
+                    : $"-₱{-capitalChange:N0}"
+            );
         }
-/*
-        * CAMPAIGN-LEVEL EFFECTS
+        /* CAMPAIGN-LEVEL EFFECTS
         * These effects also apply to global events with no target jeepney.
         */
         if (consequence.RegulatoryPressureChange != 0)

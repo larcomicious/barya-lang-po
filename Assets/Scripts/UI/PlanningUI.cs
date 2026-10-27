@@ -38,7 +38,6 @@ public class PlanningUI : MonoBehaviour
 
     [Header("Financial Summary")]
     [SerializeField] private TMP_Text maintenanceCostText;
-    [SerializeField] private TMP_Text reserveText;
     [SerializeField] private TMP_Text remainingCapitalText;
     [SerializeField] private TMP_Text validationText;
     [SerializeField] private TMP_Text campaignStatusText;
@@ -98,8 +97,6 @@ public class PlanningUI : MonoBehaviour
         capitalText.text = $"₱{plan.StartingCapital:N0}";
 
         maintenanceCostText.text = $"₱{plan.GetTotalMaintenanceCost():N0}";
-
-        reserveText.text = $"₱{plan.EmergencyReserve:N0}";
 
         remainingCapitalText.text = $"₱{plan.GetRemainingCapital():N0}";
 
