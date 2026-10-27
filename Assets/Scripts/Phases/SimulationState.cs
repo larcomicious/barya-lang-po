@@ -311,8 +311,20 @@ public class SimulationState : IGameState
         }
 
         // only schedules the follow-up associated with the choice that the player actually selected. It doesn't schedule follow-ups for choices that weren't taken.
-        if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+        if (choice.FollowUps != null && choice.FollowUps.Count > 0)
         {
+            eventManager.ScheduleFollowUps(
+                choice.FollowUps,
+                gameEvent.TargetJeepney,
+                choice.FollowUpDelayDays,
+                currentDay,
+                gameEvent.Id,
+                choice.ChoiceId
+            );
+        }
+        else if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId))
+        {
+            // Compatibility with choices that only specify the legacy field.
             eventManager.ScheduleFollowUp(
                 choice.FollowUpEventId,
                 gameEvent.TargetJeepney,

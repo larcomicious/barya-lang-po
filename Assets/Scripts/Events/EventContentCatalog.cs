@@ -37,8 +37,20 @@ public class EventContentChoice
 
     public List<EventConsequence> Consequences = new List<EventConsequence>();
 
+    // Legacy single-follow-up format.
     public string FollowUpEventId;
     public int FollowUpDelayDays = 1;
+
+    // New conditional branch format.
+    public List<EventFollowUpContentDefinition> FollowUps = new List<EventFollowUpContentDefinition>();
+}
+
+[Serializable]
+public class EventFollowUpContentDefinition
+{
+    public string EventId;
+
+    public List<EventTriggerCondition> Conditions = new List<EventTriggerCondition>();
 }
 
 [Serializable]
@@ -542,6 +554,79 @@ public sealed class EventContentCatalog
             {
                 choice.Consequences = new List<EventConsequence>();
             }
+
+            if (choice.FollowUps == null)
+            {
+                choice.FollowUps = new List<EventFollowUpContentDefinition>();
+            }
+
+            if (choice.FollowUps.Count > 0 && choice.FollowUpDelayDays < 1)
+            {
+                Debug.LogError($"Choice '{choice.ChoiceId}' must have a follow-up delay " +
+                    "of at least one operating day."
+                );
+
+                return;
+            }
+
+            for (int j = 0; j < choice.FollowUps.Count; j++)
+            {
+                EventFollowUpContentDefinition followUp = choice.FollowUps[j];
+
+                if (followUp == null || string.IsNullOrWhiteSpace(followUp.EventId))
+                {
+                    Debug.LogError(
+                        $"Choice '{choice.ChoiceId}' contains a follow-up " +
+                        "without an EventId."
+                    );
+
+                    return;
+                }
+
+                if (followUp.Conditions == null)
+                {
+                    followUp.Conditions = new List<EventTriggerCondition>();
+                }
+
+                // An empty condition list is a fallback branch. It must be last,
+                // or it would always match before later conditional branches.
+                if (followUp.Conditions.Count == 0 && j != choice.FollowUps.Count - 1)
+                {
+                    Debug.LogError(
+                        $"Choice '{choice.ChoiceId}' has a fallback branch " +
+                        "before the end of its FollowUps list."
+                    );
+
+                    return;
+                }
+
+                foreach (EventTriggerCondition condition in followUp.Conditions)
+                {
+                    if (condition == null ||
+                        !IsSupportedNumericProperty(condition.Property))
+                    {
+                        Debug.LogError(
+                            $"Follow-up '{followUp.EventId}' on choice " +
+                            $"'{choice.ChoiceId}' has an unsupported condition property."
+                        );
+
+                        return;
+                    }
+
+                    if (!Enum.TryParse<EventConditionOperator>(
+                            condition.Operator,
+                            true,
+                            out _))
+                    {
+                        Debug.LogError(
+                            $"Follow-up '{followUp.EventId}' on choice " +
+                            $"'{choice.ChoiceId}' has an invalid condition operator."
+                        );
+
+                        return;
+                    }
+                }
+            }
         }
 
         if (!registeredIds.Add(definition.Id))
@@ -608,16 +693,33 @@ public sealed class EventContentCatalog
         {
             foreach (EventContentChoice choice in definition.Choices)
             {
-                if (string.IsNullOrWhiteSpace(choice.FollowUpEventId))
-                    continue;
-
-                if (!definitionsById.ContainsKey(choice.FollowUpEventId))
+                // Validate the legacy single-follow-up field.
+                if (!string.IsNullOrWhiteSpace(choice.FollowUpEventId) &&
+                    !definitionsById.ContainsKey(choice.FollowUpEventId))
                 {
                     Debug.LogError(
                         $"Event '{definition.Id}', choice '{choice.ChoiceId}', " +
                         $"references missing follow-up event " +
                         $"'{choice.FollowUpEventId}'."
                     );
+                }
+
+                if (choice.FollowUps == null)
+                    continue;
+
+                foreach (EventFollowUpContentDefinition followUp in choice.FollowUps)
+                {
+                    if (followUp == null)
+                        continue;
+
+                    if (!definitionsById.ContainsKey(followUp.EventId))
+                    {
+                        Debug.LogError(
+                            $"Event '{definition.Id}', choice '{choice.ChoiceId}', " +
+                            $"references missing follow-up event " +
+                            $"'{followUp.EventId}'."
+                        );
+                    }
                 }
             }
         }
@@ -721,8 +823,48 @@ public sealed class EventContentCatalog
                 FollowUpEventId = contentChoice.FollowUpEventId,
                 FollowUpDelayDays = contentChoice.FollowUpDelayDays,
 
-                Consequences = new List<EventConsequence>()
+                Consequences = new List<EventConsequence>(),
+                FollowUps = new List<EventFollowUp>()
             };
+
+            if (contentChoice.FollowUps != null && contentChoice.FollowUps.Count > 0)
+            {
+                foreach (EventFollowUpContentDefinition contentFollowUp in contentChoice.FollowUps)
+                {
+                    EventFollowUp runtimeFollowUp = new EventFollowUp
+                    {
+                        EventId = contentFollowUp.EventId,
+                        Conditions = new List<EventTriggerCondition>()
+                    };
+
+                    if (contentFollowUp.Conditions != null)
+                    {
+                        foreach (EventTriggerCondition condition
+                                in contentFollowUp.Conditions)
+                        {
+                            runtimeFollowUp.Conditions.Add(
+                                new EventTriggerCondition
+                                {
+                                    Property = condition.Property,
+                                    Operator = condition.Operator,
+                                    Value = condition.Value
+                                }
+                            );
+                        }
+                    }
+
+                    choice.FollowUps.Add(runtimeFollowUp);
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(contentChoice.FollowUpEventId))
+            {
+                // Convert old single-follow-up content into the new runtime format.
+                choice.FollowUps.Add(new EventFollowUp
+                {
+                    EventId = contentChoice.FollowUpEventId,
+                    Conditions = new List<EventTriggerCondition>()
+                });
+            }
             
             foreach (EventConsequence consequence in contentChoice.Consequences)
             {

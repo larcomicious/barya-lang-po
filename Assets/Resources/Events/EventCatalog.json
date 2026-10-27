@@ -78,9 +78,34 @@
           "ChoiceId": "allow_rest",
           "Text": "Allow the Rest",
           "Summary": "You let the driver rest.",
-          "Consequences": [],
-          "FollowUpEventId": "chain_rest_followup",
-          "FollowUpDelayDays": 1
+          "Consequences": [
+            {
+              "TrustChange": 100
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "chain_trust_low_followup",
+              "Conditions": [
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "LessThan",
+                  "Value": 50
+                }
+              ]
+            },
+            {
+              "EventId": "chain_trust_high_followup",
+              "Conditions": [
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 50
+                }
+              ]
+            }
+          ]
         },
         {
           "ChoiceId": "refuse_rest",
@@ -120,6 +145,38 @@
           "ChoiceId": "hear_concern",
           "Text": "Hear the Concern",
           "Summary": "You listen to the driver's concern.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "chain_trust_low_followup",
+      "Category": "Driver",
+      "Title": "Driver Relationship Strained",
+      "Description": "{DriverName} appears increasingly dissatisfied with how the situation was handled.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "acknowledge_strain",
+          "Text": "Acknowledge the Concern",
+          "Summary": "You acknowledge the strained relationship.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "chain_trust_high_followup",
+      "Category": "Driver",
+      "Title": "Driver Remains Cooperative",
+      "Description": "{DriverName} remains willing to cooperate despite the earlier difficulty.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "continue_working",
+          "Text": "Continue Operations",
+          "Summary": "You continue managing the fleet.",
           "Consequences": []
         }
       ]

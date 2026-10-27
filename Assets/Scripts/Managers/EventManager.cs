@@ -13,9 +13,10 @@ public class EventManager
     // for event chains
     private sealed class PendingFollowUpEvent
     {
-        public string EventId;
-        public string TargetJeepneyId;
+        public List<EventFollowUp> Alternatives =
+            new List<EventFollowUp>();
 
+        public string TargetJeepneyId;
         public int DueAbsoluteDay;
         public long Sequence;
 
@@ -429,22 +430,46 @@ public class EventManager
 
     // works across week boundaries
     public void ScheduleFollowUp(
-        string eventId,
+    string eventId,
+    Jeepney target,
+    int delayDays,
+    int currentDay,
+    string sourceEventId,
+    string sourceChoiceId)
+{
+    // Compatibility wrapper for existing callers.
+    ScheduleFollowUps(
+        new List<EventFollowUp>
+        {
+            new EventFollowUp
+            {
+                EventId = eventId,
+                Conditions = new List<EventTriggerCondition>()
+            }
+        },
+        target,
+        delayDays,
+        currentDay,
+        sourceEventId,
+        sourceChoiceId
+    );
+}
+
+    public void ScheduleFollowUps(
+        List<EventFollowUp> alternatives,
         Jeepney target,
         int delayDays,
         int currentDay,
         string sourceEventId,
         string sourceChoiceId)
     {
-        if (string.IsNullOrWhiteSpace(eventId))
+        if (alternatives == null || alternatives.Count == 0)
             return;
 
-        if (eventContentCatalog == null ||
-            !eventContentCatalog.HasEnabledContentForId(eventId))
+        if (eventContentCatalog == null)
         {
             Debug.LogError(
-                $"Cannot schedule follow-up '{eventId}'. " +
-                "Its event content is missing or disabled."
+                "Cannot schedule follow-ups because the event catalog is missing."
             );
             return;
         }
@@ -456,24 +481,87 @@ public class EventManager
 
         string targetId = target != null ? target.Id : string.Empty;
 
-        // Prevent accidentally scheduling the exact same follow-up twice
-        // for the same target and due day.
+        List<EventFollowUp> alternativesCopy =
+            new List<EventFollowUp>();
+
+        for (int i = 0; i < alternatives.Count; i++)
+        {
+            EventFollowUp alternative = alternatives[i];
+
+            if (alternative == null ||
+                string.IsNullOrWhiteSpace(alternative.EventId))
+            {
+                Debug.LogError(
+                    $"Choice '{sourceChoiceId}' contains an invalid follow-up."
+                );
+                return;
+            }
+
+            if (!eventContentCatalog.HasEnabledContentForId(
+                    alternative.EventId))
+            {
+                Debug.LogError(
+                    $"Cannot schedule follow-up '{alternative.EventId}'. " +
+                    "Its content is missing or disabled."
+                );
+                return;
+            }
+
+            List<EventTriggerCondition> conditions =
+                new List<EventTriggerCondition>();
+
+            if (alternative.Conditions != null)
+            {
+                foreach (EventTriggerCondition condition in alternative.Conditions)
+                {
+                    if (condition == null)
+                        continue;
+
+                    conditions.Add(new EventTriggerCondition
+                    {
+                        Property = condition.Property,
+                        Operator = condition.Operator,
+                        Value = condition.Value
+                    });
+                }
+            }
+
+            // An unconditional branch is a fallback, so it must be last.
+            if (conditions.Count == 0 && i != alternatives.Count - 1)
+            {
+                Debug.LogError(
+                    $"Choice '{sourceChoiceId}' has an unconditional " +
+                    "follow-up before the end of its branch list."
+                );
+                return;
+            }
+
+            alternativesCopy.Add(new EventFollowUp
+            {
+                EventId = alternative.EventId,
+                Conditions = conditions
+            });
+        }
+
+        // Avoid scheduling the same choice's branch group twice.
         foreach (PendingFollowUpEvent pending in pendingFollowUps)
         {
-            if (pending.EventId == eventId &&
+            if (pending.DueAbsoluteDay == dueAbsoluteDay &&
                 pending.TargetJeepneyId == targetId &&
-                pending.DueAbsoluteDay == dueAbsoluteDay)
+                pending.SourceEventId == sourceEventId &&
+                pending.SourceChoiceId == sourceChoiceId)
             {
                 Debug.LogWarning(
-                    $"Duplicate follow-up '{eventId}' was not scheduled."
+                    $"Follow-up branches for '{sourceEventId}' / " +
+                    $"'{sourceChoiceId}' are already scheduled."
                 );
                 return;
             }
         }
 
-        PendingFollowUpEvent followUp = new PendingFollowUpEvent
+        PendingFollowUpEvent group = new PendingFollowUpEvent
         {
-            EventId = eventId,
+            Alternatives = alternativesCopy,
             TargetJeepneyId = targetId,
             DueAbsoluteDay = dueAbsoluteDay,
             Sequence = nextFollowUpSequence++,
@@ -481,12 +569,12 @@ public class EventManager
             SourceChoiceId = sourceChoiceId
         };
 
-        pendingFollowUps.Add(followUp);
+        pendingFollowUps.Add(group);
 
         Debug.Log(
-            $"Scheduled follow-up '{eventId}' for absolute day " +
-            $"{dueAbsoluteDay}. Source: '{sourceEventId}', " +
-            $"choice: '{sourceChoiceId}'."
+            $"Scheduled {alternativesCopy.Count} follow-up branch(es) " +
+            $"for '{sourceEventId}', choice '{sourceChoiceId}', " +
+            $"due on absolute day {dueAbsoluteDay}."
         );
     }
     
@@ -667,7 +755,23 @@ public class EventManager
         EventDefinition definition,
         Jeepney jeepney)
     {
-        foreach (EventTriggerCondition condition in definition.TriggerConditions)
+        if (definition == null)
+            return false;
+
+        return AreTriggerConditionsSatisfied(
+            definition.TriggerConditions,
+            jeepney
+        );
+    }
+
+    private bool AreTriggerConditionsSatisfied(
+        List<EventTriggerCondition> conditions,
+        Jeepney jeepney)
+    {
+        if (conditions == null || conditions.Count == 0)
+            return true;
+
+        foreach (EventTriggerCondition condition in conditions)
         {
             if (condition == null)
                 return false;
@@ -726,13 +830,11 @@ public class EventManager
                     return false;
             }
 
-            // Every condition must be true.
+            // Conditions are ANDed: every condition must pass.
             if (!satisfied)
                 return false;
         }
 
-        // No trigger conditions means the schedule's other eligibility
-        // rules are sufficient.
         return true;
     }
 
@@ -1541,8 +1643,8 @@ public class EventManager
         {
             int dueIndex = -1;
 
-            // Find the earliest due event. Sequence preserves insertion order
-            // for events with the same due date.
+            // Select the earliest due group. Preserve insertion order when
+            // multiple groups have the same due date.
             for (int i = 0; i < pendingFollowUps.Count; i++)
             {
                 PendingFollowUpEvent candidate = pendingFollowUps[i];
@@ -1572,8 +1674,8 @@ public class EventManager
 
             PendingFollowUpEvent due = pendingFollowUps[dueIndex];
 
-            // Remove it before attempting creation so a broken event cannot
-            // remain permanently stuck at the front of the queue.
+            // A branch group is resolved once. It must never produce multiple
+            // follow-up events from the same original choice.
             pendingFollowUps.RemoveAt(dueIndex);
 
             Jeepney target = null;
@@ -1596,37 +1698,67 @@ public class EventManager
                 if (target == null)
                 {
                     Debug.LogWarning(
-                        $"Discarding follow-up '{due.EventId}'. " +
-                        $"Target jeepney '{due.TargetJeepneyId}' " +
-                        "could not be found."
+                        $"Discarding follow-up branch group from " +
+                        $"'{due.SourceEventId}'. Target jeepney " +
+                        $"'{due.TargetJeepneyId}' could not be found."
                     );
 
                     continue;
                 }
             }
 
-            if (!eventContentCatalog.TryCreateEventById(
-                    due.EventId,
-                    target,
-                    out gameEvent))
+            EventFollowUp selectedFollowUp = null;
+
+            foreach (EventFollowUp alternative in due.Alternatives)
+            {
+                if (alternative == null)
+                    continue;
+
+                if (!AreTriggerConditionsSatisfied(
+                        alternative.Conditions,
+                        target))
+                {
+                    continue;
+                }
+
+                selectedFollowUp = alternative;
+                break;
+            }
+
+            if (selectedFollowUp == null)
             {
                 Debug.LogWarning(
-                    $"Could not create due follow-up '{due.EventId}'."
+                    $"No follow-up branch matched for source event " +
+                    $"'{due.SourceEventId}', choice '{due.SourceChoiceId}'. " +
+                    "The branch group was discarded."
                 );
 
                 continue;
             }
 
+            if (!eventContentCatalog.TryCreateEventById(
+                    selectedFollowUp.EventId,
+                    target,
+                    out gameEvent))
+            {
+                Debug.LogWarning(
+                    $"Could not create due follow-up " +
+                    $"'{selectedFollowUp.EventId}'."
+                );
+
+                gameEvent = null;
+                continue;
+            }
+
             RecordTriggeredContentEvent(
                 target,
-                due.EventId,
+                selectedFollowUp.EventId,
                 currentDay
             );
 
             Debug.Log(
-                $"Follow-up event '{due.EventId}' is now due. " +
-                $"Originally scheduled by '{due.SourceEventId}', " +
-                $"choice '{due.SourceChoiceId}'."
+                $"Follow-up '{selectedFollowUp.EventId}' selected from " +
+                $"'{due.SourceEventId}', choice '{due.SourceChoiceId}'."
             );
 
             return true;
