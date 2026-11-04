@@ -18,7 +18,7 @@ public class SimulationEventQueue : MonoBehaviour
 
     public bool HasCurrentEvent => currentEvent != null;
     public bool HasQueuedEvents => eventQueue.Count > 0;
-    public bool IsBusy => currentEvent != null || eventQueue.Count > 0;
+    public bool IsBusy => processingCoroutine != null || currentEvent != null || eventQueue.Count > 0;
 
     public void Initialize(Action<GameEvent> eventReadyCallback)
     {
