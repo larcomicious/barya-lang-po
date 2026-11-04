@@ -114,7 +114,7 @@ public class SimulationState : IGameState
 
     public void UpdateState()
     {
-        if (!isRunning || isPaused)
+        if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
             return;
 
         float simulationDeltaTime = Time.deltaTime * SimulationSpeed;
@@ -181,7 +181,7 @@ public class SimulationState : IGameState
 
     private void CompleteCurrentDay()
     {
-        if (!isRunning || pendingEvent != null)
+        if (!isRunning || pendingEvent != null || currentPhase != SimulationPhase.Operating || dayTimer > 0f)
             return;
 
         if (eventQueue != null && eventQueue.IsBusy)
@@ -240,39 +240,27 @@ public class SimulationState : IGameState
         // CheckForReactiveEvent();
     }
 
-    // private void CheckForReactiveEvent()
-    // {
-    //     foreach (Jeepney jeepney in session.Fleet)
-    //     {
-    //         if (jeepney.IsPermanentlyLost)
-    //             continue;
-
-    //         // 1. Deterministic driver attrition
-    //         if (eventManager.TryGetDriverAttritionEvent(jeepney,currentDay,out GameEvent driverEvent))
-    //         {
-    //             TriggerEvent(driverEvent);
-    //             return;
-    //         }
-
-    //         // 2. Existing fatigue/mechanical events
-    //         if (eventManager.TryGetReactiveEvent(jeepney,currentDay,out GameEvent reactiveEvent))
-    //         {
-    //             TriggerEvent(reactiveEvent);
-    //             return;
-    //         }
-    //     }
-    // }
-
-    private void TriggerEvent(GameEvent triggeredEvent)
+    private void EnterWeekCompleteState()
     {
-        pendingEvent = triggeredEvent;
-
+        currentPhase = SimulationPhase.WeekComplete;
         isPaused = true;
 
-        simulationUI.AddTerminalMessage($"ALERT: {triggeredEvent.Title}");
+        simulationUI.AddTerminalMessage(
+            "WEEK COMPLETE. OPERATIONS ARE IDLE."
+        );
 
-        simulationUI.ShowEventNotification(triggeredEvent);
+        simulationUI.ShowWeekComplete(session.CurrentWeek);
+        simulationUI.Refresh();
     }
+
+    public void ContinueToSettlement()
+    {
+        if (!isRunning || !IsWeekComplete)
+            return;
+
+        EndSimulation();
+    }
+
 
     public void OpenPendingEvent()
     {
@@ -281,32 +269,6 @@ public class SimulationState : IGameState
 
         simulationUI.OpenEventPanel(pendingEvent);
     }
-
-    // public void ResolvePendingEvent(int choiceIndex)
-    // {
-    //     if (pendingEvent == null)
-    //         return;
-
-    //     if (choiceIndex < 0 ||
-    //         choiceIndex >= pendingEvent.Choices.Count)
-    //     {
-    //         return;
-    //     }
-
-    //     EventChoice choice = pendingEvent.Choices[choiceIndex];
-
-    //     ApplyChoice(pendingEvent, choice);
-
-    //     // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
-    //     RecordChange("EVENT", choice.Summary);
-
-    //     pendingEvent = null;
-
-    //     simulationUI.CloseEventPanel();
-
-    //     FinishDay();
-    // }
-
     public void ResolvePendingEvent(int choiceIndex)
     {
         if (pendingEvent == null)
@@ -615,7 +577,7 @@ public class SimulationState : IGameState
     {
         if (currentDay >= numberOfDays)
         {
-            EndSimulation();
+            EnterWeekCompleteState();
             return;
         }
 
@@ -725,20 +687,17 @@ public class SimulationState : IGameState
 
     private void UpdateEventScheduler()
     {
-        if (eventsScheduledThisWeek >= eventsTargetThisWeek)
-        {
+        if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
             return;
-        }
+
+        if (eventsScheduledThisWeek >= eventsTargetThisWeek)
+            return;
 
         if (eventsScheduledToday >= dailyEventLimit)
-        {
             return;
-        }
 
         if (eventQueue.IsBusy)
-        {
             return;
-        }
 
         eventTimer -= Time.deltaTime * SimulationSpeed;
 
@@ -795,7 +754,7 @@ public class SimulationState : IGameState
     private void EndSimulation()
     {
         isRunning = false;
-        isPaused = false;
+        isPaused = true;
 
         simulationUI.AddTerminalMessage("WEEKLY SIMULATION COMPLETE.");
 

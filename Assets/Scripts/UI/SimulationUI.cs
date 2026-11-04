@@ -55,10 +55,35 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private Button speedButton;
     [SerializeField] private TMP_Text speedButtonText;
 
+    [Header("Week Complete")]
+    [SerializeField] private GameObject weekCompletePanel;
+    [SerializeField] private TMP_Text weekCompleteTitleText;
+    [SerializeField] private Button continueToSettlementButton;
+
     public void Initialize(SimulationState state, GameSessionData gameSession)
     {
         simulationState = state;
         session = gameSession;
+
+        // Reset the week-end overlay for the new simulation.
+        if (weekCompletePanel != null)
+        {
+            weekCompletePanel.SetActive(false);
+        }
+
+        if (continueToSettlementButton != null)
+        {
+            continueToSettlementButton.onClick.RemoveListener(OnContinueToSettlementClicked);
+
+            continueToSettlementButton.onClick.AddListener(OnContinueToSettlementClicked);
+
+            continueToSettlementButton.interactable = true;
+        }
+
+        if (speedButton != null)
+        {
+            speedButton.interactable = true;
+        }
 
         if (speedButton != null)
         {
@@ -80,11 +105,8 @@ public class SimulationUI : MonoBehaviour
 
     public void Refresh()
     {
-        if (simulationState == null ||
-            session == null)
-        {
+        if (simulationState == null || session == null)
             return;
-        }
 
         weekText.text = $"WEEK {session.CurrentWeek}";
 
@@ -199,6 +221,33 @@ public class SimulationUI : MonoBehaviour
         eventNotification.SetActive(false);
     }
 
+    public void ShowWeekComplete(int weekNumber)
+    {
+        if (weekCompleteTitleText != null)
+        {
+            weekCompleteTitleText.text =
+                $"WEEK {weekNumber} COMPLETE";
+        }
+
+        if (speedButton != null)
+        {
+            speedButton.interactable = false;
+        }
+
+        if (weekCompletePanel != null)
+        {
+            weekCompletePanel.SetActive(true);
+        }
+    }
+
+    private void OnContinueToSettlementClicked()
+    {
+        if (simulationState == null)
+            return;
+
+        simulationState.ContinueToSettlement();
+    }
+
     private void BuildFleetRows()
     {
         ClearFleetRows();
@@ -254,6 +303,13 @@ public class SimulationUI : MonoBehaviour
         if (speedButton != null)
         {
             speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
+        }
+
+        if (continueToSettlementButton != null)
+        {
+            continueToSettlementButton.onClick.RemoveListener(
+                OnContinueToSettlementClicked
+            );
         }
 
         simulationState = null;
