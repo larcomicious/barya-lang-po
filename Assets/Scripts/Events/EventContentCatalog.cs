@@ -444,6 +444,13 @@ public sealed class EventContentCatalog
             case "ModernizationReadiness":
             case "Capital":
             case "CurrentWeek":
+
+            // Target lifecycle conditions
+            case "DriverPresent":
+            case "DriverResigned":
+            case "DriverAvailable":
+            case "VehiclePermanentlyLost":
+            case "VehicleTemporarilyUnavailable":
                 return true;
 
             default:

@@ -2,124 +2,362 @@
   "SchemaVersion": 1,
   "Events": [
     {
-      "Id": "qa_milestone_starter",
-      "Type": "ModernizationNotice",
-      "Category": "Milestone",
-      "Title": "[QA] Guaranteed Starter",
-      "Description": "This temporary test milestone should appear at the beginning of Week 1. Choose one follow-up timing option.",
+      "Id": "qa_target_lifecycle",
+      "Category": "Driver",
+      "Title": "[QA] Target Lifecycle Test",
+      "Description": "{DriverName} is involved in a test situation. Choose how the situation should develop.",
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
         {
-          "ChoiceId": "qa_same_week_followup",
-          "Text": "Test a Day 7 follow-up",
-          "Summary": "A follow-up was scheduled for Day 7 of this week.",
-          "Consequences": [],
-          "FollowUpDelayDays": 6,
+          "ChoiceId": "qa_driver_resigns",
+          "Text": "Driver Resigns",
+          "Summary": "The driver resigned.",
+          "Consequences": [
+            {
+              "DriverResigns": true
+            }
+          ],
+          "FollowUpDelayDays": 1,
           "FollowUps": [
             {
-              "EventId": "qa_followup_day7",
+              "EventId": "qa_followup_driver_resigned",
+              "Conditions": [
+                {
+                  "Property": "DriverResigned",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "qa_followup_vehicle_lost",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "qa_vehicle_lost",
+          "Text": "Vehicle Suffers Mechanical Loss",
+          "Summary": "The vehicle was permanently lost due to mechanical failure.",
+          "Consequences": [
+            {
+              "PermanentlyLoseVehicle": true,
+              "VehicleLossReason": 1
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "qa_followup_vehicle_lost",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "qa_vehicle_temporarily_unavailable",
+          "Text": "Vehicle Goes Offline",
+          "Summary": "The vehicle was temporarily taken out of operation.",
+          "Consequences": [
+            {
+              "TemporaryUnavailableDays": 3,
+              "TemporaryUnavailableReason": "QA lifecycle test"
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "qa_followup_vehicle_offline",
+              "Conditions": [
+                {
+                  "Property": "VehicleTemporarilyUnavailable",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "qa_vehicle_active",
+          "Text": "Keep Operations Normal",
+          "Summary": "The driver and vehicle continued operating.",
+          "Consequences": [],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "qa_followup_vehicle_active",
+              "Conditions": [
+                {
+                  "Property": "DriverAvailable",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_driver_resigned",
+      "Category": "Driver",
+      "Title": "[QA] Resignation Follow-up",
+      "Description": "{DriverName} has officially left the operation. The original jeepney can no longer operate with this driver.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_acknowledge_resignation",
+          "Text": "Acknowledge the Resignation",
+          "Summary": "You acknowledge the driver's departure.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_vehicle_lost",
+      "Category": "Mechanical",
+      "Title": "[QA] Lost Vehicle Follow-up",
+      "Description": "{JeepneyName} can no longer return to service.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_acknowledge_vehicle_loss",
+          "Text": "Acknowledge the Loss",
+          "Summary": "You acknowledge the permanent loss of the vehicle.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_vehicle_offline",
+      "Category": "Operational",
+      "Title": "[QA] Vehicle Still Offline",
+      "Description": "{JeepneyName} remains unavailable while the earlier issue is being addressed.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_acknowledge_offline",
+          "Text": "Acknowledge the Delay",
+          "Summary": "You acknowledge that the jeepney remains offline.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_vehicle_active",
+      "Category": "Driver",
+      "Title": "[QA] Driver Still Available",
+      "Description": "{DriverName} remains available and operations continue normally.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_acknowledge_active",
+          "Text": "Continue Operations",
+          "Summary": "You continue with normal operations.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_chain_starter",
+      "Category": "Driver",
+      "Title": "[QA] Driver Support Decision",
+      "Description": "A driver asks for your support after a difficult operating day. This test event checks whether only the selected choice schedules a follow-up.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "support_driver",
+          "Text": "Support the Driver",
+          "Summary": "You support the driver and strengthen the relationship.",
+          "Consequences": [
+            {
+              "TrustChange": 20
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "qa_chain_intermediate",
               "Conditions": []
             }
           ]
         },
         {
-          "ChoiceId": "qa_cross_week_followup",
-          "Text": "Test a Week 2 follow-up",
-          "Summary": "A follow-up was scheduled for Day 1 of next week.",
+          "ChoiceId": "decline_support",
+          "Text": "Decline the Request",
+          "Summary": "You decline the driver's request.",
+          "Consequences": []
+        },
+        {
+          "ChoiceId": "test_first_match",
+          "Text": "Test First-Match Branch Ordering",
+          "Summary": "You initiate a test in which two follow-up conditions are both true. Only the first matching branch should be selected.",
           "Consequences": [],
-          "FollowUpDelayDays": 7,
+          "FollowUpDelayDays": 1,
           "FollowUps": [
             {
-              "EventId": "qa_followup_week2",
-              "Conditions": []
+              "EventId": "qa_first_match_winner",
+              "Conditions": [
+                {
+                  "Property": "CurrentWeek",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "qa_first_match_loser",
+              "Conditions": [
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 0
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "Id": "qa_followup_day7",
-      "Category": "Milestone",
-      "Title": "[QA] Day 7 Follow-up",
-      "Description": "This follow-up was due on the final operating day. It should appear before the Week Complete state, even if the weekly event target has already been reached.",
+      "Id": "qa_chain_intermediate",
+      "Category": "Driver",
+      "Title": "[QA] Driver Relationship Changes",
+      "Description": "The driver returns to discuss the earlier request. This test event lowers trust and schedules a conditional follow-up.",
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
         {
-          "ChoiceId": "qa_confirm_day7",
-          "Text": "Acknowledge",
-          "Summary": "The Day 7 follow-up was resolved.",
-          "Consequences": []
-        }
-      ]
-    },
-    {
-      "Id": "qa_followup_week2",
-      "Category": "Milestone",
-      "Title": "[QA] Week 2 Follow-up",
-      "Description": "This follow-up was scheduled at the start of Week 1 and should survive Settlement and appear on Day 1 of Week 2.",
-      "Enabled": true,
-      "ContentWeight": 1.0,
-      "Choices": [
-        {
-          "ChoiceId": "qa_confirm_week2",
-          "Text": "Acknowledge",
-          "Summary": "The Week 2 follow-up was resolved.",
-          "Consequences": []
-        }
-      ]
-    },
-    {
-      "Id": "qa_quota_filler",
-      "Category": "Operational",
-      "Title": "[QA] Fill the Weekly Event Target",
-      "Description": "This ordinary event should appear after the Day 1 guaranteed milestone, but only on a later operating day because the daily event limit is one.",
-      "Enabled": true,
-      "ContentWeight": 1.0,
-      "Choices": [
-        {
-          "ChoiceId": "qa_fill_quota",
-          "Text": "Apply the test changes",
-          "Summary": "The weekly target should now be reached, and a guaranteed event should become eligible.",
+          "ChoiceId": "reduce_trust",
+          "Text": "Dismiss the Driver's Concern",
+          "Summary": "The driver feels dismissed, reducing trust.",
           "Consequences": [
             {
-              "RegulatoryPressureChange": 50,
-              "ModernizationReadinessChange": 1
+              "TrustChange": -40
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "qa_chain_high_trust_result",
+              "Conditions": [
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 60
+                }
+              ]
+            },
+            {
+              "EventId": "qa_chain_low_trust_result",
+              "Conditions": [
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "LessThan",
+                  "Value": 60
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "Id": "qa_ordinary_after_cap",
-      "Category": "Operational",
-      "Title": "[QA FAIL] Ordinary Event Scheduled After Weekly Target",
-      "Description": "This event should never appear during the test. Its eligibility is unlocked only after the weekly event target has been filled.",
+      "Id": "qa_chain_high_trust_result",
+      "Category": "Driver",
+      "Title": "[QA] High-Trust Branch Selected",
+      "Description": "This event should only appear if the driver's trust is at least 60 when the follow-up becomes due. It should NOT appear in the standard dynamic-branch test.",
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
         {
-          "ChoiceId": "qa_fail_tripwire",
-          "Text": "Acknowledge",
-          "Summary": "The ordinary event scheduler appears to have exceeded its weekly target.",
+          "ChoiceId": "acknowledge_high_trust",
+          "Text": "Acknowledge Result",
+          "Summary": "The high-trust branch was selected.",
           "Consequences": []
         }
       ]
     },
     {
-      "Id": "qa_guaranteed_after_quota",
-      "Type": "ConsolidationFollowUp",
-      "Category": "Milestone",
-      "Title": "[QA] Guaranteed Event After Weekly Target",
-      "Description": "This guaranteed event becomes eligible only after the ordinary event has filled the weekly target and increased regulatory pressure. It should still be delivered.",
+      "Id": "qa_chain_low_trust_result",
+      "Category": "Driver",
+      "Title": "[QA] Low-Trust Branch Selected",
+      "Description": "The driver's trust is now below 60. This event confirms that branch conditions were evaluated when the follow-up became due, after the preceding choice changed trust.",
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
         {
-          "ChoiceId": "qa_confirm_priority",
-          "Text": "Acknowledge",
-          "Summary": "The guaranteed event was delivered after the weekly target had been reached.",
+          "ChoiceId": "continue_chain",
+          "Text": "Continue the Test Chain",
+          "Summary": "The low-trust branch was selected correctly. A final follow-up has been scheduled.",
+          "Consequences": [],
+          "FollowUpEventId": "qa_chain_terminal",
+          "FollowUpDelayDays": 1
+        }
+      ]
+    },
+    {
+      "Id": "qa_chain_terminal",
+      "Category": "Driver",
+      "Title": "[QA] Multi-Stage Chain Completed",
+      "Description": "This is the final event in the test chain. Reaching it confirms that a follow-up event can schedule another follow-up event.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "finish_chain",
+          "Text": "Finish Test Chain",
+          "Summary": "The multi-stage event chain completed.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_first_match_winner",
+      "Category": "Driver",
+      "Title": "[QA] First Matching Branch Won",
+      "Description": "This is the first follow-up alternative. Both test conditions should be true, but this first entry should be selected.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "confirm_first_match",
+          "Text": "Confirm First Match",
+          "Summary": "The first matching branch was selected.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_first_match_loser",
+      "Category": "Driver",
+      "Title": "[QA FAIL] Later Matching Branch Selected",
+      "Description": "This event should never appear in the first-match test because an earlier alternative is already true.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "confirm_wrong_match",
+          "Text": "Confirm Unexpected Branch",
+          "Summary": "A later matching branch was selected unexpectedly.",
           "Consequences": []
         }
       ]
@@ -293,8 +531,8 @@
   ],
   "Schedules": [
     {
-      "EventId": "qa_quota_filler",
-      "Category": "Operational",
+      "EventId": "qa_target_lifecycle",
+      "Category": "Driver",
       "MinimumWeek": 1,
       "MaximumWeek": 1,
       "MinimumRegulatoryPressure": 0,
@@ -306,15 +544,15 @@
       "BaseWeight": 1000000.0,
       "TriggerConditions": [
         {
-          "Property": "ModernizationReadiness",
-          "Operator": "LessThan",
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
           "Value": 1
         }
       ]
     },
     {
-      "EventId": "qa_ordinary_after_cap",
-      "Category": "Operational",
+      "EventId": "qa_chain_starter",
+      "Category": "Driver",
       "MinimumWeek": 1,
       "MaximumWeek": 1,
       "MinimumRegulatoryPressure": 0,
@@ -323,11 +561,11 @@
       "CooperativeOnly": false,
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 1000000.0,
+      "BaseWeight": 0.0,
       "TriggerConditions": [
         {
-          "Property": "ModernizationReadiness",
-          "Operator": "GreaterThanOrEqual",
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
           "Value": 1
         }
       ]

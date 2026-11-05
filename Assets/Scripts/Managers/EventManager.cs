@@ -754,7 +754,7 @@ public class EventManager
     {
         if (jeepney == null)
         {
-            Debug.Log("why: jeepney null for " + $"{type}");
+            // Debug.Log("why: jeepney null for " + $"{type}");
             return false;
         }
 
@@ -762,19 +762,19 @@ public class EventManager
 
         if (definition == null)
         {
-            Debug.Log("why: definition null for " + $"{type}");
+            // Debug.Log("why: definition null for " + $"{type}");
             return false;
         }
 
         if (!IsDefinitionEligible(definition))
         {
-            Debug.Log("why: definition not eligible for " + $"{type}");
+            // Debug.Log("why: definition not eligible for " + $"{type}");
             return false;
         }
 
         if (jeepney.IsPermanentlyLost)
         {
-            Debug.Log("why: jeepney permanently lost for " + $"{type}");
+            // Debug.Log("why: jeepney permanently lost for " + $"{type}");
             return false;
         }
 
@@ -783,13 +783,13 @@ public class EventManager
 
         if (jeepney.AssignedDriver == null)
         {
-            Debug.Log("why: assigned driver null for " + $"{type}");
+            // Debug.Log("why: assigned driver null for " + $"{type}");
             return false;
         }
 
         if (jeepney.AssignedDriver.HasResigned)
         {
-            Debug.Log("why: assigned driver has resigned for " + $"{type}");
+            // Debug.Log("why: assigned driver has resigned for " + $"{type}");
             return false;
         }
 
@@ -797,7 +797,7 @@ public class EventManager
                 jeepney,
                 currentDay))
         {
-            Debug.Log("jeepney " + $"{jeepney.Name}" + " alr triggered " + $"{type}" + " today");
+            // Debug.Log("jeepney " + $"{jeepney.Name}" + " alr triggered " + $"{type}" + " today");
             return false;
         }
 
@@ -805,7 +805,7 @@ public class EventManager
 
         if (occurrences >= GetMaximumWeeklyOccurrences(type))
         {
-            Debug.Log("occurrences exceeded maximum " + $"{type}");
+            // Debug.Log("occurrences exceeded maximum " + $"{type}");
             return false;
         }
 
@@ -1010,6 +1010,41 @@ public class EventManager
                 value = jeepney.ConditionValue;
                 return true;
 
+            case "DriverPresent":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.AssignedDriver != null ? 1f : 0f;
+                return true;
+
+            case "DriverResigned":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.AssignedDriver != null && jeepney.AssignedDriver.HasResigned ? 1f : 0f;
+                return true;
+
+            case "DriverAvailable":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.AssignedDriver != null && jeepney.AssignedDriver.IsAvailable && !jeepney.AssignedDriver.HasResigned ? 1f : 0f;
+                return true;
+
+            case "VehiclePermanentlyLost":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.IsPermanentlyLost ? 1f : 0f;
+                return true;
+
+            case "VehicleTemporarilyUnavailable":
+                if (jeepney == null)
+                    return false;
+
+                value = jeepney.IsTemporarilyUnavailable ? 1f : 0f;
+                return true;
+
             case "RegulatoryPressure":
                 value = session.RegulatoryPressure;
                 return true;
@@ -1043,37 +1078,37 @@ public class EventManager
 
         if (session.CurrentWeek < definition.MinimumWeek)
         {
-            Debug.Log("current week is less than min week of " + $"{definition.Type}");
+            // Debug.Log("current week is less than min week of " + $"{definition.Type}");
             return false;
         }
 
         if (session.CurrentWeek > definition.MaximumWeek)
         {
-            Debug.Log("current week is more than max week of " + $"{definition.Type}");
+            // Debug.Log("current week is more than max week of " + $"{definition.Type}");
             return false;
         }
 
         if (session.RegulatoryPressure < definition.MinimumRegulatoryPressure)
         {
-            Debug.Log("reg pressure is less than " + $"{definition.Type}");
+            // Debug.Log("reg pressure is less than " + $"{definition.Type}");
             return false;
         }
 
         if (session.RegulatoryPressure > definition.MaximumRegulatoryPressure)
         {
-            Debug.Log("reg pressure is more than " + $"{definition.Type}");
+            // Debug.Log("reg pressure is more than " + $"{definition.Type}");
             return false;
         }
 
         if (definition.IndependentOnly && session.ConsolidationStatus != ConsolidationStatus.Independent)
         {
-            Debug.Log("independent only " + $"{definition.Type}");
+            // Debug.Log("independent only " + $"{definition.Type}");
             return false;
         }
 
         if (definition.CooperativeOnly && session.ConsolidationStatus != ConsolidationStatus.CooperativeMember)
         {
-            Debug.Log("coop only " + $"{definition.Type}");
+            // Debug.Log("coop only " + $"{definition.Type}");
             return false;
         }
 
@@ -1885,6 +1920,20 @@ public class EventManager
                     continue;
                 }
             }
+
+            string driverName =
+                target.AssignedDriver != null
+                    ? target.AssignedDriver.Name
+                    : "No assigned driver";
+
+            TraceEventChain(
+                $"Resolving follow-up for {target.Name}. " +
+                $"Driver: {driverName} | " +
+                $"Driver Resigned: " +
+                $"{target.AssignedDriver != null && target.AssignedDriver.HasResigned} | " +
+                $"Vehicle Lost: {target.IsPermanentlyLost} | " +
+                $"Temporarily Unavailable: {target.IsTemporarilyUnavailable}"
+            );
 
             EventFollowUp selectedFollowUp = null;
 
