@@ -124,16 +124,16 @@ public class SimulationState : IGameState
         if (dayTimer < 0f)
             dayTimer = 0f;
 
-        simulationUI.RefreshTimer(dayTimer, dayDuration);
-
-        simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
-
+        UpdateEventScheduler();
+        
         if (dayTimer <= 0f)
         {
             CompleteCurrentDay();
         }
 
-        UpdateEventScheduler();
+        simulationUI.RefreshTimer(dayTimer, dayDuration);
+
+        simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
     }
 
     private void SetupSimulation()
@@ -690,7 +690,6 @@ public class SimulationState : IGameState
             return float.MaxValue;
         }
 
-        // int eventsRemaining = eventsTargetThisWeek - eventsScheduledThisWeek;
         float totalSimulationTime = dayDuration * numberOfDays;
 
         float approximateInterval = totalSimulationTime / (eventsTargetThisWeek + 1);
@@ -698,6 +697,7 @@ public class SimulationState : IGameState
         float jitter = Random.Range(0.75f,1.25f);
 
         return approximateInterval * jitter;
+        // return 1f;
     }
 
     private void UpdateEventScheduler()
@@ -705,15 +705,29 @@ public class SimulationState : IGameState
         if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
             return;
 
+        if (eventQueue == null || eventQueue.IsBusy)
+            return;
+
+        // PRIORITY 1: Guaranteed milestones and due follow-ups.
+        // These are not blocked by ordinary event limits.
+        if (eventManager.TryGetPriorityEvent(session.Fleet, currentDay, out GameEvent priorityEvent))
+        {
+            QueueScheduledEvent(priorityEvent);
+            return;
+        }
+
+        // Do not schedule ordinary events after the operating day ends.
+        if (dayTimer <= 0f)
+            return;
+
+        // Ordinary event scheduling is limited by weekly and daily targets.
         if (eventsScheduledThisWeek >= eventsTargetThisWeek)
             return;
 
         if (eventsScheduledToday >= dailyEventLimit)
             return;
 
-        if (eventQueue.IsBusy)
-            return;
-
+        // PRIORITY 2: Normal weighted event scheduling.
         eventTimer -= Time.deltaTime * SimulationSpeed;
 
         if (eventTimer > 0f)
@@ -726,26 +740,43 @@ public class SimulationState : IGameState
     {
         int difficulty = gameManager.CampaignManager.GetDifficultyLevel();
 
-        if (eventManager.TryGetEvent(session.Fleet, currentDay, difficulty, out GameEvent gameEvent))
+        if (eventManager.TryGetRegularEvent(
+            session.Fleet,
+            currentDay,
+            difficulty,
+            out GameEvent gameEvent))
         {
-            eventQueue.Enqueue(gameEvent);
-
-            eventsScheduledThisWeek++;
-            eventsScheduledToday++;
-
-            eventTimer = GetNextEventDelay();
-
-            simulationUI.AddTerminalMessage($"EVENT QUEUED: {gameEvent.Title}");
+            QueueScheduledEvent(gameEvent);
         }
         else
         {
-            /*
-            * No eligible event right now.
-            * Retry soon rather than consuming
-            * the weekly event slot.
-            */
+            // No eligible event. Retry without consuming an event slot.
             eventTimer = Mathf.Min(1.0f, dayDuration * 0.25f);
         }
+    }
+
+    private void QueueScheduledEvent(GameEvent gameEvent)
+    {
+        if (gameEvent == null || eventQueue == null)
+            return;
+
+        eventQueue.Enqueue(gameEvent);
+
+        // All events, including priority events and follow-ups,
+        // count toward the same weekly and daily totals.
+        eventsScheduledThisWeek++;
+        eventsScheduledToday++;
+
+        // Reset the ordinary event timer to avoid clustering.
+        eventTimer = GetNextEventDelay();
+
+        simulationUI.AddTerminalMessage($"EVENT QUEUED: {gameEvent.Title}");
+
+        Debug.Log(
+            $"[EventScheduler] Queued '{gameEvent.Title}'. " +
+            $"Weekly: {eventsScheduledThisWeek}/{eventsTargetThisWeek} | " +
+            $"Daily: {eventsScheduledToday}/{dailyEventLimit}"
+        );
     }
 
     private void OnEventReady(GameEvent queuedEvent)

@@ -2,6 +2,129 @@
   "SchemaVersion": 1,
   "Events": [
     {
+      "Id": "qa_milestone_starter",
+      "Type": "ModernizationNotice",
+      "Category": "Milestone",
+      "Title": "[QA] Guaranteed Starter",
+      "Description": "This temporary test milestone should appear at the beginning of Week 1. Choose one follow-up timing option.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_same_week_followup",
+          "Text": "Test a Day 7 follow-up",
+          "Summary": "A follow-up was scheduled for Day 7 of this week.",
+          "Consequences": [],
+          "FollowUpDelayDays": 6,
+          "FollowUps": [
+            {
+              "EventId": "qa_followup_day7",
+              "Conditions": []
+            }
+          ]
+        },
+        {
+          "ChoiceId": "qa_cross_week_followup",
+          "Text": "Test a Week 2 follow-up",
+          "Summary": "A follow-up was scheduled for Day 1 of next week.",
+          "Consequences": [],
+          "FollowUpDelayDays": 7,
+          "FollowUps": [
+            {
+              "EventId": "qa_followup_week2",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_day7",
+      "Category": "Milestone",
+      "Title": "[QA] Day 7 Follow-up",
+      "Description": "This follow-up was due on the final operating day. It should appear before the Week Complete state, even if the weekly event target has already been reached.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_confirm_day7",
+          "Text": "Acknowledge",
+          "Summary": "The Day 7 follow-up was resolved.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_followup_week2",
+      "Category": "Milestone",
+      "Title": "[QA] Week 2 Follow-up",
+      "Description": "This follow-up was scheduled at the start of Week 1 and should survive Settlement and appear on Day 1 of Week 2.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_confirm_week2",
+          "Text": "Acknowledge",
+          "Summary": "The Week 2 follow-up was resolved.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_quota_filler",
+      "Category": "Operational",
+      "Title": "[QA] Fill the Weekly Event Target",
+      "Description": "This ordinary event should appear after the Day 1 guaranteed milestone, but only on a later operating day because the daily event limit is one.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_fill_quota",
+          "Text": "Apply the test changes",
+          "Summary": "The weekly target should now be reached, and a guaranteed event should become eligible.",
+          "Consequences": [
+            {
+              "RegulatoryPressureChange": 50,
+              "ModernizationReadinessChange": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "qa_ordinary_after_cap",
+      "Category": "Operational",
+      "Title": "[QA FAIL] Ordinary Event Scheduled After Weekly Target",
+      "Description": "This event should never appear during the test. Its eligibility is unlocked only after the weekly event target has been filled.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_fail_tripwire",
+          "Text": "Acknowledge",
+          "Summary": "The ordinary event scheduler appears to have exceeded its weekly target.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "qa_guaranteed_after_quota",
+      "Type": "ConsolidationFollowUp",
+      "Category": "Milestone",
+      "Title": "[QA] Guaranteed Event After Weekly Target",
+      "Description": "This guaranteed event becomes eligible only after the ordinary event has filled the weekly target and increased regulatory pressure. It should still be delivered.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "qa_confirm_priority",
+          "Text": "Acknowledge",
+          "Summary": "The guaranteed event was delivered after the weekly target had been reached.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
       "Id": "driver_drowsiness",
       "Type": "Drowsiness",
       "Category": "Driver",
@@ -170,6 +293,46 @@
   ],
   "Schedules": [
     {
+      "EventId": "qa_quota_filler",
+      "Category": "Operational",
+      "MinimumWeek": 1,
+      "MaximumWeek": 1,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1000000.0,
+      "TriggerConditions": [
+        {
+          "Property": "ModernizationReadiness",
+          "Operator": "LessThan",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "EventId": "qa_ordinary_after_cap",
+      "Category": "Operational",
+      "MinimumWeek": 1,
+      "MaximumWeek": 1,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1000000.0,
+      "TriggerConditions": [
+        {
+          "Property": "ModernizationReadiness",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 1
+        }
+      ]
+    },
+    {
       "EventId": "chain_driver_rest_test",
       "Category": "Driver",
       "MinimumWeek": 1,
@@ -180,7 +343,7 @@
       "CooperativeOnly": false,
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 1000000.0,
+      "BaseWeight": 0.0,
       "TriggerConditions": [
         {
           "Property": "CurrentWeek",

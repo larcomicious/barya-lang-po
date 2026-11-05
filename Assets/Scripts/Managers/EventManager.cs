@@ -1188,22 +1188,59 @@ public class EventManager
     //     ↓
     // More access to modernization-related events
 
-    public bool TryGetEvent(List<Jeepney> fleet, int currentDay, int difficultyLevel, out GameEvent gameEvent)
+    public bool TryGetEvent(
+        List<Jeepney> fleet,
+        int currentDay,
+        int difficultyLevel,
+        out GameEvent gameEvent)
     {
-        Debug.Log("getting event for day " + currentDay + " with difficulty " + difficultyLevel);
+        if (TryGetPriorityEvent(fleet, currentDay, out gameEvent))
+            return true;
+
+        return TryGetRegularEvent(
+            fleet,
+            currentDay,
+            difficultyLevel,
+            out gameEvent
+        );
+    }
+
+    public bool TryGetPriorityEvent(List<Jeepney> fleet,
+        int currentDay,
+        out GameEvent gameEvent)
+    {
         gameEvent = null;
 
+        // Priority 1: Guaranteed milestones.
         if (TryGetGuaranteedEvent(fleet, currentDay, out gameEvent))
         {
-            Debug.Log("guaranteed event triggered: " + gameEvent.Type);
+            Debug.Log($"[EventManager] Guaranteed event triggered: " + $"{gameEvent.Type}");
+
             return true;
         }
 
+        // Priority 2: Due event-chain follow-ups.
         if (TryGetDueFollowUpEvent(fleet, currentDay, out gameEvent))
         {
-            Debug.Log("follow-up event triggered: " + gameEvent.Type);
+            Debug.Log($"[EventManager] Follow-up event triggered: " + $"{gameEvent.Type}");
+
             return true;
         }
+
+        return false;
+    }
+
+    public bool TryGetRegularEvent(
+        List<Jeepney> fleet,
+        int currentDay,
+        int difficultyLevel,
+        out GameEvent gameEvent)
+    {
+        Debug.Log(
+            $"[EventManager] Getting regular event for day " +  $"{currentDay}, difficulty {difficultyLevel}"
+        );
+
+        gameEvent = null;
 
         List<EventCandidate> candidates = new List<EventCandidate>();
 
