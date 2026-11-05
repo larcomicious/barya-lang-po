@@ -811,6 +811,48 @@ public class SimulationState : IGameState
         gameManager.SwitchState(gameManager.SettlementState);
     }
 
+    public void ResetForNewCampaign()
+    {
+        // Stop and clear any remaining queued events.
+        eventQueue?.Clear();
+
+        // Reset EventManager's campaign-specific history.
+        eventManager?.ResetForNewCampaign();
+
+        // Clear active event state.
+        pendingEvent = null;
+
+        // Stop simulation.
+        isRunning = false;
+        isPaused = false;
+
+        // Reset daily progression.
+        currentPhase = SimulationPhase.Operating;
+        currentDay = 0;
+        dayTimer = 0f;
+
+        // Reset weekly financial tracking.
+        weeklyIncome = 0;
+        weeklyEventIncome = 0;
+        weeklyEventExpenses = 0;
+
+        weeklyReport = null;
+        cooperativeWeekResult = null;
+        weeklyChanges.Clear();
+
+        // Reset event scheduling.
+        eventTimer = 0f;
+        eventsScheduledThisWeek = 0;
+        eventsTargetThisWeek = 0;
+        eventsScheduledToday = 0;
+        dailyEventLimit = 0;
+
+        // Start each new campaign at normal speed.
+        simulationSpeedIndex = 0;
+
+        Debug.Log("[SimulationState] Campaign data reset.");
+    }
+
     public void CycleSimulationSpeed()
     {
         simulationSpeedIndex = (simulationSpeedIndex + 1) % SimulationSpeedOptions.Length;

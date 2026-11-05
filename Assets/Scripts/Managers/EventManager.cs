@@ -388,6 +388,21 @@ public class EventManager
         //     }
         // );
     }
+    
+    public void ResetForNewCampaign()
+    {
+        currentWeek = 0;
+
+        pendingFollowUps.Clear();
+        nextFollowUpSequence = 0;
+
+        lastTriggeredDayByJeep.Clear();
+        weeklyTriggerCounts.Clear();
+        triggeredGuaranteedEvents.Clear();
+
+        Debug.Log("[EventManager] Campaign data reset.");
+    }
+        
     public void BeginWeek(int week)
     {
 

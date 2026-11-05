@@ -48,8 +48,9 @@ public class MainMenuState : IGameState
 
     private void OnStartClicked()
     {
-        gameManager.SwitchState(gameManager.PlanningState);
+        gameManager.StartNewCampaign();
     }
+    
     private void OnOptionsClicked()
     {
         Debug.Log("Options clicked!");

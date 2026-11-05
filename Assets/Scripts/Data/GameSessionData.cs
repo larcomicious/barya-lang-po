@@ -50,6 +50,7 @@ public class GameSessionData : ScriptableObject
         
         Fleet.Clear();
         WeeklyReports.Clear();
+        currentPlan = null;
         
         CreateFleet();
 
@@ -67,11 +68,9 @@ public class GameSessionData : ScriptableObject
 
         ConsolidationStatus = ConsolidationStatus.Independent;
         RegulatoryPressure = 0;
-        // HasCooperativeFinancing = false;
 
         CooperativeDebt = 0;
         CooperativeSharePaid = 0;
-        CooperativeDebt = 0;
 
         ConsolidationDecisionMade = false;
     }

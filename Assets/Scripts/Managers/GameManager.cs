@@ -26,6 +26,8 @@ public class GameManager : MonoBehaviour
     private IGameState currentState;
     private GameSessionData gameSession;
 
+    private SimulationState simulationStateController;
+
     private CampaignManager campaignManager;
     public CampaignManager CampaignManager => campaignManager;
 
@@ -37,7 +39,8 @@ public class GameManager : MonoBehaviour
     {
         MainMenuState = new MainMenuState();
         PlanningState = new PlanningState();
-        SimulationState = new SimulationState();
+        simulationStateController = new SimulationState();
+        SimulationState = simulationStateController;
         SettlementState = new SettlementState();
         EndingState = new EndingState();
 
@@ -68,6 +71,38 @@ public class GameManager : MonoBehaviour
 
         currentState.EnterState(this);
     }
+
+    public void StartNewCampaign()
+    {
+        if (gameSession == null)
+        {
+            Debug.LogError(
+                "[GameManager] Cannot start campaign. GameSessionData is missing."
+            );
+
+            return;
+        }
+
+        // Reset all campaign data.
+        gameSession.InitializeGameElements();
+
+        // Reset simulation-specific runtime data.
+        simulationStateController?.ResetForNewCampaign();
+
+        Debug.Log("[GameManager] Starting a new campaign.");
+
+        gameSession.CampaignCheck();
+
+        Debug.Log(
+            $"New Campaign | " +
+            $"Current Plan Cleared: {gameSession.CurrentPlan == null} | " +
+            $"Reports: {gameSession.WeeklyReports.Count}"
+        );
+
+        // Begin the new campaign.
+        SwitchState(PlanningState);
+    }
+    
     public GameSessionData GetGameSession()
     {
         return gameSession;
