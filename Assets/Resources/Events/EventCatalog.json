@@ -2,6 +2,203 @@
   "SchemaVersion": 1,
   "Events": [
     {
+      "Id": "transport_strike_call",
+      "Category": "Operational",
+      "Title": "A Call for Collective Action",
+      "Description": "News of a planned transport stoppage is spreading among local drivers and operators. Your drivers have begun discussing whether the fleet should participate. They are waiting to hear your position.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "support_stoppage",
+          "Text": "Support the Stoppage",
+          "Summary": "You agreed to suspend fleet operations for two operating days in support of the drivers.",
+          "Consequences": [
+            {
+              "FleetSuspensionDays": 2,
+              "FleetSuspensionReason": "Transport strike",
+              "FleetDriverTrustChange": 5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "transport_strike_day_two",
+              "Conditions": [
+                {
+                  "Property": "FleetSuspensionDaysRemaining",
+                  "Operator": "GreaterThan",
+                  "Value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "continue_service",
+          "Text": "Keep the Fleet Operating",
+          "Summary": "You chose to continue operating during the planned stoppage.",
+          "Consequences": [
+            {
+              "FleetDriverTrustChange": -5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "transport_strike_driver_concerns",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "LessThan",
+                  "Value": 50
+                }
+              ]
+            },
+            {
+              "EventId": "transport_strike_drivers_understanding",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 50
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "coordinate_response",
+          "Text": "Discuss the Decision with the Drivers",
+          "Summary": "You made time to hear the drivers' concerns before deciding how to respond.",
+          "Consequences": [
+            {
+              "CapitalChange": -250,
+              "FleetDriverTrustChange": 2
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "transport_strike_drivers_understanding",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 50
+                }
+              ]
+            },
+            {
+              "EventId": "transport_strike_driver_concerns",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "LessThan",
+                  "Value": 50
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "transport_strike_day_two",
+      "Category": "Operational",
+      "Title": "The Stoppage Continues",
+      "Description": "The transport stoppage continues, and your fleet remains off the road. The decision to support the drivers has already cost the operation another day of collections.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "maintain_support",
+          "Text": "Maintain the Agreement",
+          "Summary": "You maintained the agreed support for the stoppage.",
+          "Consequences": [],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "transport_strike_drivers_understanding",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 55
+                }
+              ]
+            },
+            {
+              "EventId": "transport_strike_driver_concerns",
+              "Conditions": [
+                {
+                  "Property": "AverageDriverTrust",
+                  "Operator": "LessThan",
+                  "Value": 55
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "transport_strike_drivers_understanding",
+      "Category": "Driver",
+      "Title": "Drivers Remain Understanding",
+      "Description": "Your drivers have acknowledged your decision. Although the stoppage has caused uncertainty, the fleet's working relationship remains relatively cooperative.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "acknowledge_understanding",
+          "Text": "Acknowledge Their Understanding",
+          "Summary": "You acknowledged the drivers' willingness to cooperate.",
+          "Consequences": [
+            {
+              "FleetDriverTrustChange": 2
+            }
+          ]
+        },
+        {
+          "ChoiceId": "return_to_routine",
+          "Text": "Return to Normal Operations",
+          "Summary": "You focused on getting the operation back on its feet.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "transport_strike_driver_concerns",
+      "Category": "Driver",
+      "Title": "Drivers Raise Concerns",
+      "Description": "Some of your drivers remain dissatisfied with how the stoppage was handled. They want to know whether their concerns will be taken seriously in future decisions.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "hear_concerns",
+          "Text": "Hear Their Concerns",
+          "Summary": "You listened to the drivers and acknowledged their concerns.",
+          "Consequences": [
+            {
+              "FleetDriverTrustChange": 3
+            }
+          ]
+        },
+        {
+          "ChoiceId": "dismiss_concerns",
+          "Text": "Dismiss the Concerns",
+          "Summary": "You chose to focus on operations instead of addressing the drivers' concerns.",
+          "Consequences": [
+            {
+              "FleetDriverTrustChange": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Id": "qa_global_disruption",
       "Category": "Operational",
       "Title": "[QA] Fleet-Wide Disruption",
@@ -591,6 +788,27 @@
   ],
   "Schedules": [
     {
+      "EventId": "transport_strike_call",
+      "Category": "Operational",
+      "TargetScope": "Global",
+      "MinimumWeek": 2,
+      "MaximumWeek": 2,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 10.0,
+      "TriggerConditions": [
+        {
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
+          "Value": 2
+        }
+      ]
+    },
+    {
       "EventId": "qa_global_disruption",
       "Category": "Operational",
       "TargetScope": "Global",
@@ -602,7 +820,7 @@
       "CooperativeOnly": false,
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 1000000.0,
+      "BaseWeight": 0.0,
       "TriggerConditions": [
         {
           "Property": "CurrentWeek",
