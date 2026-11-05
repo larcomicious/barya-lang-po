@@ -22,9 +22,7 @@ public class EventCatalogFile
 public class EventContentDefinition
 {
     public string Id;
-    public string Type;
     public string Category;
-
     public string Title;
     public string Description;
     public bool Enabled = true;
@@ -62,10 +60,6 @@ public class EventFollowUpContentDefinition
 [Serializable]
 public class EventScheduleContentDefinition
 {
-    // Optional legacy type. New catalog events can omit this.
-    public string Type;
-
-    // Exact ID of the event content to create.
     public string EventId;
     public string Category;
     public string TargetScope = "Vehicle";
@@ -82,6 +76,8 @@ public class EventScheduleContentDefinition
 
     public int MaximumOccurrencesPerWeek = 1;
 
+    // Schedules with the same group share a weekly occurrence cap.
+    public string OccurrenceGroup;
     public float BaseWeight = 1f;
 
     // All trigger conditions must be satisfied.
@@ -128,9 +124,6 @@ public sealed class EventContentCatalog
     }
     private const string ResourcePath = "Events/EventCatalog";
 
-    private readonly Dictionary<GameEventType, List<EventContentDefinition>>
-        definitionsByType =
-            new Dictionary<GameEventType, List<EventContentDefinition>>();
     private readonly Dictionary<string, EventContentDefinition>
         definitionsById =
             new Dictionary<string, EventContentDefinition>(
@@ -141,6 +134,8 @@ public sealed class EventContentCatalog
     private readonly List<EventDefinition> schedulingDefinitions =
         new List<EventDefinition>();
 
+    public bool IsValid { get; private set; }
+
     public static EventContentCatalog LoadFromResources()
     {
         EventContentCatalog catalog = new EventContentCatalog();
@@ -149,9 +144,9 @@ public sealed class EventContentCatalog
 
         if (jsonAsset == null)
         {
-            Debug.LogWarning(
-                $"Event catalog not found at Resources/{ResourcePath}.json. " +
-                "Existing hardcoded event definitions will remain available."
+            Debug.LogError(
+                $"[EventCatalog] Event catalog not found at " +
+                $"Resources/{ResourcePath}.json."
             );
 
             return catalog;
@@ -165,18 +160,13 @@ public sealed class EventContentCatalog
         }
         catch (Exception exception)
         {
-            Debug.LogError(
-                $"Failed to read event catalog: {exception.Message}"
-            );
-
+            Debug.LogError($"Failed to read event catalog: {exception.Message}");
             return catalog;
         }
 
-        if (file == null || file.Events == null)
+        if (file == null || file.Events == null || file.Schedules == null)
         {
-            Debug.LogError(
-                "Event catalog is invalid or does not contain an Events list."
-            );
+            Debug.LogError("[EventCatalog] Invalid catalog. Events and Schedules lists are required.");
 
             return catalog;
         }
@@ -209,20 +199,23 @@ public sealed class EventContentCatalog
 
         catalog.ValidateFollowUpReferences();
 
-        Debug.Log(
-            $"Loaded {catalog.registeredIds.Count} event content definition(s) " +
-            $"and {catalog.schedulingDefinitions.Count} scheduling definition(s)."
-        );
+        catalog.IsValid = catalog.registeredIds.Count == file.Events.Count && catalog.schedulingDefinitions.Count == file.Schedules.Count;
 
-        Debug.Log(
-            $"Loaded {catalog.registeredIds.Count} event content definition(s)."
-        );
+        if (!catalog.IsValid)
+        {
+            Debug.LogError(
+                "[EventCatalog] Catalog validation failed. " +
+                $"Registered {catalog.registeredIds.Count}/{file.Events.Count} events " +
+                $"and {catalog.schedulingDefinitions.Count}/{file.Schedules.Count} schedules."
+            );
+        }
+
+        Debug.Log($"Loaded {catalog.registeredIds.Count} event content definition(s) " + $"and {catalog.schedulingDefinitions.Count} scheduling definition(s).");
 
         return catalog;
     }
 
-    private void RegisterScheduleDefinition(
-        EventScheduleContentDefinition schedule)
+    private void RegisterScheduleDefinition(EventScheduleContentDefinition schedule)
     {
         if (schedule == null)
         {
@@ -230,8 +223,7 @@ public sealed class EventContentCatalog
             return;
         }
 
-        string targetScopeName =
-            string.IsNullOrWhiteSpace(schedule.TargetScope)
+        string targetScopeName = string.IsNullOrWhiteSpace(schedule.TargetScope)
                 ? "Vehicle"
                 : schedule.TargetScope.Trim();
 
@@ -248,26 +240,16 @@ public sealed class EventContentCatalog
             return;
         }
 
-        bool hasLegacyType = !string.IsNullOrWhiteSpace(schedule.Type);
-        GameEventType type = GameEventType.Generic;
-
-        if (hasLegacyType &&
-            !Enum.TryParse(
-                schedule.Type,
-                true,
-                out type))
+        if (string.IsNullOrWhiteSpace(schedule.EventId))
         {
-            Debug.LogError(
-                $"Schedule has an unknown event Type: '{schedule.Type}'."
-            );
+            Debug.LogError("A schedule must specify an EventId.");
             return;
         }
 
-        if (!hasLegacyType && string.IsNullOrWhiteSpace(schedule.EventId))
+        if (!registeredIds.Contains(schedule.EventId))
         {
-            Debug.LogError(
-                "A catalog schedule must specify EventId when Type is omitted."
-            );
+            Debug.LogError($"Schedule references unknown EventId '{schedule.EventId}'.");
+
             return;
         }
 
@@ -305,7 +287,7 @@ public sealed class EventContentCatalog
             schedule.MaximumWeek < schedule.MinimumWeek)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                $"Schedule for '{schedule.EventId}' " +
                 "has an invalid week range."
             );
             return;
@@ -317,7 +299,7 @@ public sealed class EventContentCatalog
                 schedule.MinimumRegulatoryPressure)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                $"Schedule for '{schedule.EventId}' " +
                 "has an invalid regulatory-pressure range."
             );
             return;
@@ -326,7 +308,7 @@ public sealed class EventContentCatalog
         if (schedule.MaximumOccurrencesPerWeek < 1)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                $"Schedule for '{schedule.EventId}' " +
                 "must allow at least one occurrence per week."
             );
             return;
@@ -335,7 +317,7 @@ public sealed class EventContentCatalog
         if (schedule.BaseWeight < 0f)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                $"Schedule for '{schedule.EventId}' " +
                 "has a negative BaseWeight."
             );
             return;
@@ -344,7 +326,7 @@ public sealed class EventContentCatalog
         if (schedule.IndependentOnly && schedule.CooperativeOnly)
         {
             Debug.LogError(
-                $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                $"Schedule for '{schedule.EventId}' " +
                 "cannot be both IndependentOnly and CooperativeOnly."
             );
             return;
@@ -364,7 +346,7 @@ public sealed class EventContentCatalog
                 !IsCampaignLevelNumericProperty(condition.Property)))
             {
                 Debug.LogError(
-                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    $"Schedule for '{schedule.EventId}' " +
                     "contains an unsupported trigger property."
                 );
                 return;
@@ -376,7 +358,7 @@ public sealed class EventContentCatalog
                     out _))
             {
                 Debug.LogError(
-                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    $"Schedule for '{schedule.EventId}' " +
                     $"contains an unknown comparison operator: " +
                     $"'{condition.Operator}'."
                 );
@@ -394,7 +376,7 @@ public sealed class EventContentCatalog
                 schedule.WeightAtMaximum < 0f)
             {
                 Debug.LogError(
-                    $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
+                    $"Schedule for '{schedule.EventId}' " +
                     "has invalid weight-scaling settings."
                 );
                 return;
@@ -403,34 +385,17 @@ public sealed class EventContentCatalog
 
         foreach (EventDefinition existing in schedulingDefinitions)
         {
-            bool sameEventId =
-                !string.IsNullOrWhiteSpace(schedule.EventId) &&
-                string.Equals(
-                    existing.EventId,
-                    schedule.EventId,
-                    StringComparison.OrdinalIgnoreCase
-                );
-
-            bool sameLegacyType =
-                hasLegacyType &&
-                existing.HasLegacyType &&
-                existing.Type == type;
-
-            if (sameEventId || sameLegacyType)
+            if (string.Equals(existing.EventId, schedule.EventId, StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogError(
-                    $"Duplicate scheduling definition for " +
-                    $"'{schedule.EventId ?? schedule.Type}'."
-                );
+                Debug.LogError($"Duplicate scheduling definition for '{schedule.EventId}'.");
                 return;
             }
         }
 
         schedulingDefinitions.Add(new EventDefinition
         {
-            Type = type,
-            HasLegacyType = hasLegacyType,
             EventId = schedule.EventId,
+            OccurrenceGroup = schedule.OccurrenceGroup,
             Category = category,
             TargetScope = targetScope,
 
@@ -521,22 +486,6 @@ public sealed class EventContentCatalog
         if (string.IsNullOrWhiteSpace(definition.Id))
         {
             Debug.LogError("Event catalog contains an event with no ID.");
-            return;
-        }
-
-        bool hasLegacyType = !string.IsNullOrWhiteSpace(definition.Type);
-        GameEventType legacyType = GameEventType.Generic;
-
-        if (hasLegacyType &&
-            !Enum.TryParse(
-                definition.Type,
-                true,
-                out legacyType))
-        {
-            Debug.LogError(
-                $"Event '{definition.Id}' has an unknown Type: " +
-                $"'{definition.Type}'."
-            );
             return;
         }
 
@@ -702,43 +651,6 @@ public sealed class EventContentCatalog
         }
 
         definitionsById.Add(definition.Id, definition);
-
-        // Maintain compatibility with the old type-based factory path.
-        if (hasLegacyType)
-        {
-            if (!definitionsByType.TryGetValue(
-                    legacyType,
-                    out List<EventContentDefinition> definitions))
-            {
-                definitions = new List<EventContentDefinition>();
-                definitionsByType.Add(legacyType, definitions);
-            }
-
-            definitions.Add(definition);
-        }
-    }
-
-    public bool HasDefinitionsForType(GameEventType type)
-    {
-        return definitionsByType.ContainsKey(type);
-    }
-
-    public bool HasEnabledContentForType(GameEventType type)
-    {
-        if (!definitionsByType.TryGetValue(
-                type,
-                out List<EventContentDefinition> definitions))
-        {
-            return false;
-        }
-
-        foreach (EventContentDefinition definition in definitions)
-        {
-            if (definition.Enabled && definition.ContentWeight > 0f)
-                return true;
-        }
-
-        return false;
     }
 
     public bool HasEnabledContentForId(string eventId)
@@ -1042,30 +954,6 @@ public sealed class EventContentCatalog
             {
                 queue.Enqueue(directlyScheduled.Id);
             }
-
-            // Legacy schedules can select any content definition registered
-            // for their matching GameEventType.
-            if (!schedule.HasLegacyType)
-                continue;
-
-            foreach (EventContentDefinition definition in definitionsById.Values)
-            {
-                if (!definition.Enabled ||
-                    string.IsNullOrWhiteSpace(definition.Type))
-                {
-                    continue;
-                }
-
-                if (Enum.TryParse(
-                        definition.Type,
-                        true,
-                        out GameEventType contentType) &&
-                    contentType == schedule.Type &&
-                    reachable.Add(definition.Id))
-                {
-                    queue.Enqueue(definition.Id);
-                }
-            }
         }
 
         // Follow the graph from scheduled roots.
@@ -1105,36 +993,6 @@ public sealed class EventContentCatalog
         }
     }
 
-    public bool TryCreateEvent(
-        GameEventType type,
-        Jeepney target,
-        out GameEvent gameEvent)
-    {
-        gameEvent = null;
-
-        if (!definitionsByType.TryGetValue(
-                type,
-                out List<EventContentDefinition> definitions))
-        {
-            return false;
-        }
-
-        List<EventContentDefinition> eligible =
-            new List<EventContentDefinition>();
-
-        foreach (EventContentDefinition definition in definitions)
-        {
-            if (definition.Enabled && definition.ContentWeight > 0f)
-            {
-                eligible.Add(definition);
-            }
-        }
-
-        EventContentDefinition selected = SelectByWeight(eligible);
-
-        return selected != null &&
-            TryBuildGameEvent(selected, target, out gameEvent);
-    }
 
     public bool TryCreateEventById(
         string eventId,
@@ -1167,23 +1025,11 @@ public sealed class EventContentCatalog
             return false;
         }
 
-        GameEventType type = GameEventType.Generic;
-
-        if (!string.IsNullOrWhiteSpace(definition.Type) &&
-            !Enum.TryParse(
-                definition.Type,
-                true,
-                out type))
-        {
-            return false;
-        }
-
         string targetId = target != null ? target.Id : "global";
 
         gameEvent = new GameEvent
         {
             Id = $"{definition.Id}_{targetId}",
-            Type = type,
             Category = category,
             Title = ApplyTokens(definition.Title, target),
             Description = ApplyTokens(definition.Description, target),

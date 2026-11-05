@@ -6,10 +6,11 @@ public class EventManager
     private class EventCandidate
     {
         public Jeepney Jeepney;
-        public GameEventType Type;
         public string EventId;
 
         public EventTargetScope TargetScope = EventTargetScope.Vehicle;
+
+        public string OccurrenceGroup;
 
         public float Weight;
     }
@@ -39,6 +40,7 @@ public class EventManager
 
     private GameSessionData session;
     private readonly EventContentCatalog eventContentCatalog;
+    private bool eventCatalogReady;
 
     private readonly List<PendingFollowUpEvent> pendingFollowUps = new List<PendingFollowUpEvent>();
     private long nextFollowUpSequence;
@@ -100,297 +102,36 @@ public class EventManager
     private void InitializeEventDefinitions()
     {
         eventDefinitions.Clear();
+        eventCatalogReady = false;
 
-        List<EventDefinition> loadedDefinitions =
-            eventContentCatalog.GetSchedulingDefinitions();
-
-        if (loadedDefinitions.Count > 0)
+        if (eventContentCatalog == null || !eventContentCatalog.IsValid)
         {
-            eventDefinitions.AddRange(loadedDefinitions);
-
-            Debug.Log(
-                $"EventManager loaded {eventDefinitions.Count} " +
-                "data-driven scheduling definitions."
-            );
-
+            Debug.LogError("[EventManager] Cannot initialize events. " + "The event catalog is missing or invalid.");
             return;
         }
 
-        Debug.LogWarning(
-            "No event scheduling definitions were loaded. " +
-            "Using the fallback definitions in EventManager."
-        );
+        List<EventDefinition> loadedDefinitions = eventContentCatalog.GetSchedulingDefinitions();
 
-        InitializeFallbackEventDefinitions();
-    }
-
-    private void InitializeFallbackEventDefinitions()
-    {
-        eventDefinitions.Clear();
-
-        eventDefinitions.Add(new EventDefinition
+        if (loadedDefinitions == null || loadedDefinitions.Count == 0)
         {
-            Type = GameEventType.Drowsiness,
-            Category = EventCategory.Driver,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 1f
+            Debug.LogError("[EventManager] The event catalog contains no schedules.");
+            return;
         }
-        );
 
-        eventDefinitions.Add(new EventDefinition
+        foreach (EventDefinition definition in loadedDefinitions)
         {
-            Type = GameEventType.Mechanical,
-            Category = EventCategory.Mechanical,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 2,
-
-            BaseWeight = 1f
+            if (definition == null || string.IsNullOrWhiteSpace(definition.EventId))
+            {
+                Debug.LogError("[EventManager] Invalid scheduling definition encountered.");
+                eventDefinitions.Clear();
+                return;
+            }
         }
-        );
 
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.LTFRBCheckpoint,
-            Category = EventCategory.Regulatory,
+        eventDefinitions.AddRange(loadedDefinitions);
+        eventCatalogReady = true;
 
-            MinimumWeek = 2,
-            MaximumWeek = 6,
-
-            MinimumRegulatoryPressure = 10,
-
-            // IndependentOnly = true,
-
-            MaximumOccurrencesPerWeek = 2,
-
-            BaseWeight = 1.5f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.DriverRequest,
-            Category = EventCategory.Driver,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 3,
-
-            BaseWeight = 1f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.DriverConcern,
-            Category = EventCategory.Driver,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 3,
-
-            BaseWeight = 0.8f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.DriverAttrition,
-            Category = EventCategory.Driver,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 3,
-
-            BaseWeight = 0.9f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.EngineRoughness,
-            Category = EventCategory.Mechanical,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.8f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.BrakeConcern,
-            Category = EventCategory.Mechanical,
-
-            MinimumWeek = 2,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.6f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.RegulatoryInspection,
-            Category = EventCategory.Regulatory,
-
-            MinimumWeek = 2,
-            MaximumWeek = 6,
-
-            MinimumRegulatoryPressure = 25,
-
-            // IndependentOnly = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 1.1f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.EnforcementWarning,
-            Category = EventCategory.Regulatory,
-
-            MinimumWeek = 3,
-            MaximumWeek = 6,
-
-            MinimumRegulatoryPressure = 45,
-
-            IndependentOnly = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.8f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.PassengerComplaint,
-            Category = EventCategory.Operational,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.7f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.TrafficDisruption,
-            Category = EventCategory.Operational,
-
-            MinimumWeek = 1,
-            MaximumWeek = 6,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.9f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.CooperativeMeeting,
-            Category = EventCategory.Cooperative,
-
-            MinimumWeek = 3,
-            MaximumWeek = 6,
-
-            CooperativeOnly = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 1f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.CooperativeDispatchUpdate,
-            Category = EventCategory.Cooperative,
-
-            MinimumWeek = 4,
-            MaximumWeek = 6,
-
-            CooperativeOnly = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0.8f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.ModernizationNotice,
-            Category = EventCategory.Milestone,
-
-            MinimumWeek = 2,
-            MaximumWeek = 2,
-
-            Guaranteed = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0f
-        }
-        );
-
-        eventDefinitions.Add(new EventDefinition
-        {
-            Type = GameEventType.ConsolidationFollowUp,
-            Category = EventCategory.Milestone,
-
-            MinimumWeek = 3,
-            MaximumWeek = 3,
-
-            Guaranteed = true,
-
-            MaximumOccurrencesPerWeek = 1,
-
-            BaseWeight = 0f
-        }
-        );
-        // eventDefinitions.Add(
-        //     new EventDefinition
-        //     {
-        //         Type = GameEventType.LTFRBCheckpoint,
-        //         Category = EventCategory.Regulatory,
-
-        //         MinimumWeek = 2,
-        //         MaximumWeek = 6,
-
-        //         MinimumRegulatoryPressure = 10,
-
-        //         IndependentOnly = true,
-
-        //         Guaranteed = false,
-
-        //         MaximumOccurrencesPerWeek = 1,
-
-        //         BaseWeight = 1.5f
-        //     }
-        // );
+        Debug.Log($"[EventManager] Successfully loaded " + $"{eventDefinitions.Count} catalog scheduling definitions.");
     }
     
     public void ResetForNewCampaign()
@@ -432,61 +173,32 @@ public class EventManager
         triggeredGuaranteedEvents.Clear();
     }
 
-    private string GetEventKey(
-        Jeepney jeepney,
-        GameEventType type)
-    {
-        if (type == GameEventType.CooperativeMeeting)
-            return $"{currentWeek}:GLOBAL:{type}";
-        return $"{currentWeek}:{jeepney.Id}:{type}";
-    }
-
     private string GetGuaranteedEventKey(EventDefinition definition)
     {
-        string identity =
-            !string.IsNullOrWhiteSpace(definition.EventId)
-                ? $"content:{definition.EventId}"
-                : $"type:{definition.Type}";
-
-        return $"{currentWeek}:{identity}";
+        return $"{currentWeek}:content:{definition.EventId}";
     }
 
-    private string GetContentEventKey(
-        Jeepney jeepney,
-        string eventId,
-        EventTargetScope targetScope)
+    private string GetContentEventKey(Jeepney jeepney, string occurrenceKey, EventTargetScope targetScope)
     {
         if (targetScope == EventTargetScope.Global)
-        {
-            return $"{currentWeek}:GLOBAL:content:{eventId}";
-        }
+            return $"{currentWeek}:GLOBAL:content:{occurrenceKey}";
 
         if (jeepney == null)
             return string.Empty;
 
-        return $"{currentWeek}:{jeepney.Id}:content:{eventId}";
+        return $"{currentWeek}:{jeepney.Id}:content:{occurrenceKey}";
     }
 
-    private void RecordTriggeredContentEvent(
-        Jeepney jeepney,
-        string eventId,
-        int currentDay,
-        EventTargetScope targetScope)
+    private void RecordTriggeredContentEvent(Jeepney jeepney, string eventId, int currentDay, EventTargetScope targetScope, string occurrenceGroup = null)
     {
         if (string.IsNullOrWhiteSpace(eventId))
             return;
 
-        string key;
+        string occurrenceKey = !string.IsNullOrWhiteSpace(occurrenceGroup) ? occurrenceGroup : eventId;
 
         if (targetScope == EventTargetScope.Global)
         {
             lastTriggeredDayByGlobalEvent[eventId] = currentDay;
-
-            key = GetContentEventKey(
-                null,
-                eventId,
-                EventTargetScope.Global
-            );
         }
         else
         {
@@ -494,22 +206,17 @@ public class EventManager
                 return;
 
             lastTriggeredDayByJeep[jeepney.Id] = currentDay;
-
-            key = GetContentEventKey(
-                jeepney,
-                eventId,
-                EventTargetScope.Vehicle
-            );
         }
+
+        string key = GetContentEventKey(jeepney, occurrenceKey, targetScope);
+
+        if (string.IsNullOrEmpty(key))
+            return;
 
         if (weeklyTriggerCounts.ContainsKey(key))
-        {
             weeklyTriggerCounts[key]++;
-        }
         else
-        {
             weeklyTriggerCounts[key] = 1;
-        }
     }
 
     private bool HasTriggeredToday(
@@ -534,20 +241,6 @@ public class EventManager
         return triggeredGuaranteedEvents.Contains(
             GetGuaranteedEventKey(definition)
         );
-    }
-
-    private int GetWeeklyTriggerCount(
-        Jeepney jeepney,
-        GameEventType type)
-    {
-        string key =
-            GetEventKey(jeepney, type);
-
-        return weeklyTriggerCounts.TryGetValue(
-            key,
-            out int count)
-            ? count
-            : 0;
     }
 
     // works across week boundaries
@@ -761,27 +454,6 @@ public class EventManager
             Mathf.Max(1, day);
     }
 
-    private void RecordTriggeredEvent(
-        Jeepney jeepney,
-        GameEventType type,
-        int currentDay)
-    {
-        lastTriggeredDayByJeep[jeepney.Id] =
-            currentDay;
-
-        string key =
-            GetEventKey(jeepney, type);
-
-        if (weeklyTriggerCounts.ContainsKey(key))
-        {
-            weeklyTriggerCounts[key]++;
-        }
-        else
-        {
-            weeklyTriggerCounts[key] = 1;
-        }
-    }
-
     private void RecordGuaranteedEvent(EventDefinition definition)
     {
         triggeredGuaranteedEvents.Add(
@@ -789,105 +461,19 @@ public class EventManager
         );
     }
 
-    private int GetMaximumWeeklyOccurrences(GameEventType type)
-    {
-        EventDefinition definition = GetDefinition(type);
-
-        if (definition != null)
-        {
-            return definition.MaximumOccurrencesPerWeek;
-        }
-
-        return 2;
-    }
-
-    private EventDefinition GetDefinition(GameEventType type)
-    {
-        return eventDefinitions.Find(
-            definition =>
-                definition.HasLegacyType &&
-                definition.Type == type
-        );
-    }
-
-    private bool CanTriggerType(Jeepney jeepney, GameEventType type, int currentDay)
-    {
-        if (jeepney == null)
-        {
-            // Debug.Log("why: jeepney null for " + $"{type}");
-            return false;
-        }
-
-        EventDefinition definition = GetDefinition(type);
-
-        if (definition == null)
-        {
-            // Debug.Log("why: definition null for " + $"{type}");
-            return false;
-        }
-
-        if (!IsDefinitionEligible(definition))
-        {
-            // Debug.Log("why: definition not eligible for " + $"{type}");
-            return false;
-        }
-
-        if (jeepney.IsPermanentlyLost)
-        {
-            // Debug.Log("why: jeepney permanently lost for " + $"{type}");
-            return false;
-        }
-
-        if (jeepney.IsTemporarilyUnavailable)
-            return false;
-
-        if (jeepney.AssignedDriver == null)
-        {
-            // Debug.Log("why: assigned driver null for " + $"{type}");
-            return false;
-        }
-
-        if (jeepney.AssignedDriver.HasResigned)
-        {
-            // Debug.Log("why: assigned driver has resigned for " + $"{type}");
-            return false;
-        }
-
-        if (HasTriggeredToday(
-                jeepney,
-                currentDay))
-        {
-            // Debug.Log("jeepney " + $"{jeepney.Name}" + " alr triggered " + $"{type}" + " today");
-            return false;
-        }
-
-        int occurrences = GetWeeklyTriggerCount(jeepney, type);
-
-        if (occurrences >= GetMaximumWeeklyOccurrences(type))
-        {
-            // Debug.Log("occurrences exceeded maximum " + $"{type}");
-            return false;
-        }
-
-        return true;
-    }
-
-    private bool CanTriggerContentEvent(
-        Jeepney jeepney,
-        EventDefinition definition,
-        int currentDay)
+    private bool CanTriggerContentEvent(Jeepney jeepney, EventDefinition definition, int currentDay) // for jeepney targeted events
     {
         if (jeepney == null || definition == null)
+            return false;
+        
+        if (definition.TargetScope != EventTargetScope.Vehicle)
             return false;
 
         if (string.IsNullOrWhiteSpace(definition.EventId))
             return false;
 
-        if (eventContentCatalog == null ||
-            !eventContentCatalog.HasEnabledContentForId(definition.EventId))
-        {
+        if (eventContentCatalog == null || !eventContentCatalog.HasEnabledContentForId(definition.EventId))
             return false;
-        }
 
         if (!IsDefinitionEligible(definition))
             return false;
@@ -901,26 +487,17 @@ public class EventManager
         if (jeepney.IsTemporarilyUnavailable)
             return false;
 
-        if (jeepney.AssignedDriver == null ||
-            jeepney.AssignedDriver.HasResigned)
-        {
+        if (jeepney.AssignedDriver == null || jeepney.AssignedDriver.HasResigned)
             return false;
-        }
 
         if (HasTriggeredToday(jeepney, currentDay))
             return false;
 
-        string key = GetContentEventKey(
-            jeepney,
-            definition.EventId,
-            EventTargetScope.Vehicle
-        );
+        string occurrenceKey = !string.IsNullOrWhiteSpace(definition.OccurrenceGroup) ? definition.OccurrenceGroup : definition.EventId;
 
-        int occurrences = weeklyTriggerCounts.TryGetValue(
-            key,
-            out int count)
-            ? count
-            : 0;
+        string key = GetContentEventKey(jeepney, occurrenceKey, EventTargetScope.Vehicle);
+
+        int occurrences = weeklyTriggerCounts.TryGetValue(key, out int count) ? count : 0;
 
         if (occurrences >= definition.MaximumOccurrencesPerWeek)
             return false;
@@ -960,25 +537,16 @@ public class EventManager
             return false;
         }
 
-        string key = GetContentEventKey(
-            null,
-            definition.EventId,
-            EventTargetScope.Global
-        );
+        string occurrenceKey = !string.IsNullOrWhiteSpace(definition.OccurrenceGroup) ? definition.OccurrenceGroup : definition.EventId;
 
-        int occurrences = weeklyTriggerCounts.TryGetValue(
-            key,
-            out int count)
-            ? count
-            : 0;
+        string key = GetContentEventKey(null, occurrenceKey, EventTargetScope.Global);
+
+        int occurrences = weeklyTriggerCounts.TryGetValue(key, out int count) ? count : 0;
 
         if (occurrences >= definition.MaximumOccurrencesPerWeek)
             return false;
 
-        return AreTriggerConditionsSatisfied(
-            definition.TriggerConditions,
-            null
-        );
+        return AreTriggerConditionsSatisfied(definition.TriggerConditions, null);
     }
 
     private bool AreTriggerConditionsSatisfied(
@@ -1218,49 +786,21 @@ public class EventManager
 
     private bool IsDefinitionEligible(EventDefinition definition)
     {
-        // new event catalog system
-        if (eventContentCatalog.HasDefinitionsForType(definition.Type) &&
-            !eventContentCatalog.HasEnabledContentForType(definition.Type))
-        {
+        if (definition == null || string.IsNullOrWhiteSpace(definition.EventId) || 
+            eventContentCatalog == null || !eventContentCatalog.HasEnabledContentForId(definition.EventId))
             return false;
-        }
 
-
-        if (session.CurrentWeek < definition.MinimumWeek)
-        {
-            // Debug.Log("current week is less than min week of " + $"{definition.Type}");
+        if (session.CurrentWeek < definition.MinimumWeek || session.CurrentWeek > definition.MaximumWeek)
             return false;
-        }
 
-        if (session.CurrentWeek > definition.MaximumWeek)
-        {
-            // Debug.Log("current week is more than max week of " + $"{definition.Type}");
+        if (session.RegulatoryPressure < definition.MinimumRegulatoryPressure || session.RegulatoryPressure > definition.MaximumRegulatoryPressure)
             return false;
-        }
-
-        if (session.RegulatoryPressure < definition.MinimumRegulatoryPressure)
-        {
-            // Debug.Log("reg pressure is less than " + $"{definition.Type}");
-            return false;
-        }
-
-        if (session.RegulatoryPressure > definition.MaximumRegulatoryPressure)
-        {
-            // Debug.Log("reg pressure is more than " + $"{definition.Type}");
-            return false;
-        }
 
         if (definition.IndependentOnly && session.ConsolidationStatus != ConsolidationStatus.Independent)
-        {
-            // Debug.Log("independent only " + $"{definition.Type}");
             return false;
-        }
 
         if (definition.CooperativeOnly && session.ConsolidationStatus != ConsolidationStatus.CooperativeMember)
-        {
-            // Debug.Log("coop only " + $"{definition.Type}");
             return false;
-        }
 
         return true;
     }
@@ -1411,12 +951,17 @@ public class EventManager
         int currentDay,
         out GameEvent gameEvent)
     {
+        if (!eventCatalogReady)
+        {
+            gameEvent = null;
+            return false;
+        }
         gameEvent = null;
 
         // Priority 1: Guaranteed milestones.
         if (TryGetGuaranteedEvent(fleet, currentDay, out gameEvent))
         {
-            Debug.Log($"[EventManager] Guaranteed event triggered: " + $"{gameEvent.Type}");
+            Debug.Log($"[EventManager] Guaranteed event triggered: " + $"{gameEvent.Id}");
 
             return true;
         }
@@ -1424,7 +969,7 @@ public class EventManager
         // Priority 2: Due event-chain follow-ups.
         if (TryGetDueFollowUpEvent(fleet, currentDay, out gameEvent))
         {
-            Debug.Log($"[EventManager] Follow-up event triggered: " + $"{gameEvent.Type}");
+            Debug.Log($"[EventManager] Follow-up event triggered: " + $"{gameEvent.Id}");
 
             return true;
         }
@@ -1432,28 +977,23 @@ public class EventManager
         return false;
     }
 
-    public bool TryGetRegularEvent(
-        List<Jeepney> fleet,
-        int currentDay,
-        int difficultyLevel,
-        out GameEvent gameEvent)
+    public bool TryGetRegularEvent(List<Jeepney> fleet, int currentDay, int difficultyLevel, out GameEvent gameEvent)
     {
-        Debug.Log(
-            $"[EventManager] Getting regular event for day " +  $"{currentDay}, difficulty {difficultyLevel}"
-        );
-
         gameEvent = null;
+
+        if (!eventCatalogReady)
+            return false;
+
+        Debug.Log($"[EventManager] Getting catalog event for day " + $"{currentDay}, difficulty {difficultyLevel}.");
 
         List<EventCandidate> candidates = new List<EventCandidate>();
 
-        // DATA-DRIVEN CATALOG EVENTS
         foreach (EventDefinition definition in eventDefinitions)
         {
-            if (string.IsNullOrWhiteSpace(definition.EventId))
+            if (definition.Guaranteed)
                 continue;
 
-            // Guaranteed events use the priority pathway.
-            if (definition.Guaranteed)
+            if (!IsDefinitionEligible(definition))
                 continue;
 
             // GLOBAL EVENTS
@@ -1462,9 +1002,7 @@ public class EventManager
                 if (!CanTriggerGlobalContentEvent(definition, currentDay))
                     continue;
 
-                float globalWeight =
-                    GetWeight(definition, null) *
-                    GetConfiguredWeightMultiplier(definition, null);
+                float globalWeight = GetWeight(definition, null) * GetConfiguredWeightMultiplier(definition, null);
 
                 if (globalWeight <= 0f)
                     continue;
@@ -1472,9 +1010,9 @@ public class EventManager
                 candidates.Add(new EventCandidate
                 {
                     Jeepney = null,
-                    Type = definition.Type,
                     EventId = definition.EventId,
                     TargetScope = EventTargetScope.Global,
+                    OccurrenceGroup = definition.OccurrenceGroup,
                     Weight = globalWeight
                 });
 
@@ -1482,14 +1020,15 @@ public class EventManager
             }
 
             // VEHICLE-TARGETED EVENTS
+            if (fleet == null)
+                continue;
+
             foreach (Jeepney target in fleet)
             {
                 if (!CanTriggerContentEvent(target, definition, currentDay))
                     continue;
 
-                float weight =
-                    GetWeight(definition, target) *
-                    GetConfiguredWeightMultiplier(definition, target);
+                float weight = GetWeight(definition, target) * GetConfiguredWeightMultiplier(definition, target);
 
                 if (weight <= 0f)
                     continue;
@@ -1497,431 +1036,43 @@ public class EventManager
                 candidates.Add(new EventCandidate
                 {
                     Jeepney = target,
-                    Type = definition.Type,
                     EventId = definition.EventId,
                     TargetScope = EventTargetScope.Vehicle,
+                    OccurrenceGroup = definition.OccurrenceGroup,
                     Weight = weight
                 });
-            }
-        }
-
-        foreach (Jeepney jeepney in fleet)
-        {
-            if (session.IsFleetSuspended)
-                break;
-
-            if (jeepney == null)
-                continue;
-
-            if (!jeepney.IsOperational())
-                continue;
-
-            /*
-            * DRIVER DROWSINESS
-            */
-            Driver driver = jeepney.AssignedDriver;
-
-            EventDefinition drowsinessDefinition =
-                GetDefinition(GameEventType.Drowsiness);
-
-            bool drowsinessIsCatalogDriven =
-                drowsinessDefinition != null &&
-                !string.IsNullOrWhiteSpace(drowsinessDefinition.EventId);
-
-            if (!drowsinessIsCatalogDriven &&
-                driver != null &&
-                driver.Fatigue >= 60 &&
-                CanTriggerType(
-                    jeepney,
-                    GameEventType.Drowsiness,
-                    currentDay))
-            {
-                float fatigueWeight = Mathf.InverseLerp(
-                    60f,
-                    100f,
-                    driver.Fatigue
-                );
-
-                float weight = 0.5f + fatigueWeight * 2f;
-
-                candidates.Add(new EventCandidate
-                {
-                    Jeepney = jeepney,
-                    Type = GameEventType.Drowsiness,
-                    Weight = weight
-                });
-
-                Debug.Log(
-                    $"Added legacy drowsiness candidate for {jeepney.Name} " +
-                    $"with weight {weight}"
-                );
-            }
-
-            /*
-            * MECHANICAL TROUBLE
-            */
-            float condition = jeepney.ConditionValue;
-
-            if (condition <= 40 && CanTriggerType(jeepney, GameEventType.Mechanical, currentDay))
-            {
-                float conditionWeight = Mathf.InverseLerp(40f, 0f, condition);
-
-                float weight =
-                    (0.5f + conditionWeight * 2f) *
-                    GetMaintenanceWeightMultiplier(jeepney);
-
-                candidates.Add(new EventCandidate
-                {
-                    Jeepney = jeepney,
-                    Type = GameEventType.Mechanical,
-                    Weight = weight
-                }
-                );
-            }
-
-            /*
-            * DRIVER ATTRITION
-            */
-            if (driver != null && driver.Fatigue >= 90 && CanTriggerType(jeepney, GameEventType.DriverAttrition, currentDay))
-            {
-                candidates.Add(new EventCandidate
-                {
-                    Jeepney = jeepney,
-                    Type = GameEventType.DriverAttrition,
-                    Weight = 100f
-                }
-                );
-                Debug.Log("added driver attrition candidate for " + $"{jeepney.Name}" + " with weight 100");
-            }
-
-            /*
-            * DRIVER REQUEST: REST
-            */
-            if (driver != null && driver.Fatigue >= 55 && driver.Fatigue < 90 && CanTriggerType(jeepney, GameEventType.DriverRequest, currentDay))
-            {
-                float fatigueFactor = Mathf.InverseLerp(55f, 90f, driver.Fatigue);
-
-                float weight = GetWeight(GetDefinition(GameEventType.DriverRequest), jeepney) * (0.75f + fatigueFactor);
-
-                candidates.Add(new EventCandidate
-                {
-                    Jeepney = jeepney,
-                    Type = GameEventType.DriverRequest,
-                    Weight = weight
-                });
-                Debug.Log("added driver request candidate for " + $"{jeepney.Name}" + " with weight " + weight);
-            }
-
-            /*
-            * DRIVER CONCERN
-            */
-            if (driver != null && driver.Trust <= 30 && CanTriggerType(jeepney,
-                    GameEventType.DriverConcern,
-                    currentDay))
-            {
-                float trustFactor =
-                    Mathf.InverseLerp(
-                        40f,
-                        0f,
-                        driver.Trust
-                    );
-
-                float weight =
-                    GetWeight(
-                        GetDefinition(
-                            GameEventType.DriverConcern),
-                        jeepney)
-                    * (0.75f + trustFactor);
-
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.DriverConcern,
-                        Weight = weight
-                    });
-                Debug.Log("added driver concern candidate for " + $"{jeepney.Name}" + " with weight " + weight);
-            }
-
-            /*
-            * ENGINE ROUGHNESS
-            */
-            if (condition > 40f &&
-                condition <= 80f &&
-                CanTriggerType(
-                    jeepney,
-                    GameEventType.EngineRoughness,
-                    currentDay))
-            {
-                float conditionFactor =
-                    Mathf.InverseLerp(
-                        55f,
-                        40f,
-                        condition
-                    );
-
-                float weight =
-                    GetWeight(
-                        GetDefinition(
-                            GameEventType.EngineRoughness),
-                        jeepney)
-                    * (0.75f + conditionFactor);
-
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.EngineRoughness,
-                        Weight = weight
-                    });
-            }
-
-            /*
-            * BRAKE CONCERN
-            */
-            if (condition > 20f &&
-                condition <= 60f &&
-                CanTriggerType(
-                    jeepney,
-                    GameEventType.BrakeConcern,
-                    currentDay))
-            {
-                float conditionFactor =
-                    Mathf.InverseLerp(
-                        35f,
-                        20f,
-                        condition
-                    );
-
-                float weight =
-                    GetWeight(
-                        GetDefinition(
-                            GameEventType.BrakeConcern),
-                        jeepney)
-                    * (0.75f + conditionFactor);
-
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.BrakeConcern,
-                        Weight = weight
-                    });
-            }
-
-            /*
-            * LTFRB CHECKPOINT
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.LTFRBCheckpoint,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.LTFRBCheckpoint,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.LTFRBCheckpoint),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * ROUTE INSPECTION
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.RegulatoryInspection,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.RegulatoryInspection,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.RegulatoryInspection),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * ENFORCEMENT WARNING
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.EnforcementWarning,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.EnforcementWarning,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.EnforcementWarning),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * PASSENGER COMPLAINT
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.PassengerComplaint,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.PassengerComplaint,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.PassengerComplaint),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * TRAFFIC DISRUPTION
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.TrafficDisruption,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.TrafficDisruption,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.TrafficDisruption),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * COOPERATIVE MEETING
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.CooperativeMeeting,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.CooperativeMeeting,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.CooperativeMeeting),
-                                jeepney)
-                    });
-            }
-
-            /*
-            * COOPERATIVE DISPATCH UPDATE
-            */
-            if (CanTriggerType(
-                    jeepney,
-                    GameEventType.CooperativeDispatchUpdate,
-                    currentDay))
-            {
-                candidates.Add(
-                    new EventCandidate
-                    {
-                        Jeepney = jeepney,
-                        Type = GameEventType.CooperativeDispatchUpdate,
-                        Weight =
-                            GetWeight(
-                                GetDefinition(
-                                    GameEventType.CooperativeDispatchUpdate),
-                                jeepney)
-                    });
             }
         }
 
         if (candidates.Count == 0)
         {
-            Debug.Log("no eligible candidates for event on day " + currentDay);
+            Debug.Log($"[EventManager] No eligible catalog events on day {currentDay}.");
+
             return false;
         }
 
         EventCandidate selected = SelectWeightedCandidate(candidates);
 
         if (selected == null)
+            return false;
+
+        if (!eventContentCatalog.TryCreateEventById(selected.EventId, selected.Jeepney, out gameEvent))
         {
-            Debug.Log("selected is null");
+            Debug.LogError($"[EventManager] Could not create selected event " + $"'{selected.EventId}'.");
+
+            gameEvent = null;
             return false;
         }
 
-        if (!string.IsNullOrWhiteSpace(selected.EventId))
-        {
-            if (eventContentCatalog == null ||
-                !eventContentCatalog.TryCreateEventById(
-                    selected.EventId,
-                    selected.Jeepney,
-                    out gameEvent))
-            {
-                gameEvent = null;
-            }
-        }
-        else
-        {
-            gameEvent = CreateEvent(
-                selected.Jeepney,
-                selected.Type
-            );
-        }
-
-        if (gameEvent == null)
-        {
-            Debug.Log(
-                $"Could not create selected event: " +
-                $"{selected.EventId ?? selected.Type.ToString()}"
-            );
-
-            return false;
-        }
-
-        if (!string.IsNullOrWhiteSpace(selected.EventId))
-        {
-            RecordTriggeredContentEvent(
-                selected.Jeepney,
-                selected.EventId,
-                currentDay,
-                selected.TargetScope
-            );
-        }
-        else
-        {
-            RecordTriggeredEvent(
-                selected.Jeepney,
-                selected.Type,
-                currentDay
-            );
-        }
-
-        Debug.Log(
-            $"Event get successful: " +
-            $"{selected.EventId ?? selected.Type.ToString()}"
+        RecordTriggeredContentEvent(
+            selected.Jeepney,
+            selected.EventId,
+            currentDay,
+            selected.TargetScope,
+            selected.OccurrenceGroup
         );
+
+        Debug.Log($"[EventManager] Created catalog event: " + $"{selected.EventId}.");
 
         return true;
     }
@@ -1977,12 +1128,12 @@ public class EventManager
         return strongestCandidate;
     }
 
-    private bool TryGetGuaranteedEvent(
-        List<Jeepney> fleet,
-        int currentDay,
-        out GameEvent gameEvent)
+    private bool TryGetGuaranteedEvent(List<Jeepney> fleet, int currentDay, out GameEvent gameEvent)
     {
         gameEvent = null;
+
+        if (!eventCatalogReady)
+            return false;
 
         foreach (EventDefinition definition in eventDefinitions)
         {
@@ -1997,68 +1148,42 @@ public class EventManager
 
             Jeepney targetJeepney = null;
 
-            // Vehicle-targeted guaranteed event.
             if (definition.TargetScope == EventTargetScope.Vehicle)
             {
+                if (fleet == null)
+                    continue;
+
                 foreach (Jeepney jeepney in fleet)
                 {
-                    if (jeepney == null)
-                        continue;
-
-                    if (!jeepney.IsOperational())
+                    if (jeepney == null || !jeepney.IsOperational())
                         continue;
 
                     targetJeepney = jeepney;
                     break;
                 }
 
-                // No eligible vehicle means the event cannot be created yet.
                 if (targetJeepney == null)
                     continue;
             }
 
-            // Global guaranteed events must use catalog EventIds.
-            if (definition.TargetScope == EventTargetScope.Global &&
-                string.IsNullOrWhiteSpace(definition.EventId))
-            {
-                Debug.LogError(
-                    "A guaranteed global event must have a catalog EventId."
-                );
-
+            if (!AreTriggerConditionsSatisfied(definition, targetJeepney))
                 continue;
-            }
 
-            bool created;
-
-            if (!string.IsNullOrWhiteSpace(definition.EventId))
-            {
-                created =
-                    eventContentCatalog != null &&
-                    eventContentCatalog.TryCreateEventById(
-                        definition.EventId,
-                        targetJeepney,
-                        out gameEvent
-                    );
-            }
-            else
-            {
-                gameEvent = CreateEvent(
+            if (!eventContentCatalog.TryCreateEventById(
+                    definition.EventId,
                     targetJeepney,
-                    definition.Type
-                );
+                    out gameEvent))
+            {
+                gameEvent = null;
 
-                created = gameEvent != null;
-            }
+                Debug.LogWarning($"[EventManager] Could not create guaranteed event " + $"'{definition.EventId}'.");
 
-            if (!created || gameEvent == null)
                 continue;
+            }
 
             RecordGuaranteedEvent(definition);
 
-            Debug.Log(
-                $"Guaranteed event triggered: " +
-                $"{gameEvent.Title} | Week {currentWeek}"
-            );
+            Debug.Log($"[EventManager] Guaranteed event triggered: " + $"{definition.EventId}.");
 
             return true;
         }
@@ -2231,1210 +1356,12 @@ public class EventManager
             return true;
         }
     }
-
-    // 1. Add event type
-    // 2. Add definition
-    // 3. Write CreateXEvent()
-    // 4. Add one factory switch case
-    private GameEvent CreateEvent(Jeepney jeepney, GameEventType type)
-    {
-        // event catalog system
-        if (eventContentCatalog.HasDefinitionsForType(type))
-        {
-            if (eventContentCatalog.TryCreateEvent(
-                    type,
-                    jeepney,
-                    out GameEvent catalogEvent))
-            {
-                return catalogEvent;
-            }
-
-            Debug.LogWarning(
-                $"Event content for '{type}' exists, but no enabled definition " +
-                "could be created."
-            );
-
-            return null;
-        }
-
-
-        switch (type)
-        {
-            case GameEventType.Drowsiness:
-                return CreateDrowsinessEvent(jeepney);
-
-            case GameEventType.Mechanical:
-                return CreateMechanicalEvent(jeepney);
-
-            case GameEventType.DriverAttrition:
-                return CreateDriverResignationEvent(jeepney);
-
-            case GameEventType.LTFRBCheckpoint:
-                return CreateLTFRBCheckpointEvent(jeepney);
-
-            case GameEventType.DriverRequest:
-                return CreateDriverRequestRestEvent(jeepney);
-
-            case GameEventType.DriverConcern:
-                return CreateDriverConcernEvent(jeepney);
-
-            case GameEventType.EngineRoughness:
-                return CreateEngineRoughnessEvent(jeepney);
-
-            case GameEventType.BrakeConcern:
-                return CreateBrakeConcernEvent(jeepney);
-
-            case GameEventType.RegulatoryInspection:
-                return CreateRegulatoryInspectionEvent(jeepney);
-
-            case GameEventType.EnforcementWarning:
-                return CreateEnforcementWarningEvent(jeepney);
-
-            case GameEventType.PassengerComplaint:
-                return CreatePassengerComplaintEvent(jeepney);
-
-            case GameEventType.TrafficDisruption:
-                return CreateTrafficDisruptionEvent(jeepney);
-
-            case GameEventType.CooperativeMeeting:
-                return CreateCooperativeMeetingEvent(jeepney);
-
-            case GameEventType.CooperativeDispatchUpdate:
-                return CreateCooperativeDispatchUpdateEvent(jeepney);
-
-            case GameEventType.ModernizationNotice:
-                return CreateModernizationNoticeEvent(jeepney);
-
-            case GameEventType.ConsolidationFollowUp:
-                return CreateConsolidationFollowUpEvent(jeepney);
-
-            default:
-                return null;
-        }
-    }
-
-    private GameEvent CreateDrowsinessEvent(Jeepney jeepney)
-    {
-        GameEvent gameEvent = new GameEvent
-        {
-            Id = $"driver_drowsiness_{jeepney.Id}",
-
-            Type = GameEventType.Drowsiness,
-
-            Title = "Driver Drowsiness",
-
-            Description = $"{jeepney.AssignedDriver.Name} " + $"reports feeling dangerously tired " + $"while operating {jeepney.Name}.",
-
-            TargetJeepney = jeepney,
-
-
-            Choices = new List<EventChoice>
-                {
-                    new EventChoice
-                    {
-                        Text = "Pull Over and Rest",
-
-                        Summary = $"{jeepney.AssignedDriver.Name} " + "was allowed to rest.",
-
-                        Consequences =
-                            new List<EventConsequence>
-                            {
-                                new EventConsequence
-                                {
-                                    CapitalChange = -700,
-                                    FatigueChange = -25,
-                                    TrustChange = 5
-                                }
-                            }
-                    },
-
-                    new EventChoice
-                    {
-                        Text =
-                            "Keep Running",
-
-                        Summary = $"{jeepney.Name} continued operating " + "despite the driver's fatigue.",
-
-                        Consequences =
-                            new List<EventConsequence>
-                            {
-                                new EventConsequence
-                                {
-                                    FatigueChange = 15,
-                                    ConditionChange = -5,
-                                    TrustChange = -5
-                                }
-                            }
-                    }
-                }
-        };
-
-        return gameEvent;
-    }
-
-    private GameEvent CreateMechanicalEvent(Jeepney jeepney)
-    {
-        bool severe = jeepney.ConditionValue <= 20;
-        EventConsequence keepOperating = new EventConsequence();
-
-        if (severe)
-        {
-
-            keepOperating.ConditionChange = -20;
-            keepOperating.FatigueChange = 5;
-            keepOperating.PermanentlyLoseVehicle = true;
-        }
-        else
-        {
-            keepOperating.ConditionChange = -10;
-            keepOperating.FatigueChange = 5;
-        }
-
-        GameEvent gameEvent = new GameEvent
-        {
-            Id = $"mechanical_trouble_{jeepney.Id}",
-
-            Type = GameEventType.Mechanical,
-
-            Title = "Mechanical Trouble",
-
-            Description = $"{jeepney.Name} is showing signs of " + "serious mechanical trouble.",
-
-            TargetJeepney = jeepney,
-
-
-            Choices = new List<EventChoice>
-                {
-                    new EventChoice
-                    {
-                        Text = "Pay for Emergency Repair",
-
-                        Summary = $"{jeepney.Name} received an emergency repair.",
-
-                        Consequences = new List<EventConsequence>
-                            {
-                                new EventConsequence
-                                {
-                                    CapitalChange = -2000,
-                                    ConditionChange = 50
-                                }
-                            }
-                    },
-
-                    new EventChoice
-                    {
-                        Text = "Keep Operating",
-
-                        Summary = severe ? $"{jeepney.Name} suffered a severe breakdown." : $"{jeepney.Name} continued operating.",
-
-                        Consequences = new List<EventConsequence>
-                            {
-                                keepOperating
-                            }
-                    }
-                }
-        };
-
-        return gameEvent;
-    }
-
-    private GameEvent CreateDriverResignationEvent(Jeepney jeepney)
-    {
-        bool severe = jeepney.AssignedDriver.Trust <= 10;
-        EventConsequence keepOperating = new EventConsequence();
-
-        if (severe)
-        {
-            keepOperating.DriverResigns = true;
-        }
-        else
-        {
-            keepOperating.TrustChange = -30;
-            keepOperating.FatigueChange = 30;
-        }
-
-        Driver driver = jeepney.AssignedDriver;
-
-        GameEvent gameEvent =
-            new GameEvent
-            {
-                Id = severe ? $"driver_resignation_{jeepney.Id}" : $"driver_fatigue_buildup_{jeepney.Id}",
-
-                Type = GameEventType.DriverAttrition,
-
-                Title = severe ? "Driver Resignation" : "Driver Fatigue Buildup",
-
-                Description = severe ? $"{driver.Name} says they can no longer " + "continue under the current working conditions." : $"{driver.Name} says they need a break. Fatigue is catching up",
-
-                TargetJeepney = jeepney,
-
-
-                Choices = new List<EventChoice>
-                {
-                    new EventChoice
-                    {
-                        Text =
-                            "Let the Driver Rest",
-
-                        Summary = $"{driver.Name} was given time away " + "from the route.",
-
-                        Consequences =
-                            new List<EventConsequence>
-                            {
-                                new EventConsequence
-                                {
-                                    FatigueChange = -30,
-                                    TrustChange = 10,
-                                    CapitalChange = SimulationBalance.GetBaseDailyIncome() * -2 // lose 2 days worth of capital for not riding
-                                }
-                            }
-                    },
-
-                    new EventChoice
-                    {
-                        Text =
-                            "Insist They Continue",
-
-                        Summary =
-                            $"{driver.Name} was pushed to continue " +
-                            "despite their concerns.",
-
-                        Consequences =
-                            new List<EventConsequence>
-                            {
-                                keepOperating
-                            }
-                    }
-                }
-            };
-
-        return gameEvent;
-    }
-
-    private GameEvent CreateDriverRequestRestEvent(
-    Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"driver_request_rest_{jeepney.Id}",
-
-            Type = GameEventType.DriverRequest,
-
-            Title = "Driver Requests Rest",
-
-            Description =
-                $"{driver.Name} says they are getting tired " +
-                $"and asks for a short break before continuing.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Let Them Rest",
-
-                Summary =
-                    $"{driver.Name} was allowed to rest.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -400,
-                        FatigueChange = -20,
-                        TrustChange = 5
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Ask Them to Continue",
-
-                Summary =
-                    $"{driver.Name} continued despite asking for rest.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        FatigueChange = 10,
-                        TrustChange = -5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateDriverConcernEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"driver_concern_{jeepney.Id}",
-
-            Type = GameEventType.DriverConcern,
-
-            Title = "Driver Concern",
-
-            Description =
-                $"{driver.Name} raises concerns about the current " +
-                $"working conditions and asks whether things can be adjusted.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Hear Them Out",
-
-                Summary =
-                    $"{driver.Name}'s concerns were acknowledged.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -150,
-                        TrustChange = 8
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Dismiss the Concern",
-
-                Summary =
-                    $"{driver.Name}'s concerns were dismissed.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        TrustChange = -8,
-                        FatigueChange = 5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-
-    private GameEvent CreateEngineRoughnessEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"engine_roughness_{jeepney.Id}",
-
-            Type = GameEventType.EngineRoughness,
-
-            Title = "Engine Roughness",
-
-            Description =
-                $"{driver.Name} reports that {jeepney.Name} " +
-                $"has been making an unusual engine sound.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Have It Checked",
-
-                Summary =
-                    $"{jeepney.Name} was checked before continuing.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -600,
-                        ConditionChange = 15,
-                        FatigueChange = -5
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Keep Running",
-
-                Summary =
-                    $"{jeepney.Name} continued despite the rough engine sound.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        ConditionChange = -8,
-                        FatigueChange = 5,
-                        TrustChange = -3
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateBrakeConcernEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"brake_concern_{jeepney.Id}",
-
-            Type = GameEventType.BrakeConcern,
-
-            Title = "Brake Concern",
-
-            Description =
-                $"{driver.Name} reports that the brakes on " +
-                $"{jeepney.Name} do not feel right.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Pay for Brake Repair",
-
-                Summary =
-                    $"{jeepney.Name} received brake repairs.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -1000,
-                        ConditionChange = 20
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Continue Carefully",
-
-                Summary =
-                    $"{jeepney.Name} continued operating with the brake issue.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        ConditionChange = -5,
-                        FatigueChange = 5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateRegulatoryInspectionEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"route_inspection_{jeepney.Id}",
-
-            Type = GameEventType.RegulatoryInspection,
-
-            Title = "Route Inspection",
-
-            Description =
-                $"{jeepney.Name} has been selected for a regulatory " +
-                $"inspection while operating along the route.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Cooperate",
-
-                Summary =
-                    $"{driver.Name} cooperated with the inspection.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -300,
-                        FatigueChange = 5,
-                        RegulatoryPressureChange = -3
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Dispute the Inspection",
-
-                Summary =
-                    $"{driver.Name} disputed the route inspection.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -100,
-                        TrustChange = -5,
-                        RegulatoryPressureChange = 5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-
-    private GameEvent CreateEnforcementWarningEvent(
-        Jeepney jeepney)
-    {
-        return new GameEvent
-        {
-            Id = $"enforcement_warning_{jeepney.Id}",
-
-            Type = GameEventType.EnforcementWarning,
-
-            Title = "Enforcement Warning",
-
-            Description =
-                "A formal warning has been issued regarding " +
-                "the operation's continuing regulatory exposure.",
-
-            TargetJeepney = null,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Address the Warning",
-
-                Summary =
-                    "The operation addressed the regulatory warning.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -400,
-                        RegulatoryPressureChange = -8,
-                        ModernizationReadinessChange = 5
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Delay Action",
-
-                Summary =
-                    "The regulatory warning was delayed.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -100,
-                        RegulatoryPressureChange = 8,
-                        // TrustChange = -3
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreatePassengerComplaintEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"passenger_complaint_{jeepney.Id}",
-
-            Type = GameEventType.PassengerComplaint,
-
-            Title = "Passenger Complaint",
-
-            Description =
-                $"A passenger has raised a complaint regarding " +
-                $"an incident involving {jeepney.Name}.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Address the Complaint",
-
-                Summary =
-                    $"{driver.Name} was instructed to address the complaint.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -150,
-                        TrustChange = 5,
-                        RegulatoryPressureChange = -1
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Dismiss It",
-
-                Summary =
-                    "The passenger complaint was dismissed.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        TrustChange = -5,
-                        RegulatoryPressureChange = 2
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateTrafficDisruptionEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"traffic_disruption_{jeepney.Id}",
-
-            Type = GameEventType.TrafficDisruption,
-
-            Title = "Traffic Disruption",
-
-            Description =
-                $"{driver.Name} reports severe traffic along " +
-                $"the route. The delay may affect today's collections.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Wait It Out",
-
-                Summary =
-                    $"{jeepney.Name} stayed on the current route despite the delay.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -50,
-                        FatigueChange = 5
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Reroute",
-
-                Summary =
-                    $"{jeepney.Name} was rerouted around the disruption.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -100,
-                        FatigueChange = 2,
-                        ConditionChange = -2
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateCooperativeMeetingEvent(
-        Jeepney jeepney)
-    {
-        return new GameEvent
-        {
-            Id = $"cooperative_meeting_{jeepney.Id}",
-
-            Type = GameEventType.CooperativeMeeting,
-
-            Title = "Cooperative Meeting",
-
-            Description =
-                "The cooperative is holding a meeting regarding " +
-                "modernization plans and upcoming obligations.",
-
-            TargetJeepney = null,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Attend",
-
-                Summary =
-                    "The operator attended the cooperative meeting.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -150,
-                        ModernizationReadinessChange = 5,
-                        RegulatoryPressureChange = -2
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Skip the Meeting",
-
-                Summary =
-                    "The operator skipped the cooperative meeting.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        RegulatoryPressureChange = 2
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateCooperativeDispatchUpdateEvent(
-        Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"cooperative_dispatch_{jeepney.Id}",
-
-            Type = GameEventType.CooperativeDispatchUpdate,
-
-            Title = "Cooperative Dispatch Update",
-
-            Description =
-                "The cooperative has issued a change to the " +
-                "current dispatch arrangement.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Follow the New Arrangement",
-
-                Summary =
-                    $"{driver.Name} followed the cooperative's dispatch update.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        CapitalChange = -100,
-                        FatigueChange = -5,
-                        TrustChange = 2,
-                        ModernizationReadinessChange = 3
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Keep the Current Arrangement",
-
-                Summary =
-                    $"{driver.Name} continued under the existing arrangement.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        FatigueChange = 5,
-                        RegulatoryPressureChange = 2
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateModernizationNoticeEvent(
-        Jeepney jeepney)
-    {
-        return new GameEvent
-        {
-            Id = "week2_modernization_notice",
-
-            Type = GameEventType.ModernizationNotice,
-
-            Title = "Modernization Notice",
-
-            Description =
-                "A formal notice has arrived regarding the continuing " +
-                "modernization process. The operator is reminded that " +
-                "future operation will increasingly depend on compliance " +
-                "with the changing transport system.",
-
-            TargetJeepney = null,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Acknowledge the Notice",
-
-                Summary =
-                    "The operator acknowledged the modernization notice.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        ModernizationReadinessChange = 5,
-                        RegulatoryPressureChange = 2
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Set It Aside for Now",
-
-                Summary =
-                    "The modernization notice was deferred for now.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        RegulatoryPressureChange = 5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-    private GameEvent CreateConsolidationFollowUpEvent(
-        Jeepney jeepney)
-    {
-        bool cooperative =
-            session.ConsolidationStatus ==
-            ConsolidationStatus.CooperativeMember;
-
-        if (cooperative)
-        {
-            return new GameEvent
-            {
-                Id = "week3_consolidation_followup_cooperative",
-
-                Type = GameEventType.ConsolidationFollowUp,
-
-                Title = "Consolidation Follow-up",
-
-                Description =
-                    "The cooperative has provided follow-up information " +
-                    "regarding its modernization pathway and upcoming obligations.",
-
-                TargetJeepney = null,
-
-                 
-
-                Choices = new List<EventChoice>
-            {
-                new EventChoice
-                {
-                    Text = "Attend the Orientation",
-
-                    Summary =
-                        "The operator attended the cooperative orientation.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            ModernizationReadinessChange = 5,
-                            RegulatoryPressureChange = -2
-                        }
-                    }
-                },
-
-                new EventChoice
-                {
-                    Text = "Skip the Orientation",
-
-                    Summary =
-                        "The operator skipped the cooperative orientation.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            RegulatoryPressureChange = 2
-                        }
-                    }
-                }
-            }
-            };
-        }
-
-        return new GameEvent
-        {
-            Id = "week3_consolidation_followup_independent",
-
-            Type = GameEventType.ConsolidationFollowUp,
-
-            Title = "Consolidation Follow-up",
-
-            Description =
-                "The operator receives additional information about " +
-                "the consolidation pathway while continuing independently.",
-
-            TargetJeepney = null,
-
-             
-
-            Choices = new List<EventChoice>
-        {
-            new EventChoice
-            {
-                Text = "Review the Information",
-
-                Summary =
-                    "The operator reviewed the consolidation information.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        ModernizationReadinessChange = 5
-                    }
-                }
-            },
-
-            new EventChoice
-            {
-                Text = "Continue Independently",
-
-                Summary =
-                    "The operator continued operating independently.",
-
-                Consequences = new List<EventConsequence>
-                {
-                    new EventConsequence
-                    {
-                        RegulatoryPressureChange = 5
-                    }
-                }
-            }
-        }
-        };
-    }
-
-
-    private GameEvent CreateLTFRBCheckpointEvent(Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"ltfrb_checkpoint_{jeepney.Id}",
-
-            Type = GameEventType.LTFRBCheckpoint,
-
-            Title = "LTFRB Checkpoint",
-
-            Description =
-                $"An LTFRB checkpoint is being conducted along the route. " +
-                $"{jeepney.Name}, operated by {driver.Name}, has been flagged for inspection.",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-            {
-                new EventChoice
-                {
-                    Text = "Present the Vehicle",
-
-                    Summary =
-                        $"{jeepney.Name} was presented for inspection.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            CapitalChange = -500,
-                            FatigueChange = 5,
-                            RegulatoryPressureChange = -2
-                        }
-                    }
-                },
-
-                new EventChoice
-                {
-                    Text = "Dispute the Inspection",
-
-                    Summary =
-                        $"{driver.Name} disputed the checkpoint inspection.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            CapitalChange = -100,
-                            TrustChange = -5,
-                            RegulatoryPressureChange = 5
-                        }
-                    }
-                }
-            }
-        };
-    }
-
-    // template
-    private GameEvent CreateYOUR_EVENT_NAME(Jeepney jeepney)
-    {
-        Driver driver = jeepney.AssignedDriver;
-
-        return new GameEvent
-        {
-            Id = $"your_event_id_{jeepney.Id}",
-
-            Type = GameEventType.Mechanical,
-
-            Title = "YOUR EVENT TITLE",
-
-            Description =
-                $"YOUR EVENT DESCRIPTION",
-
-            TargetJeepney = jeepney,
-
-             
-
-            Choices = new List<EventChoice>
-            {
-                new EventChoice
-                {
-                    Text = "CHOICE ONE",
-
-                    Summary =
-                        "WHAT HAPPENED AFTER CHOICE ONE.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            CapitalChange = 0,
-                            TrustChange = 0,
-                            FatigueChange = 0,
-                            ConditionChange = 0,
-                            RegulatoryPressureChange = 0,
-                            ModernizationReadinessChange = 0
-                        }
-                    }
-                },
-
-                new EventChoice
-                {
-                    Text = "CHOICE TWO",
-
-                    Summary =
-                        "WHAT HAPPENED AFTER CHOICE TWO.",
-
-                    Consequences = new List<EventConsequence>
-                    {
-                        new EventConsequence
-                        {
-                            CapitalChange = 0,
-                            TrustChange = 0,
-                            FatigueChange = 0,
-                            ConditionChange = 0,
-                            RegulatoryPressureChange = 0,
-                            ModernizationReadinessChange = 0
-                        }
-                    }
-                }
-            }
-        };
-    }
 }
 
 public class EventDefinition
 {
-    public GameEventType Type = GameEventType.Generic;
-
-    // Defaults to true so existing hardcoded fallback definitions
-    // continue to behave as legacy event types.
-    public bool HasLegacyType = true;
-
-    // Empty for events using only the legacy factory.
     public string EventId;
+    public string OccurrenceGroup;
 
     public EventCategory Category;
     public EventTargetScope TargetScope = EventTargetScope.Vehicle;
@@ -3452,8 +1379,7 @@ public class EventDefinition
     public int MaximumOccurrencesPerWeek;
     public float BaseWeight;
 
-    public List<EventTriggerCondition> TriggerConditions =
-        new List<EventTriggerCondition>();
+    public List<EventTriggerCondition> TriggerConditions = new List<EventTriggerCondition>();
 
     public string WeightProperty;
     public float WeightMinimumValue;
