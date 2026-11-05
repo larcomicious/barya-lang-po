@@ -43,6 +43,12 @@ public class GameSessionData : ScriptableObject
 
     public bool CooperativeShareRequirementMet => CooperativeShareRemaining <= 0;
 
+    public int FleetSuspensionDaysRemaining { get; private set; }
+
+    public string FleetSuspensionReason { get; private set; } = string.Empty;
+
+    public bool IsFleetSuspended => FleetSuspensionDaysRemaining > 0;
+
     public void InitializeGameElements()
     {
         CurrentWeek = 1;
@@ -73,6 +79,9 @@ public class GameSessionData : ScriptableObject
         CooperativeSharePaid = 0;
 
         ConsolidationDecisionMade = false;
+
+        FleetSuspensionDaysRemaining = 0;
+        FleetSuspensionReason = string.Empty;
     }
 
     public void SetSimulationVariables(float dur, int num)
@@ -112,6 +121,47 @@ public class GameSessionData : ScriptableObject
     public void AddModernizationReadiness(int amount)
     {
         ModernizationReadiness = Math.Clamp(ModernizationReadiness + amount, 0,100);
+    }
+
+    public void ApplyFleetSuspension(int days, string reason)
+    {
+        if (days <= 0)
+            return;
+
+        // Overlapping suspensions use the longer remaining duration.
+        // They do not stack additively.
+        if (days >= FleetSuspensionDaysRemaining)
+        {
+            FleetSuspensionDaysRemaining = days;
+
+            FleetSuspensionReason =
+                string.IsNullOrWhiteSpace(reason)
+                    ? "Fleet-wide operational disruption"
+                    : reason.Trim();
+        }
+
+        Debug.Log(
+            $"[GameSession] Fleet suspension applied. " +
+            $"Remaining: {FleetSuspensionDaysRemaining} day(s). " +
+            $"Reason: {FleetSuspensionReason}"
+        );
+    }
+
+    public void CompleteFleetSuspensionDay()
+    {
+        if (FleetSuspensionDaysRemaining <= 0)
+            return;
+
+        FleetSuspensionDaysRemaining--;
+
+        if (FleetSuspensionDaysRemaining == 0)
+        {
+            FleetSuspensionReason = string.Empty;
+
+            Debug.Log(
+                "[GameSession] Fleet-wide suspension has ended."
+            );
+        }
     }
 
     public void CampaignCheck()

@@ -133,7 +133,18 @@ public class SimulationState : IGameState
 
         simulationUI.RefreshTimer(dayTimer, dayDuration);
 
-        simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
+        // Fleet dispatch progress should remain stopped
+        // while the entire operation is suspended.
+        if (session.IsFleetSuspended)
+        {
+            simulationUI.RefreshDispatchProgress(0f);
+        }
+        else
+        {
+            simulationUI.RefreshDispatchProgress(
+                1f - (dayTimer / dayDuration)
+            );
+        }
     }
 
     private void SetupSimulation()
@@ -197,6 +208,39 @@ public class SimulationState : IGameState
 
     private void SimulateDay()
     {
+        if (session.IsFleetSuspended)
+        {
+            string reason = session.FleetSuspensionReason;
+
+            RecordChange(
+                "OPERATIONS",
+                $"The entire fleet did not operate today. {reason}"
+            );
+
+            // Vehicle-specific temporary unavailability still advances
+            // as simulation days pass, even while the fleet is suspended.
+            foreach (Jeepney jeepney in session.Fleet)
+            {
+                if (jeepney == null || jeepney.IsPermanentlyLost)
+                    continue;
+
+                if (jeepney.IsTemporarilyUnavailable)
+                {
+                    jeepney.CompleteUnavailableOperatingDay();
+                }
+            }
+
+            session.CompleteFleetSuspensionDay();
+
+            simulationUI.AddTerminalMessage(
+                $"Fleet suspension day completed. " +
+                $"{session.FleetSuspensionDaysRemaining} day(s) remaining."
+            );
+
+            simulationUI.Refresh();
+
+            return;
+        }
         simulationUI.AddTerminalMessage($"DAY {currentDay}: Fleet operating...");
 
         foreach (Jeepney jeepney in session.Fleet)
@@ -292,7 +336,7 @@ public class SimulationState : IGameState
 
         EventChoice choice = pendingEvent.Choices[choiceIndex];
 
-        ApplyChoice(pendingEvent,choice);
+        ApplyChoice(pendingEvent, choice);
 
         // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
         RecordChange("EVENT", choice.Summary);
@@ -308,11 +352,12 @@ public class SimulationState : IGameState
 
     private void ApplyChoice(GameEvent gameEvent, EventChoice choice)
     {
+        Debug.Log("choice: " + choice.ChoiceId);
         foreach (EventConsequence consequence in choice.Consequences)
         {
             if (consequence == null)
                 continue;
-
+            Debug.Log("applying consequence");
             ApplyConsequence(gameEvent, consequence);
         }
 
@@ -430,12 +475,41 @@ public class SimulationState : IGameState
                     : $"{consequence.ModernizationReadinessChange} READINESS"
             );
         }
+
+        /*
+        * FLEET-WIDE OPERATIONAL SUSPENSION
+        */
+        if (consequence.FleetSuspensionDays > 0)
+        {
+            string reason =
+                string.IsNullOrWhiteSpace(consequence.FleetSuspensionReason)
+                    ? "Fleet-wide operational disruption"
+                    : consequence.FleetSuspensionReason.Trim();
+
+            session.ApplyFleetSuspension(
+                consequence.FleetSuspensionDays,
+                reason
+            );
+
+            RecordChange(
+                "OPERATIONS",
+                $"Fleet operations suspended for at least " +
+                $"{session.FleetSuspensionDaysRemaining} operating day(s). " +
+                reason
+            );
+
+            simulationUI.ShowImpact(
+                "FLEET OPERATIONS SUSPENDED"
+            );
+        }
+        
         /*
         * TARGET VEHICLE / DRIVER
         */
         if (target == null)
             return;
-        
+    
+
         /*
         * TEMPORARY VEHICLE UNAVAILABILITY
         */
@@ -786,9 +860,7 @@ public class SimulationState : IGameState
             eventQueue.MarkCurrentEventResolved();
             return;
         }
-
-        pendingEvent =
-            queuedEvent;
+        pendingEvent = queuedEvent;
 
         isPaused = true;
 

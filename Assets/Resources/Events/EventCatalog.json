@@ -2,6 +2,66 @@
   "SchemaVersion": 1,
   "Events": [
     {
+      "Id": "qa_global_disruption",
+      "Category": "Operational",
+      "Title": "[QA] Fleet-Wide Disruption",
+      "Description": "A transport-wide disruption is announced. The operator must decide how the entire fleet will respond.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "participate",
+          "Text": "Suspend All Operations",
+          "Summary": "The entire fleet suspended operations for one day.",
+          "Consequences": [
+            {
+              "FleetSuspensionDays": 4,
+              "FleetSuspensionReason": "QA transport disruption"
+            }
+          ],
+          "FollowUpDelayDays": 4,
+          "FollowUps": [
+            {
+              "EventId": "qa_global_disruption_followup",
+              "Conditions": [
+                {
+                  "Property": "FleetSuspensionDaysRemaining",
+                  "Operator": "Equal",
+                  "Value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "continue_operations",
+          "Text": "Continue Operations",
+          "Summary": "The fleet continued operating.",
+          "Consequences": [
+            {
+              "CapitalChange": -100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "qa_global_disruption_followup",
+      "Category": "Operational",
+      "Title": "[QA] Fleet Suspension Ended",
+      "Description": "The transport disruption has ended. The entire fleet can return to normal operations.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "resume_operations",
+          "Text": "Resume Operations",
+          "Summary": "The fleet resumed normal operations.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
       "Id": "qa_target_lifecycle",
       "Category": "Driver",
       "Title": "[QA] Target Lifecycle Test",
@@ -531,6 +591,27 @@
   ],
   "Schedules": [
     {
+      "EventId": "qa_global_disruption",
+      "Category": "Operational",
+      "TargetScope": "Global",
+      "MinimumWeek": 1,
+      "MaximumWeek": 1,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1000000.0,
+      "TriggerConditions": [
+        {
+          "Property": "CurrentWeek",
+          "Operator": "Equal",
+          "Value": 1
+        }
+      ]
+    },
+    {
       "EventId": "qa_target_lifecycle",
       "Category": "Driver",
       "MinimumWeek": 1,
@@ -541,7 +622,7 @@
       "CooperativeOnly": false,
       "Guaranteed": false,
       "MaximumOccurrencesPerWeek": 1,
-      "BaseWeight": 1000000.0,
+      "BaseWeight": 0.0,
       "TriggerConditions": [
         {
           "Property": "CurrentWeek",

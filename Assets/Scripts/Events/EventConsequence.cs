@@ -17,6 +17,10 @@ public class EventConsequence
     public int TemporaryUnavailableDays;
     public string TemporaryUnavailableReason; // optional explanation
 
+    // Fleet-wide operational suspension.
+    public int FleetSuspensionDays;
+    public string FleetSuspensionReason;
+
     public int RegulatoryPressureChange;
     public int ModernizationReadinessChange;
 }

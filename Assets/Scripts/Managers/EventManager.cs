@@ -8,6 +8,9 @@ public class EventManager
         public Jeepney Jeepney;
         public GameEventType Type;
         public string EventId;
+
+        public EventTargetScope TargetScope = EventTargetScope.Vehicle;
+
         public float Weight;
     }
     // for event chains
@@ -27,7 +30,7 @@ public class EventManager
     }
 
     private readonly Dictionary<string, int> lastTriggeredDayByJeep = new();
-
+    private readonly Dictionary<string, int> lastTriggeredDayByGlobalEvent = new();
     private readonly Dictionary<string, int> weeklyTriggerCounts = new();
     private readonly HashSet<string> triggeredGuaranteedEvents = new();
     private int currentWeek;
@@ -85,6 +88,7 @@ public class EventManager
         nextFollowUpSequence = 0;
 
         lastTriggeredDayByJeep.Clear();
+        lastTriggeredDayByGlobalEvent.Clear();
         weeklyTriggerCounts.Clear();
 
         Debug.Log(
@@ -397,6 +401,7 @@ public class EventManager
         nextFollowUpSequence = 0;
 
         lastTriggeredDayByJeep.Clear();
+        lastTriggeredDayByGlobalEvent.Clear();
         weeklyTriggerCounts.Clear();
         triggeredGuaranteedEvents.Clear();
 
@@ -422,6 +427,7 @@ public class EventManager
         currentWeek = week;
 
         lastTriggeredDayByJeep.Clear();
+        lastTriggeredDayByGlobalEvent.Clear();
         weeklyTriggerCounts.Clear();
         triggeredGuaranteedEvents.Clear();
     }
@@ -435,34 +441,75 @@ public class EventManager
         return $"{currentWeek}:{jeepney.Id}:{type}";
     }
 
-    private string GetGuaranteedEventKey(GameEventType type)
+    private string GetGuaranteedEventKey(EventDefinition definition)
     {
-        return $"{currentWeek}:{type}";
+        string identity =
+            !string.IsNullOrWhiteSpace(definition.EventId)
+                ? $"content:{definition.EventId}"
+                : $"type:{definition.Type}";
+
+        return $"{currentWeek}:{identity}";
     }
 
     private string GetContentEventKey(
         Jeepney jeepney,
-        string eventId)
+        string eventId,
+        EventTargetScope targetScope)
     {
+        if (targetScope == EventTargetScope.Global)
+        {
+            return $"{currentWeek}:GLOBAL:content:{eventId}";
+        }
+
+        if (jeepney == null)
+            return string.Empty;
+
         return $"{currentWeek}:{jeepney.Id}:content:{eventId}";
     }
 
     private void RecordTriggeredContentEvent(
         Jeepney jeepney,
         string eventId,
-        int currentDay)
+        int currentDay,
+        EventTargetScope targetScope)
     {
-        if (jeepney == null || string.IsNullOrWhiteSpace(eventId))
+        if (string.IsNullOrWhiteSpace(eventId))
             return;
 
-        lastTriggeredDayByJeep[jeepney.Id] = currentDay;
+        string key;
 
-        string key = GetContentEventKey(jeepney, eventId);
+        if (targetScope == EventTargetScope.Global)
+        {
+            lastTriggeredDayByGlobalEvent[eventId] = currentDay;
+
+            key = GetContentEventKey(
+                null,
+                eventId,
+                EventTargetScope.Global
+            );
+        }
+        else
+        {
+            if (jeepney == null)
+                return;
+
+            lastTriggeredDayByJeep[jeepney.Id] = currentDay;
+
+            key = GetContentEventKey(
+                jeepney,
+                eventId,
+                EventTargetScope.Vehicle
+            );
+        }
 
         if (weeklyTriggerCounts.ContainsKey(key))
+        {
             weeklyTriggerCounts[key]++;
+        }
         else
+        {
             weeklyTriggerCounts[key] = 1;
+        }
     }
 
     private bool HasTriggeredToday(
@@ -482,10 +529,10 @@ public class EventManager
         return false;
     }
 
-    private bool HasTriggeredGuaranteedEvent(GameEventType type)
+    private bool HasTriggeredGuaranteedEvent(EventDefinition definition)
     {
         return triggeredGuaranteedEvents.Contains(
-            GetGuaranteedEventKey(type)
+            GetGuaranteedEventKey(definition)
         );
     }
 
@@ -628,6 +675,17 @@ public class EventManager
                 {
                     if (condition == null)
                         continue;
+                    
+                    if (target == null && !IsCampaignLevelConditionProperty(condition.Property))
+                    {
+                        Debug.LogError(
+                            $"Global event '{sourceEventId}' cannot schedule a " +
+                            $"global follow-up using vehicle-specific condition " +
+                            $"'{condition.Property}'."
+                        );
+
+                        return;
+                    }
 
                     conditions.Add(new EventTriggerCondition
                     {
@@ -724,9 +782,11 @@ public class EventManager
         }
     }
 
-    private void RecordGuaranteedEvent(GameEventType type)
+    private void RecordGuaranteedEvent(EventDefinition definition)
     {
-        triggeredGuaranteedEvents.Add(GetGuaranteedEventKey(type));
+        triggeredGuaranteedEvents.Add(
+            GetGuaranteedEventKey(definition)
+        );
     }
 
     private int GetMaximumWeeklyOccurrences(GameEventType type)
@@ -832,6 +892,9 @@ public class EventManager
         if (!IsDefinitionEligible(definition))
             return false;
 
+        if (session.IsFleetSuspended)
+            return false;
+
         if (!jeepney.IsOperational())
             return false;
 
@@ -849,7 +912,8 @@ public class EventManager
 
         string key = GetContentEventKey(
             jeepney,
-            definition.EventId
+            definition.EventId,
+            EventTargetScope.Vehicle
         );
 
         int occurrences = weeklyTriggerCounts.TryGetValue(
@@ -862,6 +926,59 @@ public class EventManager
             return false;
 
         return AreTriggerConditionsSatisfied(definition, jeepney);
+    }
+
+    private bool CanTriggerGlobalContentEvent(
+        EventDefinition definition,
+        int currentDay)
+    {
+        if (definition == null)
+            return false;
+
+        if (definition.TargetScope != EventTargetScope.Global)
+            return false;
+
+        if (string.IsNullOrWhiteSpace(definition.EventId))
+            return false;
+
+        if (eventContentCatalog == null ||
+            !eventContentCatalog.HasEnabledContentForId(definition.EventId))
+        {
+            return false;
+        }
+
+        if (!IsDefinitionEligible(definition))
+            return false;
+
+        // Prevent the same global event from occurring more than once
+        // on the same operating day.
+        if (lastTriggeredDayByGlobalEvent.TryGetValue(
+                definition.EventId,
+                out int lastDay) &&
+            lastDay == currentDay)
+        {
+            return false;
+        }
+
+        string key = GetContentEventKey(
+            null,
+            definition.EventId,
+            EventTargetScope.Global
+        );
+
+        int occurrences = weeklyTriggerCounts.TryGetValue(
+            key,
+            out int count)
+            ? count
+            : 0;
+
+        if (occurrences >= definition.MaximumOccurrencesPerWeek)
+            return false;
+
+        return AreTriggerConditionsSatisfied(
+            definition.TriggerConditions,
+            null
+        );
     }
 
     private bool AreTriggerConditionsSatisfied(
@@ -895,6 +1012,14 @@ public class EventManager
                     jeepney,
                     out float actualValue))
             {
+                if (EnableEventChainDiagnostics && !string.IsNullOrWhiteSpace(diagnosticContext))
+                {
+                    Debug.LogWarning(
+                        $"[EventChain] Could not retrieve condition property " +
+                        $"'{condition.Property}' for {diagnosticContext}."
+                    );
+                }
+
                 return false;
             }
 
@@ -1060,6 +1185,13 @@ public class EventManager
             case "CurrentWeek":
                 value = session.CurrentWeek;
                 return true;
+            
+            case "FleetSuspensionDaysRemaining":
+                if (session == null)
+                    return false;
+
+                value = session.FleetSuspensionDaysRemaining;
+                return true;
 
             default:
                 return false;
@@ -1115,6 +1247,22 @@ public class EventManager
         return true;
     }
 
+    private static bool IsCampaignLevelConditionProperty(string property)
+    {
+        switch (property)
+        {
+            case "RegulatoryPressure":
+            case "ModernizationReadiness":
+            case "Capital":
+            case "CurrentWeek":
+            case "FleetSuspensionDaysRemaining":
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
     private MaintenanceTier GetMaintenanceTier(Jeepney jeepney)
     {
         JeepneyPlan plan = session.CurrentPlan?.GetPlanForJeepney(jeepney.Id);
@@ -1161,7 +1309,7 @@ public class EventManager
             weight *= pressureFactor;
         }
 
-        if (definition.Category == EventCategory.Mechanical)
+        if (definition.Category == EventCategory.Mechanical && jeepney != null)
         {
             weight *= GetMaintenanceWeightMultiplier(jeepney);
         }
@@ -1285,19 +1433,40 @@ public class EventManager
             if (string.IsNullOrWhiteSpace(definition.EventId))
                 continue;
 
-            // Guaranteed milestones continue using the existing pathway for now.
+            // Guaranteed events use the priority pathway.
             if (definition.Guaranteed)
                 continue;
 
+            // GLOBAL EVENTS
+            if (definition.TargetScope == EventTargetScope.Global)
+            {
+                if (!CanTriggerGlobalContentEvent(definition, currentDay))
+                    continue;
+
+                float globalWeight =
+                    GetWeight(definition, null) *
+                    GetConfiguredWeightMultiplier(definition, null);
+
+                if (globalWeight <= 0f)
+                    continue;
+
+                candidates.Add(new EventCandidate
+                {
+                    Jeepney = null,
+                    Type = definition.Type,
+                    EventId = definition.EventId,
+                    TargetScope = EventTargetScope.Global,
+                    Weight = globalWeight
+                });
+
+                continue;
+            }
+
+            // VEHICLE-TARGETED EVENTS
             foreach (Jeepney target in fleet)
             {
-                if (!CanTriggerContentEvent(
-                        target,
-                        definition,
-                        currentDay))
-                {
+                if (!CanTriggerContentEvent(target, definition, currentDay))
                     continue;
-                }
 
                 float weight =
                     GetWeight(definition, target) *
@@ -1311,6 +1480,7 @@ public class EventManager
                     Jeepney = target,
                     Type = definition.Type,
                     EventId = definition.EventId,
+                    TargetScope = EventTargetScope.Vehicle,
                     Weight = weight
                 });
             }
@@ -1318,6 +1488,9 @@ public class EventManager
 
         foreach (Jeepney jeepney in fleet)
         {
+            if (session.IsFleetSuspended)
+                break;
+
             if (jeepney == null)
                 continue;
 
@@ -1328,7 +1501,6 @@ public class EventManager
             * DRIVER DROWSINESS
             */
             Driver driver = jeepney.AssignedDriver;
-            Debug.Log("driver: " + $"{driver?.Name}" + " fatigue: " + $"{driver?.Fatigue}" + " trust: " + $"{driver?.Trust}");
 
             EventDefinition drowsinessDefinition =
                 GetDefinition(GameEventType.Drowsiness);
@@ -1370,7 +1542,6 @@ public class EventManager
             * MECHANICAL TROUBLE
             */
             float condition = jeepney.ConditionValue;
-            Debug.Log("mechanical " + $"{condition <= 40 && CanTriggerType(jeepney, GameEventType.Mechanical, currentDay)}");
 
             if (condition <= 40 && CanTriggerType(jeepney, GameEventType.Mechanical, currentDay))
             {
@@ -1392,7 +1563,6 @@ public class EventManager
             /*
             * DRIVER ATTRITION
             */
-            Debug.Log("driver attrition " + $"{driver != null && driver.Fatigue >= 90 && CanTriggerType(jeepney, GameEventType.DriverAttrition, currentDay)}");
             if (driver != null && driver.Fatigue >= 90 && CanTriggerType(jeepney, GameEventType.DriverAttrition, currentDay))
             {
                 candidates.Add(new EventCandidate
@@ -1408,7 +1578,6 @@ public class EventManager
             /*
             * DRIVER REQUEST: REST
             */
-            Debug.Log("driver request " + $"{driver != null && driver.Fatigue >= 55 && driver.Fatigue < 90 && CanTriggerType(jeepney, GameEventType.DriverRequest, currentDay)}");
             if (driver != null && driver.Fatigue >= 55 && driver.Fatigue < 90 && CanTriggerType(jeepney, GameEventType.DriverRequest, currentDay))
             {
                 float fatigueFactor = Mathf.InverseLerp(55f, 90f, driver.Fatigue);
@@ -1427,7 +1596,6 @@ public class EventManager
             /*
             * DRIVER CONCERN
             */
-            Debug.Log("driver concern " + $"{driver != null && driver.Trust <= 30 && CanTriggerType(jeepney, GameEventType.DriverConcern, currentDay)}");
             if (driver != null && driver.Trust <= 30 && CanTriggerType(jeepney,
                     GameEventType.DriverConcern,
                     currentDay))
@@ -1459,7 +1627,6 @@ public class EventManager
             /*
             * ENGINE ROUGHNESS
             */
-            Debug.Log("engine roughness " + $"{condition > 40f && condition <= 80f && CanTriggerType(jeepney, GameEventType.EngineRoughness, currentDay)}");
             if (condition > 40f &&
                 condition <= 80f &&
                 CanTriggerType(
@@ -1719,7 +1886,8 @@ public class EventManager
             RecordTriggeredContentEvent(
                 selected.Jeepney,
                 selected.EventId,
-                currentDay
+                currentDay,
+                selected.TargetScope
             );
         }
         else
@@ -1790,7 +1958,10 @@ public class EventManager
         return strongestCandidate;
     }
 
-    private bool TryGetGuaranteedEvent(List<Jeepney> fleet, int currentDay, out GameEvent gameEvent)
+    private bool TryGetGuaranteedEvent(
+        List<Jeepney> fleet,
+        int currentDay,
+        out GameEvent gameEvent)
     {
         gameEvent = null;
 
@@ -1802,40 +1973,72 @@ public class EventManager
             if (!IsDefinitionEligible(definition))
                 continue;
 
-            if (HasTriggeredGuaranteedEvent(definition.Type))
+            if (HasTriggeredGuaranteedEvent(definition))
                 continue;
 
             Jeepney targetJeepney = null;
 
-            foreach (Jeepney jeepney in fleet)
+            // Vehicle-targeted guaranteed event.
+            if (definition.TargetScope == EventTargetScope.Vehicle)
             {
-                if (jeepney == null)
-                    continue;
+                foreach (Jeepney jeepney in fleet)
+                {
+                    if (jeepney == null)
+                        continue;
 
-                if (!jeepney.IsOperational())
-                    continue;
+                    if (!jeepney.IsOperational())
+                        continue;
 
-                targetJeepney = jeepney;
-                break;
+                    targetJeepney = jeepney;
+                    break;
+                }
+
+                // No eligible vehicle means the event cannot be created yet.
+                if (targetJeepney == null)
+                    continue;
             }
 
-            if (targetJeepney == null)
+            // Global guaranteed events must use catalog EventIds.
+            if (definition.TargetScope == EventTargetScope.Global &&
+                string.IsNullOrWhiteSpace(definition.EventId))
+            {
+                Debug.LogError(
+                    "A guaranteed global event must have a catalog EventId."
+                );
+
+                continue;
+            }
+
+            bool created;
+
+            if (!string.IsNullOrWhiteSpace(definition.EventId))
+            {
+                created =
+                    eventContentCatalog != null &&
+                    eventContentCatalog.TryCreateEventById(
+                        definition.EventId,
+                        targetJeepney,
+                        out gameEvent
+                    );
+            }
+            else
+            {
+                gameEvent = CreateEvent(
+                    targetJeepney,
+                    definition.Type
+                );
+
+                created = gameEvent != null;
+            }
+
+            if (!created || gameEvent == null)
                 continue;
 
-            gameEvent = CreateEvent(
-                targetJeepney,
-                definition.Type
-            );
-
-            if (gameEvent == null)
-                continue;
-
-            RecordGuaranteedEvent(definition.Type);
+            RecordGuaranteedEvent(definition);
 
             Debug.Log(
-                $"Guaranteed milestone triggered: " +
-                $"{definition.Type} | " +
-                $"Week {currentWeek}"
+                $"Guaranteed event triggered: " +
+                $"{gameEvent.Title} | Week {currentWeek}"
             );
 
             return true;
@@ -1921,18 +2124,18 @@ public class EventManager
                 }
             }
 
-            string driverName =
-                target.AssignedDriver != null
-                    ? target.AssignedDriver.Name
-                    : "No assigned driver";
+            string targetName = target != null ? target.Name : "GLOBAL OPERATION";
+            string driverName = target != null && target.AssignedDriver != null ? target.AssignedDriver.Name : "No assigned driver";
 
             TraceEventChain(
-                $"Resolving follow-up for {target.Name}. " +
+                $"Resolving follow-up for {targetName}. " +
                 $"Driver: {driverName} | " +
                 $"Driver Resigned: " +
-                $"{target.AssignedDriver != null && target.AssignedDriver.HasResigned} | " +
-                $"Vehicle Lost: {target.IsPermanentlyLost} | " +
-                $"Temporarily Unavailable: {target.IsTemporarilyUnavailable}"
+                $"{target != null && target.AssignedDriver != null && target.AssignedDriver.HasResigned} | " +
+                $"Vehicle Lost: " +
+                $"{target != null && target.IsPermanentlyLost} | " +
+                $"Temporarily Unavailable: " +
+                $"{target != null && target.IsTemporarilyUnavailable}"
             );
 
             EventFollowUp selectedFollowUp = null;
@@ -1995,7 +2198,10 @@ public class EventManager
             RecordTriggeredContentEvent(
                 target,
                 selectedFollowUp.EventId,
-                currentDay
+                currentDay,
+                target == null
+                    ? EventTargetScope.Global
+                    : EventTargetScope.Vehicle
             );
 
             Debug.Log(
@@ -3212,6 +3418,7 @@ public class EventDefinition
     public string EventId;
 
     public EventCategory Category;
+    public EventTargetScope TargetScope = EventTargetScope.Vehicle;
 
     public int MinimumWeek;
     public int MaximumWeek;

@@ -2,6 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum EventTargetScope
+{
+    Vehicle,
+    Global
+}
+
 [Serializable]
 public class EventCatalogFile
 {
@@ -62,6 +68,7 @@ public class EventScheduleContentDefinition
     // Exact ID of the event content to create.
     public string EventId;
     public string Category;
+    public string TargetScope = "Vehicle";
 
     public int MinimumWeek = 1;
     public int MaximumWeek = 6;
@@ -223,6 +230,24 @@ public sealed class EventContentCatalog
             return;
         }
 
+        string targetScopeName =
+            string.IsNullOrWhiteSpace(schedule.TargetScope)
+                ? "Vehicle"
+                : schedule.TargetScope.Trim();
+
+        if (!Enum.TryParse<EventTargetScope>(
+                targetScopeName,
+                true,
+                out EventTargetScope targetScope) ||
+            !Enum.IsDefined(typeof(EventTargetScope), targetScope))
+        {
+            Debug.LogError(
+                $"Schedule has an unknown TargetScope: '{targetScopeName}'."
+            );
+
+            return;
+        }
+
         bool hasLegacyType = !string.IsNullOrWhiteSpace(schedule.Type);
         GameEventType type = GameEventType.Generic;
 
@@ -263,6 +288,16 @@ public sealed class EventContentCatalog
             Debug.LogError(
                 $"Schedule references unknown EventId '{schedule.EventId}'."
             );
+            return;
+        }
+
+        if (targetScope == EventTargetScope.Global && string.IsNullOrWhiteSpace(schedule.EventId))
+        {
+            Debug.LogError(
+                "Global schedules must use a catalog EventId. " +
+                "Legacy Type-only schedules cannot use Global scope."
+            );
+
             return;
         }
 
@@ -315,18 +350,6 @@ public sealed class EventContentCatalog
             return;
         }
 
-        // Guaranteed events still use the existing milestone pathway.
-        // We'll migrate guaranteed events separately.
-        if (schedule.Guaranteed && !hasLegacyType)
-        {
-            Debug.LogError(
-                $"Guaranteed catalog event '{schedule.EventId}' " +
-                "cannot yet omit Type. Keep it on the legacy milestone " +
-                "pathway until guaranteed scheduling is migrated."
-            );
-            return;
-        }
-
         if (schedule.TriggerConditions == null)
         {
             schedule.TriggerConditions =
@@ -336,7 +359,9 @@ public sealed class EventContentCatalog
         foreach (EventTriggerCondition condition in schedule.TriggerConditions)
         {
             if (condition == null ||
-                !IsSupportedNumericProperty(condition.Property))
+                !IsSupportedNumericProperty(condition.Property) ||
+                (targetScope == EventTargetScope.Global &&
+                !IsCampaignLevelNumericProperty(condition.Property)))
             {
                 Debug.LogError(
                     $"Schedule for '{schedule.EventId ?? schedule.Type}' " +
@@ -362,6 +387,8 @@ public sealed class EventContentCatalog
         if (!string.IsNullOrWhiteSpace(schedule.WeightProperty))
         {
             if (!IsSupportedNumericProperty(schedule.WeightProperty) ||
+                (targetScope == EventTargetScope.Global &&
+                !IsCampaignLevelNumericProperty(schedule.WeightProperty)) ||
                 schedule.WeightMaximumValue <= schedule.WeightMinimumValue ||
                 schedule.WeightAtMinimum < 0f ||
                 schedule.WeightAtMaximum < 0f)
@@ -405,6 +432,7 @@ public sealed class EventContentCatalog
             HasLegacyType = hasLegacyType,
             EventId = schedule.EventId,
             Category = category,
+            TargetScope = targetScope,
 
             MinimumWeek = schedule.MinimumWeek,
             MaximumWeek = schedule.MaximumWeek,
@@ -451,6 +479,23 @@ public sealed class EventContentCatalog
             case "DriverAvailable":
             case "VehiclePermanentlyLost":
             case "VehicleTemporarilyUnavailable":
+            case "FleetSuspensionDaysRemaining":
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    private static bool IsCampaignLevelNumericProperty(string property)
+    {
+        switch (property)
+        {
+            case "RegulatoryPressure":
+            case "ModernizationReadiness":
+            case "Capital":
+            case "CurrentWeek":
+            case "FleetSuspensionDaysRemaining":
                 return true;
 
             default:
@@ -1202,6 +1247,18 @@ public sealed class EventContentCatalog
             {
                 if (consequence == null)
                     continue;
+                
+                if (target == null && HasVehicleSpecificConsequence(consequence))
+                {
+                    Debug.LogError(
+                        $"Global event '{definition.Id}' contains a " +
+                        "vehicle-specific consequence. Use a campaign-level " +
+                        "consequence instead."
+                    );
+
+                    gameEvent = null;
+                    return false;
+                }
 
                 choice.Consequences.Add(new EventConsequence {
                     CapitalChange = consequence.CapitalChange,
@@ -1213,6 +1270,8 @@ public sealed class EventContentCatalog
                     DriverResigns = consequence.DriverResigns,
                     TemporaryUnavailableDays = consequence.TemporaryUnavailableDays,
                     TemporaryUnavailableReason = consequence.TemporaryUnavailableReason,
+                    FleetSuspensionDays = consequence.FleetSuspensionDays,
+                    FleetSuspensionReason = consequence.FleetSuspensionReason,
                     RegulatoryPressureChange = consequence.RegulatoryPressureChange,
                     ModernizationReadinessChange = consequence.ModernizationReadinessChange
                 });
@@ -1267,5 +1326,16 @@ public sealed class EventContentCatalog
         return text
             .Replace("{DriverName}", driverName)
             .Replace("{JeepneyName}", jeepneyName);
+    }
+
+    private static bool HasVehicleSpecificConsequence(EventConsequence consequence)
+    {
+        return
+            consequence.ConditionChange != 0 ||
+            consequence.TrustChange != 0 ||
+            consequence.FatigueChange != 0 ||
+            consequence.PermanentlyLoseVehicle ||
+            consequence.DriverResigns ||
+            consequence.TemporaryUnavailableDays > 0;
     }
 }
