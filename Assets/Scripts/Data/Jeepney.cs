@@ -169,20 +169,23 @@ public class Jeepney
         return Earnings;
     }
 
-    // returns amount of condition lost
     public void DegradeJeep(float additionalWearMultiplier = 1f)
     {
+        if (AssignedDriver == null || IsPermanentlyLost)
+            return;
+
         if (UnityEngine.Random.value > SimulationBalance.GetJeepneyDegradeChance(AssignedDriver.Agreement))
             return;
 
-        float wear = UnityEngine.Random.Range(1f, 5f) * ConditionWearMultiplier * additionalWearMultiplier;
+        float fatigueRiskMultiplier = SimulationBalance.GetFatigueRiskMultiplier(AssignedDriver.Fatigue);
+
+        float wear = 
+            UnityEngine.Random.Range(1f, 5f) *
+            ConditionWearMultiplier *
+            additionalWearMultiplier *
+            fatigueRiskMultiplier;
 
         ChangeConditionBy(-wear);
-
-        if (ConditionValue <= 0f)
-        {
-            PermanentlyLose(PermanentLossReason.Mechanical);
-        }
     }
 
     public void FatigueDriver()
@@ -205,27 +208,49 @@ public class Jeepney
     public void SetConditionValue(int value)
     {
         ConditionValue = Mathf.Clamp(value, 0f, 100f);
+
+        CheckForMechanicalLoss();
     }
 
     public void ChangeConditionBy(float amount)
     {
         ConditionValue = Mathf.Clamp(ConditionValue + amount, 0f, 100f);
+
+        CheckForMechanicalLoss();
+    }
+
+    private void CheckForMechanicalLoss()
+    {
+        if (ConditionValue <= 0f && !IsPermanentlyLost)
+        {
+            PermanentlyLose(PermanentLossReason.Mechanical);
+
+            Debug.Log(
+                $"[Fleet] {Name} has been permanently lost due to mechanical failure."
+            );
+        }
     }
 
     public int SimulateDailyOperation()
     {
-        if (AssignedDriver == null)
+        if (!IsOperational())
             return 0;
 
-        float incomeMultiplier = SimulationBalance.GetIncomeMultiplier(AssignedDriver.Agreement);
+        DriverAgreement agreement = AssignedDriver.Agreement;
 
-        float driverWearMultiplier = SimulationBalance.GetDriverWearMultiplier(AssignedDriver.Agreement);
+        float agreementMultiplier = SimulationBalance.GetIncomeMultiplier(agreement);
+
+        float conditionMultiplier = SimulationBalance.GetConditionIncomeMultiplier(ConditionValue);
+
+        float fatigueMultiplier = SimulationBalance.GetFatigueIncomeMultiplier(AssignedDriver.Fatigue);
 
         CurrentEarnings = GenerateIncome();
 
-        CurrentEarnings = Mathf.RoundToInt(CurrentEarnings * incomeMultiplier);
+        float totalIncomeMultiplier = agreementMultiplier * conditionMultiplier * fatigueMultiplier;
 
-        LastDailyGrossEarnings = Mathf.Max(0, CurrentEarnings);
+        CurrentEarnings = Mathf.Max(0, Mathf.RoundToInt(CurrentEarnings * totalIncomeMultiplier));
+
+        LastDailyGrossEarnings = CurrentEarnings;
 
         LastDailyBoundaryMet = LastDailyGrossEarnings >= DailyBoundary;
 
@@ -235,11 +260,12 @@ public class Jeepney
 
         LastDailyBoundaryShortfall = Mathf.Max(0, DailyBoundary - LastDailyGrossEarnings);
 
+        // Fatigue increases after today's operation.
         FatigueDriver();
 
-        DegradeJeep(driverWearMultiplier);
+        // Wear is calculated using the driver's updated fatigue.
+        DegradeJeep(SimulationBalance.GetDriverWearMultiplier(agreement));
 
-        // int earnings = CurrentEarnings;
         LastDailyIncome = CurrentEarnings;
 
         PayOutEarnings();
@@ -249,7 +275,7 @@ public class Jeepney
 
     public bool IsOperational()
     {
-        return AssignedDriver != null && ConditionValue > 0 && !IsPermanentlyLost;
+        return IsAvailable && ConditionValue > 0f;
     }
 
     

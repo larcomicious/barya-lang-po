@@ -94,4 +94,35 @@ public static class SimulationBalance // prototype class for testing values
                 return 0.80f;
         }
     }
+
+    public static float GetConditionIncomeMultiplier(float condition)
+    {
+        if (condition > 80f)
+            return 1.00f;
+
+        if (condition > 60f)
+            return 0.95f;
+
+        if (condition > 40f)
+            return 0.90f;
+
+        if (condition > 20f)
+            return 0.80f;
+
+        return 0.65f;
+    }
+
+    public static float GetFatigueIncomeMultiplier(int fatigue)
+    {
+        if (fatigue >= 80)
+            return 0.80f;
+
+        if (fatigue >= 60)
+            return 0.90f;
+
+        if (fatigue >= 40)
+            return 0.97f;
+
+        return 1.00f;
+    }
 }

@@ -15,7 +15,7 @@ public class SimulationFleetRowUI : MonoBehaviour
 
     [SerializeField] private Slider routeProgressBar;
 
-    private bool isJeepneyAvailable = true;
+    private bool isJeepneyAvailable;
     public void Initialize(Jeepney jeepney)
     {
         Refresh(jeepney);
@@ -44,12 +44,16 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
-        if (!jeepney.IsAvailable || jeepney.IsPermanentlyLost || jeepney.AssignedDriver.HasResigned)
+        bool available = jeepney.IsAvailable;
+
+        isJeepneyAvailable = available;
+
+        if (!available)
         {
-            isJeepneyAvailable = false;
-            routeStatusText.text = jeepney.UnavailableReason.ToUpperInvariant();
+            routeStatusText.text =
+                jeepney.UnavailableReason.ToUpperInvariant();
+
             earningsText.text = "—";
-            // conditionText.text = $"CONDITION {Mathf.RoundToInt(jeepney.ConditionValue)}";
             fatigueText.text = "NO OPERATION";
 
             if (routeProgressBar != null)

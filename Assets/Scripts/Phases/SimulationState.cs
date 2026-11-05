@@ -201,13 +201,14 @@ public class SimulationState : IGameState
 
         foreach (Jeepney jeepney in session.Fleet)
         {
+            if (jeepney == null)
+                continue;
 
+            // Permanently lost vehicles no longer operate.
             if (jeepney.IsPermanentlyLost)
                 continue;
 
-            if (jeepney.AssignedDriver.HasResigned)
-                continue;
-
+            // Temporary unavailability consumes one operating day.
             if (jeepney.IsTemporarilyUnavailable)
             {
                 string reason = jeepney.TemporaryUnavailableReason;
@@ -223,21 +224,33 @@ public class SimulationState : IGameState
                 continue;
             }
 
+            // Check the remaining operational requirements.
+            if (!jeepney.IsOperational())
+            {
+                RecordChange(
+                    "FLEET",
+                    $"{jeepney.Name} could not operate because " +
+                    "its vehicle or driver was unavailable."
+                );
+
+                continue;
+            }
+
             int boundaryRemittance = jeepney.SimulateDailyOperation();
 
             session.Capital += boundaryRemittance;
             weeklyIncome += boundaryRemittance;
 
             simulationUI.AddTerminalMessage(
-                $"{jeepney.AssignedDriver.Name}: " + 
-                $"{jeepney.Name} collected ₱{jeepney.LastDailyGrossEarnings:N0}. " +
+                $"{jeepney.AssignedDriver.Name}: " +
+                $"{jeepney.Name} collected " +
+                $"₱{jeepney.LastDailyGrossEarnings:N0}. " +
                 $"Boundary: ₱{jeepney.DailyBoundary:N0}. " +
-                $"Operator received ₱{boundaryRemittance:N0}.");
+                $"Operator received ₱{boundaryRemittance:N0}."
+            );
         }
 
         simulationUI.Refresh();
-
-        // CheckForReactiveEvent();
     }
 
     private void EnterWeekCompleteState()
