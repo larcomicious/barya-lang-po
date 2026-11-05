@@ -352,12 +352,11 @@ public class SimulationState : IGameState
 
     private void ApplyChoice(GameEvent gameEvent, EventChoice choice)
     {
-        Debug.Log("choice: " + choice.ChoiceId);
         foreach (EventConsequence consequence in choice.Consequences)
         {
             if (consequence == null)
                 continue;
-            Debug.Log("applying consequence");
+            
             ApplyConsequence(gameEvent, consequence);
         }
 
@@ -500,6 +499,61 @@ public class SimulationState : IGameState
 
             simulationUI.ShowImpact(
                 "FLEET OPERATIONS SUSPENDED"
+            );
+        }
+
+        /*
+        * FLEET-WIDE DRIVER TRUST
+        */
+        if (consequence.FleetDriverTrustChange != 0)
+        {
+            int affectedDrivers = 0;
+
+            foreach (Jeepney jeepney in session.Fleet)
+            {
+                if (jeepney == null ||
+                    jeepney.AssignedDriver == null ||
+                    jeepney.AssignedDriver.HasResigned)
+                {
+                    continue;
+                }
+
+                Driver cur_driver = jeepney.AssignedDriver;
+
+                int previousTrust = cur_driver.Trust;
+
+                cur_driver.Trust = Mathf.Clamp(
+                    cur_driver.Trust + consequence.FleetDriverTrustChange,
+                    0,
+                    100
+                );
+
+                int actualChange = cur_driver.Trust - previousTrust;
+
+                if (actualChange == 0)
+                    continue;
+
+                affectedDrivers++;
+
+                RecordChange(
+                    "TRUST",
+                    $"{cur_driver.Name}: Trust " +
+                    $"{(actualChange > 0 ? "+" : "")}{actualChange}"
+                );
+            }
+
+            if (affectedDrivers > 0)
+            {
+                simulationUI.ShowImpact(
+                    consequence.FleetDriverTrustChange > 0
+                        ? $"+{consequence.FleetDriverTrustChange} FLEET TRUST"
+                        : $"{consequence.FleetDriverTrustChange} FLEET TRUST"
+                );
+            }
+
+            Debug.Log(
+                $"[Simulation] Fleet-wide trust change applied to " +
+                $"{affectedDrivers} driver(s)."
             );
         }
         

@@ -8,6 +8,8 @@ public class EventConsequence
     public int ConditionChange;
 
     public int TrustChange;
+    // Applies to all assigned, non-resigned drivers.
+    public int FleetDriverTrustChange;
 
     public int FatigueChange;
 

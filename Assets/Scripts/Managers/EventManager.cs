@@ -1192,6 +1192,24 @@ public class EventManager
 
                 value = session.FleetSuspensionDaysRemaining;
                 return true;
+            case "AverageDriverTrust":
+                if (session == null || session.Fleet == null)
+                    return false;
+
+                int totalTrust = 0;
+                int driverCount = 0;
+
+                foreach (Jeepney unit in session.Fleet)
+                {
+                    if (unit == null || unit.AssignedDriver == null || unit.AssignedDriver.HasResigned)
+                        continue;
+
+                    totalTrust += unit.AssignedDriver.Trust;
+                    driverCount++;
+                }
+
+                value = driverCount > 0 ? (float)totalTrust / driverCount : 0f;
+                return true;
 
             default:
                 return false;
@@ -1256,6 +1274,7 @@ public class EventManager
             case "Capital":
             case "CurrentWeek":
             case "FleetSuspensionDaysRemaining":
+            case "AverageDriverTrust":
                 return true;
 
             default:

@@ -480,6 +480,7 @@ public sealed class EventContentCatalog
             case "VehiclePermanentlyLost":
             case "VehicleTemporarilyUnavailable":
             case "FleetSuspensionDaysRemaining":
+            case "AverageDriverTrust":
                 return true;
 
             default:
@@ -496,6 +497,7 @@ public sealed class EventContentCatalog
             case "Capital":
             case "CurrentWeek":
             case "FleetSuspensionDaysRemaining":
+            case "AverageDriverTrust":
                 return true;
 
             default:
@@ -1264,6 +1266,7 @@ public sealed class EventContentCatalog
                     CapitalChange = consequence.CapitalChange,
                     ConditionChange = consequence.ConditionChange,
                     TrustChange = consequence.TrustChange,
+                    FleetDriverTrustChange = consequence.FleetDriverTrustChange,
                     FatigueChange = consequence.FatigueChange,
                     PermanentlyLoseVehicle = consequence.PermanentlyLoseVehicle,
                     VehicleLossReason = consequence.VehicleLossReason,
