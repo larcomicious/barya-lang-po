@@ -25,7 +25,7 @@ public class JeepneyReviewRowUI : MonoBehaviour
             ? GetAgreementDisplayName(plan.Agreement)
             : "NOT OPERATING";
 
-        maintenanceText.text = jeepney.IsAvailable
+        maintenanceText.text = plan.IsMaintenanceApplicable
             ? GetMaintenanceDisplayName(plan.MaintenanceTier)
             : "NOT APPLICABLE";
 

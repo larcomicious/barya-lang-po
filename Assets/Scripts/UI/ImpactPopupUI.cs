@@ -54,7 +54,7 @@ public class ImpactPopupUI : MonoBehaviour
             yield return PlayPopup(message);
         }
 
-        Debug.Log("[ImpactPopup] Queue finished.");
+        // Debug.Log("[ImpactPopup] Queue finished.");
 
         queueRoutine = null;
 

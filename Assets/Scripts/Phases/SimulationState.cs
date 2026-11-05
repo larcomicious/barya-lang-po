@@ -384,6 +384,8 @@ public class SimulationState : IGameState
                 100
             );
 
+            gameManager.CampaignManager.RefreshRegulatoryFailureFlag();
+
             RecordChange(
                 "REGULATORY",
                 $"Regulatory Pressure " +

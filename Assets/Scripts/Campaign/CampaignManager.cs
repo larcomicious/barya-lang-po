@@ -178,6 +178,8 @@ public class CampaignManager
 
     public void CheckFailureConditions()
     {
+        RefreshRegulatoryFailureFlag();
+
         CheckFleetAttrition();
         CheckMechanicalAttrition();
 
@@ -359,10 +361,7 @@ public class CampaignManager
                 RegulatoryFailureThreshold
             );
 
-        if (session.RegulatoryPressure >= RegulatoryFailureThreshold)
-        {
-            session.HasRegulatoryFailure = true;
-        }
+        RefreshRegulatoryFailureFlag();
 
         Debug.Log(
             $"Regulatory Pressure: " +
@@ -371,6 +370,21 @@ public class CampaignManager
         );
 
         return actualPressure;
+    }
+
+    public void RefreshRegulatoryFailureFlag()
+    {
+        if (session.RegulatoryPressure < RegulatoryFailureThreshold)
+            return;
+
+        if (!session.HasRegulatoryFailure)
+        {
+            Debug.LogWarning(
+                "[CampaignManager] Regulatory failure threshold reached."
+            );
+        }
+
+        session.HasRegulatoryFailure = true;
     }
 
     public string GetFailureMessage()

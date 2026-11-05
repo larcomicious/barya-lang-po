@@ -60,7 +60,9 @@
           "Summary": "You let the driver rest.",
           "Consequences": [
             {
-              "TrustChange": 100
+              "TrustChange": 100,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableReason": "{DriverName} requested to rest"
             }
           ],
           "FollowUpDelayDays": 1,
@@ -91,7 +93,11 @@
           "ChoiceId": "refuse_rest",
           "Text": "Keep Running",
           "Summary": "You tell the driver to continue.",
-          "Consequences": [],
+          "Consequences": [
+            {
+              "RegulatoryPressureChange" : 100
+            }
+          ],
           "FollowUpEventId": "chain_refusal_followup",
           "FollowUpDelayDays": 2
         }

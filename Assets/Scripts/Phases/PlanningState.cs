@@ -63,7 +63,11 @@ public class PlanningState: IGameState
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            JeepneyPlan jeepneyPlan = new JeepneyPlan(jeepney.Id, jeepney.AssignedDriver.Agreement, jeepney.MaintenanceTier);
+            DriverAgreement agreement = jeepney.AssignedDriver != null ? jeepney.AssignedDriver.Agreement : DriverAgreement.Balanced;
+
+            bool maintenanceApplicable = !jeepney.IsPermanentlyLost;
+
+            JeepneyPlan jeepneyPlan = new JeepneyPlan(jeepney.Id, agreement, jeepney.MaintenanceTier, maintenanceApplicable);
 
             plan.JeepneyPlans.Add(jeepneyPlan);
         }
@@ -143,9 +147,14 @@ public class PlanningState: IGameState
             if (jeepneyPlan == null)
                 continue;
 
+            // Never apply a new maintenance plan to a lost vehicle.
+            if (jeepney.IsPermanentlyLost || !jeepneyPlan.IsMaintenanceApplicable)
+                continue;
+
             jeepney.SetMaintenanceTier(jeepneyPlan.MaintenanceTier);
 
-            jeepney.AssignedDriver.Agreement = jeepneyPlan.Agreement;
+            if (jeepney.AssignedDriver != null)
+                jeepney.AssignedDriver.Agreement = jeepneyPlan.Agreement;
         }
     }
 
@@ -218,6 +227,7 @@ public class PlanningState: IGameState
     private void OnRemainIndependent()
     {
         gameManager.CooperativeManager.RemainIndependent();
+        gameManager.CampaignManager.RefreshRegulatoryFailureFlag();
 
         planningUI.Refresh();
 

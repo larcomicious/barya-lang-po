@@ -7,15 +7,27 @@ public class JeepneyPlan
     public DriverAgreement Agreement;
     public MaintenanceTier MaintenanceTier;
 
-    public JeepneyPlan(string jeepneyId, DriverAgreement agreement, MaintenanceTier maintenanceTier)
+    // Permanently lost vehicles do not incur maintenance costs.
+    public bool IsMaintenanceApplicable;
+
+    public JeepneyPlan(
+        string jeepneyId,
+        DriverAgreement agreement,
+        MaintenanceTier maintenanceTier,
+        bool isMaintenanceApplicable
+    )
     {
         JeepneyId = jeepneyId;
         Agreement = agreement;
         MaintenanceTier = maintenanceTier;
+        IsMaintenanceApplicable = isMaintenanceApplicable;
     }
 
     public int GetMaintenanceCost()
     {
+        if (!IsMaintenanceApplicable)
+            return 0;
+
         switch (MaintenanceTier)
         {
             case MaintenanceTier.Minimal:
