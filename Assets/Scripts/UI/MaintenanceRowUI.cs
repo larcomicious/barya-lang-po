@@ -53,7 +53,7 @@ public class MaintenanceRowUI : MonoBehaviour
 
     private void ChangeMaintenance(MaintenanceTier tier)
     {
-        if (jeepney == null || !jeepney.IsAvailable)
+        if (jeepney == null || !jeepney.CanReturnToService)
         {
             availabilityUI?.Bind(jeepney);
             return;

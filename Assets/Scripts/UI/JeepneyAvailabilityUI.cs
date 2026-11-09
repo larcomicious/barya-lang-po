@@ -14,17 +14,23 @@ public class JeepneyAvailabilityUI : MonoBehaviour
     {
         jeepney = target;
 
-        bool available = jeepney != null && jeepney.IsAvailable;
+        bool canOperate =
+            jeepney != null && jeepney.CanOperateToday;
+
+        bool canEdit =
+            jeepney != null && jeepney.CanReturnToService;
 
         if (statusPanel != null)
-            statusPanel.SetActive(!available);
+            statusPanel.SetActive(!canOperate);
 
         if (statusText != null)
-            statusText.text = available
+        {
+            statusText.text = canOperate
                 ? string.Empty
                 : jeepney == null
                     ? "VEHICLE UNAVAILABLE"
                     : jeepney.UnavailableReason.ToUpperInvariant();
+        }
 
         if (editControls == null)
             return;
@@ -32,12 +38,7 @@ public class JeepneyAvailabilityUI : MonoBehaviour
         foreach (Selectable control in editControls)
         {
             if (control != null)
-                control.interactable = available;
+                control.interactable = canEdit;
         }
-    }
-
-    public bool CanEdit()
-    {
-        return jeepney != null && jeepney.IsAvailable;
     }
 }

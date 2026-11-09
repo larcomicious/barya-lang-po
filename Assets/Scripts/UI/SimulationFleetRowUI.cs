@@ -44,7 +44,7 @@ public class SimulationFleetRowUI : MonoBehaviour
 
         earningsText.text = $"₱{jeepney.LastDailyIncome:N0}";
 
-        bool available = jeepney.IsAvailable;
+        bool available = jeepney.CanOperateToday;
 
         isJeepneyAvailable = available;
 

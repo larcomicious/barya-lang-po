@@ -171,7 +171,7 @@ public class EndingUI : MonoBehaviour
             if (jeepney == null)
                 continue;
 
-            if (jeepney.IsOperational())
+            if (jeepney.CanReturnToService)
             {
                 count++;
             }

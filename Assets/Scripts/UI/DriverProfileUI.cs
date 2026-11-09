@@ -112,7 +112,7 @@ public class DriverProfileUI : MonoBehaviour
 
     private void SetAgreement(DriverAgreement agreement)
     {
-        if (selectedJeepney == null || planningState == null || !selectedJeepney.IsAvailable)
+        if (selectedJeepney == null || planningState == null || !selectedJeepney.CanReturnToService)
         {
             availabilityUI?.Bind(selectedJeepney);
             return;

@@ -21,7 +21,10 @@ public class JeepneyReviewRowUI : MonoBehaviour
             ? "NO DRIVER"
             : jeepney.AssignedDriver.Name;
 
-        agreementText.text = jeepney.IsAvailable
+        bool available = jeepney.CanOperateToday;
+        bool canReturn = jeepney.CanReturnToService;
+
+        agreementText.text = canReturn
             ? GetAgreementDisplayName(plan.Agreement)
             : "NOT OPERATING";
 
@@ -29,14 +32,12 @@ public class JeepneyReviewRowUI : MonoBehaviour
             ? GetMaintenanceDisplayName(plan.MaintenanceTier)
             : "NOT APPLICABLE";
 
-        bool available = jeepney.IsAvailable;
-
         if (unavailableIndicator != null)
-            unavailableIndicator.SetActive(!available);
+            unavailableIndicator.SetActive(!canReturn);
 
         if (availabilityText != null)
         {
-            availabilityText.text = available
+            availabilityText.text = canReturn
                 ? "AVAILABLE"
                 : jeepney.UnavailableReason.ToUpperInvariant();
         }

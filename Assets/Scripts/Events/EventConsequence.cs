@@ -17,6 +17,8 @@ public class EventConsequence
     public PermanentLossReason VehicleLossReason = PermanentLossReason.Mechanical;
     public bool DriverResigns;
     public int TemporaryUnavailableDays;
+    public int TemporaryUnavailableActivationDelayDays;
+
     public string TemporaryUnavailableReason; // optional explanation
 
     // Fleet-wide operational suspension.

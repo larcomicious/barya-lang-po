@@ -201,42 +201,77 @@
     {
       "Id": "driver_drowsiness",
       "Category": "Driver",
-      "Title": "Driver Drowsiness",
-      "Description": "{DriverName} reports feeling dangerously tired while operating {JeepneyName}.",
+      "Title": "A Driver Is Becoming Drowsy",
+      "Description": "{DriverName} reports difficulty staying alert while operating {JeepneyName}. This is more than ordinary tiredness. Keeping the unit on the road could put the driver and passengers at risk.",
       "Enabled": true,
       "ContentWeight": 1.0,
       "Choices": [
         {
-          "Text": "Pull Over and Rest",
-          "Summary": "{DriverName} was allowed to rest.",
+          "ChoiceId": "pull_over_rest",
+          "Text": "Take the Jeepney Off the Road",
+          "Summary": "You took {DriverName} off the road for the remainder of today and the next operating day. {JeepneyName} will miss its boundary collections while unavailable.",
           "Consequences": [
             {
-              "CapitalChange": -700,
-              "ConditionChange": 0,
-              "TrustChange": 5,
-              "FatigueChange": -25,
-              "PermanentlyLoseVehicle": false,
-              "VehicleLossReason": 1,
-              "DriverResigns": false,
-              "RegulatoryPressureChange": 0,
-              "ModernizationReadinessChange": 0
+              "TemporaryUnavailableDays": 2,
+              "TemporaryUnavailableReason": "Driver recovery",
+              "FatigueChange": -30,
+              "TrustChange": 5
+            }
+          ],
+          "FollowUpDelayDays": 2,
+          "FollowUps": [
+            {
+              "EventId": "driver_return_from_rest",
+              "Conditions": []
             }
           ]
         },
         {
-          "Text": "Keep Running",
-          "Summary": "{JeepneyName} continued operating despite the driver's fatigue.",
+          "ChoiceId": "keep_running",
+          "Text": "Keep the Jeepney Operating",
+          "Summary": "You asked {DriverName} to continue despite reporting dangerous drowsiness.",
           "Consequences": [
             {
-              "CapitalChange": 0,
-              "ConditionChange": -5,
-              "TrustChange": -5,
-              "FatigueChange": 15,
-              "PermanentlyLoseVehicle": false,
-              "VehicleLossReason": 1,
-              "DriverResigns": false,
-              "RegulatoryPressureChange": 0,
-              "ModernizationReadinessChange": 0
+              "FatigueChange": 10,
+              "TrustChange": -8,
+              "ConditionChange": -5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "driver_attrition_resignation",
+              "Conditions": [
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 90
+                },
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 10
+                }
+              ]
+            },
+            {
+              "EventId": "driver_attrition_fatigue",
+              "Conditions": [
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 90
+                },
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "GreaterThan",
+                  "Value": 10
+                }
+              ]
+            },
+            {
+              "EventId": "driver_concern",
+              "Conditions": []
             }
           ]
         }
@@ -244,10 +279,246 @@
     },
     {"Id":"mechanical_trouble_moderate","Category":"Mechanical","Title":"Mechanical Trouble","Description":"{JeepneyName} is showing signs of serious mechanical trouble.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_emergency_repair","Text":"Pay for Emergency Repair","Summary":"{JeepneyName} received an emergency repair.","Consequences":[{"CapitalChange":-2000,"ConditionChange":50}]},{"ChoiceId":"keep_operating","Text":"Keep Operating","Summary":"{JeepneyName} continued operating.","Consequences":[{"ConditionChange":-10,"FatigueChange":5}]}]},
     {"Id":"mechanical_trouble_critical","Category":"Mechanical","Title":"Mechanical Trouble","Description":"{JeepneyName} is showing signs of serious mechanical trouble.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_emergency_repair","Text":"Pay for Emergency Repair","Summary":"{JeepneyName} received an emergency repair.","Consequences":[{"CapitalChange":-2000,"ConditionChange":50}]},{"ChoiceId":"keep_operating","Text":"Keep Operating","Summary":"{JeepneyName} suffered a severe breakdown.","Consequences":[{"ConditionChange":-20,"FatigueChange":5,"PermanentlyLoseVehicle":true}]}]},
-    {"Id":"driver_attrition_fatigue","Category":"Driver","Title":"Driver Fatigue Buildup","Description":"{DriverName} says they need a break. Fatigue is catching up.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"let_driver_rest","Text":"Let the Driver Rest","Summary":"{DriverName} was given time away from the route.","Consequences":[{"CapitalChange":-1400,"FatigueChange":-30,"TrustChange":10}]},{"ChoiceId":"insist_continue","Text":"Insist They Continue","Summary":"{DriverName} was pushed to continue despite their concerns.","Consequences":[{"TrustChange":-30,"FatigueChange":30}]}]},
-    {"Id":"driver_attrition_resignation","Category":"Driver","Title":"Driver Resignation","Description":"{DriverName} says they can no longer continue under the current working conditions.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"let_driver_rest","Text":"Let the Driver Rest","Summary":"{DriverName} was given time away from the route.","Consequences":[{"CapitalChange":-1400,"FatigueChange":-30,"TrustChange":10}]},{"ChoiceId":"insist_continue","Text":"Insist They Continue","Summary":"{DriverName} resigned after being pushed to continue.","Consequences":[{"DriverResigns":true}]}]},
-    {"Id":"driver_request_rest","Category":"Driver","Title":"Driver Requests Rest","Description":"{DriverName} says they are getting tired and asks for a short break before continuing.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"let_them_rest","Text":"Let Them Rest","Summary":"{DriverName} was allowed to rest.","Consequences":[{"CapitalChange":-400,"FatigueChange":-20,"TrustChange":5}]},{"ChoiceId":"ask_continue","Text":"Ask Them to Continue","Summary":"{DriverName} continued despite asking for rest.","Consequences":[{"FatigueChange":10,"TrustChange":-5}]}]},
-    {"Id":"driver_concern","Category":"Driver","Title":"Driver Concern","Description":"{DriverName} raises concerns about the current working conditions and asks whether things can be adjusted.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"hear_them_out","Text":"Hear Them Out","Summary":"{DriverName}'s concerns were acknowledged.","Consequences":[{"CapitalChange":-150,"TrustChange":8}]},{"ChoiceId":"dismiss_concern","Text":"Dismiss the Concern","Summary":"{DriverName}'s concerns were dismissed.","Consequences":[{"TrustChange":-8,"FatigueChange":5}]}]},
+    {
+      "Id": "driver_attrition_fatigue",
+      "Category": "Driver",
+      "Title": "A Driver Reaches Their Limit",
+      "Description": "{DriverName} says the current pace is no longer sustainable. Fatigue has reached a severe level, and they are asking to be taken off the road before it gets worse.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "approve_recovery",
+          "Text": "Give Them Two Days to Recover",
+          "Summary": "{DriverName} was given two operating days away from the route to recover.",
+          "Consequences": [
+            {
+              "TemporaryUnavailableDays": 2,
+              "TemporaryUnavailableActivationDelayDays": 1,
+              "TemporaryUnavailableReason": "Recovery after severe fatigue",
+              "FatigueChange": -50,
+              "TrustChange": 5
+            }
+          ],
+          "FollowUpDelayDays": 3,
+          "FollowUps": [
+            {
+              "EventId": "driver_return_from_rest",
+              "Conditions": []
+            }
+          ]
+        },
+        {
+          "ChoiceId": "insist_continue",
+          "Text": "Insist They Continue",
+          "Summary": "You insisted that {DriverName} continue despite severe fatigue. The driver warned that they may not be able to continue under these conditions.",
+          "Consequences": [
+            {
+              "FatigueChange": 5,
+              "TrustChange": -20
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "driver_attrition_resignation",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "driver_attrition_resignation",
+      "Category": "Driver",
+      "Title": "A Driver Is Ready to Leave",
+      "Description": "{DriverName} says they can no longer continue under the current conditions and is considering leaving the operation. You can offer one final recovery period, or accept their resignation.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "offer_final_rest",
+          "Text": "Offer One Last Recovery Period",
+          "Summary": "You offered {DriverName} one final period away from the route. Whether this will be enough to keep the working relationship intact remains uncertain.",
+          "Consequences": [
+            {
+              "TemporaryUnavailableDays": 2,
+              "TemporaryUnavailableActivationDelayDays": 1,
+              "TemporaryUnavailableReason": "Final recovery period",
+              "FatigueChange": -50,
+              "TrustChange": 10
+            }
+          ],
+          "FollowUpDelayDays": 3,
+          "FollowUps": [
+            {
+              "EventId": "driver_return_from_rest",
+              "Conditions": []
+            }
+          ]
+        },
+        {
+          "ChoiceId": "accept_resignation",
+          "Text": "Accept Their Resignation",
+          "Summary": "{DriverName} resigned. {JeepneyName} can no longer operate without its assigned driver.",
+          "Consequences": [
+            {
+              "DriverResigns": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "driver_concern",
+      "Category": "Driver",
+      "Title": "Driver Raises a Concern",
+      "Description": "{DriverName} raises concerns about the current working conditions and asks whether the pace of work and opportunities for rest can be addressed.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "hear_them_out",
+          "Text": "Hear Them Out",
+          "Summary": "You listened to {DriverName} and acknowledged that the current working conditions need attention.",
+          "Consequences": [
+            {
+              "TrustChange": 8
+            }
+          ]
+        },
+        {
+          "ChoiceId": "dismiss_concern",
+          "Text": "Dismiss the Concern",
+          "Summary": "You dismissed {DriverName}'s concerns and focused on keeping the jeepney operating.",
+          "Consequences": [
+            {
+              "TrustChange": -8,
+              "FatigueChange": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "driver_request_rest",
+      "Category": "Driver",
+      "Title": "A Driver Asks for Rest",
+      "Description": "{DriverName} has been feeling the strain of recent operating days and asks to be taken off the route for the rest of today's operations. If you grant the request, {JeepneyName} will miss today's boundary collection.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "grant_rest",
+          "Text": "Give Them the Rest of Today",
+          "Summary": "You took {DriverName} off the route for the rest of the day. {JeepneyName} did not collect today's boundary remittance.",
+          "Consequences": [
+            {
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableReason": "Driver rest",
+              "FatigueChange": -20,
+              "TrustChange": 5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "driver_return_from_rest",
+              "Conditions": []
+            }
+          ]
+        },
+        {
+          "ChoiceId": "ask_continue",
+          "Text": "Ask Them to Finish the Day",
+          "Summary": "You asked {DriverName} to continue operating for the rest of the day.",
+          "Consequences": [
+            {
+              "FatigueChange": 8,
+              "TrustChange": -5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "driver_attrition_resignation",
+              "Conditions": [
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 90
+                },
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 10
+                }
+              ]
+            },
+            {
+              "EventId": "driver_attrition_fatigue",
+              "Conditions": [
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 90
+                },
+                {
+                  "Property": "DriverTrust",
+                  "Operator": "GreaterThan",
+                  "Value": 10
+                }
+              ]
+            },
+            {
+              "EventId": "driver_drowsiness",
+              "Conditions": [
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "GreaterThanOrEqual",
+                  "Value": 80
+                },
+                {
+                  "Property": "DriverFatigue",
+                  "Operator": "LessThan",
+                  "Value": 90
+                }
+              ]
+            },
+            {
+              "EventId": "driver_concern",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "driver_return_from_rest",
+      "Category": "Driver",
+      "Title": "Back on the Road",
+      "Description": "After the agreed period away, {DriverName} has returned to {JeepneyName}. The break has eased the immediate fatigue, but the working relationship still depends on how the operation is managed.",
+      "Enabled": true,
+      "ContentWeight": 1.0,
+      "Choices": [
+        {
+          "ChoiceId": "check_in",
+          "Text": "Check In with the Driver",
+          "Summary": "You checked in with {DriverName} before returning to the usual routine.",
+          "Consequences": [
+            {
+              "TrustChange": 3
+            }
+          ]
+        },
+        {
+          "ChoiceId": "resume_routine",
+          "Text": "Return to the Usual Routine",
+          "Summary": "{DriverName} returned to the usual operating routine.",
+          "Consequences": []
+        }
+      ]
+    },
     {"Id":"engine_roughness","Category":"Mechanical","Title":"Engine Roughness","Description":"{DriverName} reports that {JeepneyName} has been making an unusual engine sound.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"have_checked","Text":"Have It Checked","Summary":"{JeepneyName} was checked before continuing.","Consequences":[{"CapitalChange":-600,"ConditionChange":15,"FatigueChange":-5}]},{"ChoiceId":"keep_running","Text":"Keep Running","Summary":"{JeepneyName} continued despite the rough engine sound.","Consequences":[{"ConditionChange":-8,"FatigueChange":5,"TrustChange":-3}]}]},
     {"Id":"brake_concern","Category":"Mechanical","Title":"Brake Concern","Description":"{DriverName} reports that the brakes on {JeepneyName} do not feel right.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_brake_repair","Text":"Pay for Brake Repair","Summary":"{JeepneyName} received brake repairs.","Consequences":[{"CapitalChange":-1000,"ConditionChange":20}]},{"ChoiceId":"continue_carefully","Text":"Continue Carefully","Summary":"{JeepneyName} continued operating with the brake issue.","Consequences":[{"ConditionChange":-5,"FatigueChange":5}]}]},
     {"Id":"regulatory_inspection","Category":"Regulatory","Title":"Route Inspection","Description":"{JeepneyName} has been selected for a regulatory inspection while operating along the route.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"cooperate","Text":"Cooperate","Summary":"{DriverName} cooperated with the inspection.","Consequences":[{"CapitalChange":-300,"FatigueChange":5,"RegulatoryPressureChange":-3}]},{"ChoiceId":"dispute_inspection","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the route inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]},
@@ -263,12 +534,124 @@
   ],
   "Schedules": [
     {"EventId":"transport_strike_call","Category":"Operational","TargetScope":"Global","MinimumWeek":2,"MaximumWeek":2,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.2,"TriggerConditions":[{"Property":"CurrentWeek","Operator":"Equal","Value":2}]},
-    {"EventId":"driver_drowsiness","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.0,"TriggerConditions":[{"Property":"DriverFatigue","Operator":"GreaterThanOrEqual","Value":60}],"WeightProperty":"DriverFatigue","WeightMinimumValue":60,"WeightMaximumValue":100,"WeightAtMinimum":0.5,"WeightAtMaximum":2.5},
+    {
+      "EventId": "driver_drowsiness",
+      "Category": "Driver",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.5,
+      "TriggerConditions": [
+        {
+          "Property": "DriverFatigue",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 80
+        },
+        {
+          "Property": "DriverFatigue",
+          "Operator": "LessThan",
+          "Value": 90
+        }
+      ],
+      "WeightProperty": "DriverFatigue",
+      "WeightMinimumValue": 80,
+      "WeightMaximumValue": 90,
+      "WeightAtMinimum": 1.0,
+      "WeightAtMaximum": 1.75
+    },
     {"EventId":"mechanical_trouble_moderate","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":2,"BaseWeight":1,"OccurrenceGroup":"mechanical_trouble","TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":20},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":40}],"WeightProperty":"VehicleCondition","WeightMinimumValue":0,"WeightMaximumValue":40,"WeightAtMinimum":2.5,"WeightAtMaximum":0.5},
     {"EventId":"mechanical_trouble_critical","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":2,"BaseWeight":1,"OccurrenceGroup":"mechanical_trouble","TriggerConditions":[{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":20}],"WeightProperty":"VehicleCondition","WeightMinimumValue":0,"WeightMaximumValue":40,"WeightAtMinimum":2.5,"WeightAtMaximum":0.5},
-    {"EventId":"driver_attrition_fatigue","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":100,"OccurrenceGroup":"driver_attrition","TriggerConditions":[{"Property":"DriverFatigue","Operator":"GreaterThanOrEqual","Value":90},{"Property":"DriverTrust","Operator":"GreaterThan","Value":10}]},
-    {"EventId":"driver_attrition_resignation","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":100,"OccurrenceGroup":"driver_attrition","TriggerConditions":[{"Property":"DriverFatigue","Operator":"GreaterThanOrEqual","Value":90},{"Property":"DriverTrust","Operator":"LessThanOrEqual","Value":10}]},
-    {"EventId":"driver_request_rest","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":1,"TriggerConditions":[{"Property":"DriverFatigue","Operator":"GreaterThanOrEqual","Value":55},{"Property":"DriverFatigue","Operator":"LessThan","Value":90}],"WeightProperty":"DriverFatigue","WeightMinimumValue":55,"WeightMaximumValue":90,"WeightAtMinimum":0.75,"WeightAtMaximum":1.75},
+    {
+      "EventId": "driver_attrition_fatigue",
+      "Category": "Driver",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 4.0,
+      "OccurrenceGroup": "driver_attrition",
+      "TriggerConditions": [
+        {
+          "Property": "DriverFatigue",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 90
+        },
+        {
+          "Property": "DriverTrust",
+          "Operator": "GreaterThan",
+          "Value": 10
+        }
+      ]
+    },
+    {
+      "EventId": "driver_attrition_resignation",
+      "Category": "Driver",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 4.0,
+      "OccurrenceGroup": "driver_attrition",
+      "TriggerConditions": [
+        {
+          "Property": "DriverFatigue",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 90
+        },
+        {
+          "Property": "DriverTrust",
+          "Operator": "LessThanOrEqual",
+          "Value": 10
+        }
+      ]
+    },
+    {
+      "EventId": "driver_request_rest",
+      "Category": "Driver",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 1,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.0,
+      "TriggerConditions": [
+        {
+          "Property": "DriverFatigue",
+          "Operator": "GreaterThanOrEqual",
+          "Value": 55
+        },
+        {
+          "Property": "DriverFatigue",
+          "Operator": "LessThan",
+          "Value": 80
+        }
+      ],
+      "WeightProperty": "DriverFatigue",
+      "WeightMinimumValue": 55,
+      "WeightMaximumValue": 80,
+      "WeightAtMinimum": 0.8,
+      "WeightAtMaximum": 1.5
+    },
     {"EventId":"driver_concern","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":0.8,"TriggerConditions":[{"Property":"DriverTrust","Operator":"LessThanOrEqual","Value":30}],"WeightProperty":"DriverTrust","WeightMinimumValue":0,"WeightMaximumValue":40,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
     {"EventId":"engine_roughness","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8,"TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":40},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":80}],"WeightProperty":"VehicleCondition","WeightMinimumValue":40,"WeightMaximumValue":55,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
     {"EventId":"brake_concern","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":2,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.6,"TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":20},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":60}],"WeightProperty":"VehicleCondition","WeightMinimumValue":20,"WeightMaximumValue":35,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},

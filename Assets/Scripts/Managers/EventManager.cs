@@ -219,6 +219,18 @@ public class EventManager
             weeklyTriggerCounts[key] = 1;
     }
 
+    private string GetOccurrenceGroupForEventId(string eventId)
+    {
+        if (string.IsNullOrWhiteSpace(eventId))
+            return null;
+
+        EventDefinition definition = eventDefinitions.Find(item => item != null && item.EventId == eventId);
+
+        return definition != null
+            ? definition.OccurrenceGroup
+            : null;
+    }
+
     private bool HasTriggeredToday(
         Jeepney jeepney,
         int currentDay)
@@ -481,7 +493,7 @@ public class EventManager
         if (session.IsFleetSuspended)
             return false;
 
-        if (!jeepney.IsOperational())
+        if (!jeepney.CanOperateToday)
             return false;
 
         if (jeepney.IsTemporarilyUnavailable)
@@ -1155,7 +1167,7 @@ public class EventManager
 
                 foreach (Jeepney jeepney in fleet)
                 {
-                    if (jeepney == null || !jeepney.IsOperational())
+                    if (jeepney == null || !jeepney.CanOperateToday)
                         continue;
 
                     targetJeepney = jeepney;
@@ -1343,9 +1355,8 @@ public class EventManager
                 target,
                 selectedFollowUp.EventId,
                 currentDay,
-                target == null
-                    ? EventTargetScope.Global
-                    : EventTargetScope.Vehicle
+                target == null ? EventTargetScope.Global : EventTargetScope.Vehicle,
+                GetOccurrenceGroupForEventId(selectedFollowUp.EventId)
             );
 
             Debug.Log(

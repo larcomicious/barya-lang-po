@@ -9,6 +9,14 @@ public enum SimulationPhase
 
 public class SimulationState : IGameState
 {
+    private class PendingVehicleUnavailability
+    {
+        public Jeepney Vehicle;
+        public int Days;
+        public int ActivationAbsoluteDay;
+        public string Reason;
+    }
+
     private GameManager gameManager;
     private GameSessionData session;
 
@@ -40,6 +48,7 @@ public class SimulationState : IGameState
     private CooperativeWeekResult cooperativeWeekResult;
 
     private readonly List<SimulationChange> weeklyChanges = new();
+    private readonly List<PendingVehicleUnavailability> pendingVehicleUnavailability = new();
 
     // event system
     private float eventTimer;
@@ -157,6 +166,8 @@ public class SimulationState : IGameState
         currentDay = 1;
         dayTimer = dayDuration;
 
+        ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay());
+
         weeklyIncome = 0;
         weeklyEventIncome = 0;
         weeklyEventExpenses = 0;
@@ -269,7 +280,7 @@ public class SimulationState : IGameState
             }
 
             // Check the remaining operational requirements.
-            if (!jeepney.IsOperational())
+            if (!jeepney.CanOperateToday)
             {
                 RecordChange(
                     "FLEET",
@@ -280,10 +291,20 @@ public class SimulationState : IGameState
                 continue;
             }
 
-            int boundaryRemittance = jeepney.SimulateDailyOperation();
+            int boundaryRemittance = jeepney.SimulateDailyOperation(out bool mechanicalLossOccurred);
 
             session.Capital += boundaryRemittance;
             weeklyIncome += boundaryRemittance;
+
+            if (mechanicalLossOccurred)
+            {
+                RecordChange(
+                    "FLEET",
+                    $"{jeepney.Name} suffered a mechanical failure and is now permanently lost."
+                );
+
+                simulationUI.ShowImpact($"{jeepney.Name} LOST");
+            }
 
             simulationUI.AddTerminalMessage(
                 $"{jeepney.AssignedDriver.Name}: " +
@@ -569,27 +590,52 @@ public class SimulationState : IGameState
         */
         if (consequence.TemporaryUnavailableDays > 0)
         {
+            int unavailableDays = consequence.TemporaryUnavailableDays;
+
+            int activationDelay = Mathf.Max(0, consequence.TemporaryUnavailableActivationDelayDays);
+
             string reason =
-                string.IsNullOrWhiteSpace(
-                    consequence.TemporaryUnavailableReason)
-                ? "Temporarily unavailable"
-                : consequence.TemporaryUnavailableReason.Trim();
+                string.IsNullOrWhiteSpace(consequence.TemporaryUnavailableReason)
+                    ? "Temporarily unavailable"
+                    : consequence.TemporaryUnavailableReason.Trim();
 
-            target.SetTemporaryUnavailability(
-                consequence.TemporaryUnavailableDays,
-                reason
-            );
+            if (activationDelay == 0)
+            {
+                // Immediate unavailability.
+                target.SetTemporaryUnavailability(unavailableDays, reason);
 
-            RecordChange(
-                "FLEET",
-                $"{target.Name} will be unavailable for " +
-                $"{consequence.TemporaryUnavailableDays} operating day(s). " +
-                reason
-            );
+                RecordChange(
+                    "FLEET",
+                    $"{target.Name} is immediately unavailable for " +
+                    $"{unavailableDays} operating day(s). {reason}"
+                );
 
-            simulationUI.ShowImpact(
-                $"{target.Name} OFFLINE"
-            );
+                simulationUI.ShowImpact($"{target.Name} OFFLINE");
+            }
+            else
+            {
+                // Deferred unavailability.
+                int activationAbsoluteDay = GetAbsoluteOperatingDay() + activationDelay;
+
+                pendingVehicleUnavailability.Add(
+                    new PendingVehicleUnavailability
+                    {
+                        Vehicle = target,
+                        Days = unavailableDays,
+                        ActivationAbsoluteDay = activationAbsoluteDay,
+                        Reason = reason
+                    }
+                );
+
+                RecordChange(
+                    "FLEET",
+                    $"{target.Name} will become unavailable in " +
+                    $"{activationDelay} operating day(s), for " +
+                    $"{unavailableDays} operating day(s). {reason}"
+                );
+
+                simulationUI.ShowImpact($"{target.Name} OFFLINE SOON");
+            }
         }
 
         Driver driver = target.AssignedDriver;
@@ -640,9 +686,7 @@ public class SimulationState : IGameState
         */
         if (consequence.ConditionChange != 0)
         {
-            target.ChangeConditionBy(
-                consequence.ConditionChange
-            );
+            bool mechanicalLossOccurred = target.ChangeConditionBy(consequence.ConditionChange);
 
             RecordChange(
                 "CONDITION",
@@ -656,6 +700,17 @@ public class SimulationState : IGameState
                     ? $"+{consequence.ConditionChange} CONDITION"
                     : $"{consequence.ConditionChange} CONDITION"
             );
+
+            if (mechanicalLossOccurred)
+            {
+                RecordChange(
+                    "FLEET",
+                    $"{target.Name} suffered a mechanical failure and is now permanently lost."
+                );
+
+                simulationUI.ShowImpact($"{target.Name} LOST");
+            }
+                
         }
 
         /*
@@ -720,11 +775,15 @@ public class SimulationState : IGameState
     {
         if (currentDay >= numberOfDays)
         {
+            ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay() + 1);
+
             EnterWeekCompleteState();
             return;
         }
 
         currentDay++;
+
+        ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay());
 
         eventsScheduledToday = 0;
 
@@ -735,6 +794,35 @@ public class SimulationState : IGameState
         simulationUI.AddTerminalMessage($"DAY {currentDay}: Dispatch beginning.");
 
         simulationUI.Refresh();
+    }
+
+    private void ActivatePendingVehicleUnavailability(int absoluteDayToPrepare)
+    {
+        for (int i = pendingVehicleUnavailability.Count - 1; i >= 0; i--)
+        {
+            PendingVehicleUnavailability pending = pendingVehicleUnavailability[i];
+
+            if (pending.ActivationAbsoluteDay > absoluteDayToPrepare)
+                continue;
+
+            if (pending.Vehicle != null && !pending.Vehicle.IsPermanentlyLost)
+            {
+                pending.Vehicle.SetTemporaryUnavailability(pending.Days, pending.Reason);
+
+                RecordChange(
+                    "FLEET",
+                    $"{pending.Vehicle.Name} is now unavailable for " +
+                    $"{pending.Days} operating day(s). {pending.Reason}"
+                );
+
+                Debug.Log(
+                    $"[Simulation] Activated delayed unavailability for " +
+                    $"{pending.Vehicle.Name}. Duration: {pending.Days} day(s)."
+                );
+            }
+
+            pendingVehicleUnavailability.RemoveAt(i);
+        }
     }
 
     private WeeklyReport GenerateWeeklyReport()
@@ -1011,6 +1099,7 @@ public class SimulationState : IGameState
         weeklyReport = null;
         cooperativeWeekResult = null;
         weeklyChanges.Clear();
+        pendingVehicleUnavailability.Clear();
 
         // Reset event scheduling.
         eventTimer = 0f;
@@ -1023,6 +1112,15 @@ public class SimulationState : IGameState
         simulationSpeedIndex = 0;
 
         Debug.Log("[SimulationState] Campaign data reset.");
+    }
+
+    private int GetAbsoluteOperatingDay()
+    {
+        int daysPerWeek = Mathf.Max(1, numberOfDays);
+        int week = Mathf.Max(1, session.CurrentWeek);
+        int day = Mathf.Max(1, currentDay);
+
+        return ((week - 1) * daysPerWeek) + day;
     }
 
     public void CycleSimulationSpeed()

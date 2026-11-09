@@ -1118,6 +1118,7 @@ public sealed class EventContentCatalog
                     VehicleLossReason = consequence.VehicleLossReason,
                     DriverResigns = consequence.DriverResigns,
                     TemporaryUnavailableDays = consequence.TemporaryUnavailableDays,
+                    TemporaryUnavailableActivationDelayDays = consequence.TemporaryUnavailableActivationDelayDays,
                     TemporaryUnavailableReason = consequence.TemporaryUnavailableReason,
                     FleetSuspensionDays = consequence.FleetSuspensionDays,
                     FleetSuspensionReason = consequence.FleetSuspensionReason,

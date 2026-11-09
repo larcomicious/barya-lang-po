@@ -169,25 +169,20 @@ public class Jeepney
         return Earnings;
     }
 
-    public void DegradeJeep(float additionalWearMultiplier = 1f)
+    public bool DegradeJeep(float additionalWearMultiplier = 1f)
     {
         if (AssignedDriver == null || IsPermanentlyLost)
-            return;
+            return false;
 
         if (UnityEngine.Random.value > SimulationBalance.GetJeepneyDegradeChance(AssignedDriver.Agreement))
-            return;
+            return false;
 
         float fatigueRiskMultiplier = SimulationBalance.GetFatigueRiskMultiplier(AssignedDriver.Fatigue);
 
-        float wear = 
-            UnityEngine.Random.Range(1f, 5f) *
-            ConditionWearMultiplier *
-            additionalWearMultiplier *
-            fatigueRiskMultiplier;
+        float wear = UnityEngine.Random.Range(1f, 5f) * ConditionWearMultiplier * additionalWearMultiplier * fatigueRiskMultiplier;
 
-        ChangeConditionBy(-wear);
+        return ChangeConditionBy(-wear);
     }
-
     public void FatigueDriver()
     {
         if (AssignedDriver == null)
@@ -205,35 +200,38 @@ public class Jeepney
     }
 
     // for events
-    public void SetConditionValue(int value)
+    public bool SetConditionValue(int value)
     {
         ConditionValue = Mathf.Clamp(value, 0f, 100f);
 
-        CheckForMechanicalLoss();
+        return CheckForMechanicalLoss();
     }
 
-    public void ChangeConditionBy(float amount)
+    public bool ChangeConditionBy(float amount)
     {
         ConditionValue = Mathf.Clamp(ConditionValue + amount, 0f, 100f);
 
-        CheckForMechanicalLoss();
+        return CheckForMechanicalLoss();
     }
 
-    private void CheckForMechanicalLoss()
+    private bool CheckForMechanicalLoss()
     {
         if (ConditionValue <= 0f && !IsPermanentlyLost)
         {
             PermanentlyLose(PermanentLossReason.Mechanical);
 
-            Debug.Log(
-                $"[Fleet] {Name} has been permanently lost due to mechanical failure."
-            );
-        }
-    }
+            Debug.Log($"[Fleet] {Name} has been permanently lost due to mechanical failure.");
 
-    public int SimulateDailyOperation()
+            return true;
+        }
+
+        return false;
+    }
+    public int SimulateDailyOperation(out bool mechanicalLossOccurred)
     {
-        if (!IsOperational())
+        mechanicalLossOccurred = false;
+
+        if (!CanOperateToday)
             return 0;
 
         DriverAgreement agreement = AssignedDriver.Agreement;
@@ -264,7 +262,7 @@ public class Jeepney
         FatigueDriver();
 
         // Wear is calculated using the driver's updated fatigue.
-        DegradeJeep(SimulationBalance.GetDriverWearMultiplier(agreement));
+        mechanicalLossOccurred = DegradeJeep(SimulationBalance.GetDriverWearMultiplier(agreement));
 
         LastDailyIncome = CurrentEarnings;
 
@@ -273,9 +271,43 @@ public class Jeepney
         return LastDailyBoundaryRemittance;
     }
 
-    public bool IsOperational()
+    public bool CanOperateToday
     {
-        return IsAvailable && ConditionValue > 0f;
+        get
+        {
+            if (IsPermanentlyLost || ConditionValue <= 0f)
+                return false;
+
+            if (AssignedDriver == null)
+                return false;
+
+            if (AssignedDriver.HasResigned ||
+                !AssignedDriver.IsAvailable)
+                return false;
+
+            if (IsTemporarilyUnavailable)
+                return false;
+
+            return true;
+        }
+    }
+
+
+    public bool CanReturnToService
+    {
+        get
+        {
+            // The vehicle itself must not be permanently lost.
+            if (IsPermanentlyLost || ConditionValue <= 0f)
+                return false;
+
+            // A valid driver must still be assigned.
+            if (AssignedDriver == null || AssignedDriver.HasResigned)
+                return false;
+
+            // Temporary unavailability is deliberately ignored.
+            return true;
+        }
     }
 
     
@@ -314,28 +346,8 @@ public class Jeepney
             temporaryUnavailableReason = string.Empty;
     }
 
-    public bool IsAvailable
-    {
-        get
-        {
-            if (IsPermanentlyLost)
-                return false;
 
-            if (AssignedDriver == null)
-                return false;
 
-            if (!AssignedDriver.IsAvailable)
-                return false;
-
-            if (AssignedDriver.HasResigned)
-                return false;
-
-            if (IsTemporarilyUnavailable)
-                return false;
-
-            return true;
-        }
-    }
 
     public string UnavailableReason
     {

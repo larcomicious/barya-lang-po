@@ -19,7 +19,7 @@ public class SettlementFleetRowUI : MonoBehaviour
 
         jeepneyNameText.text = jeepney.Name;
 
-        bool available = jeepney.IsAvailable;
+        bool available = jeepney.CanOperateToday;
 
         if (unavailableIndicator != null)
             unavailableIndicator.SetActive(!available);

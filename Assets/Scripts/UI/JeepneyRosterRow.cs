@@ -56,7 +56,7 @@ public class JeepneyRosterRow : MonoBehaviour
     {
         if (selectedIndicator != null)
         {
-            selectedIndicator.GetComponent<Image>().color = jeepney.IsAvailable ? Color.green : Color.red;
+            selectedIndicator.GetComponent<Image>().color = jeepney.CanOperateToday ? Color.green : Color.red;
             selectedIndicator.SetActive(selected);
         }
 

@@ -195,16 +195,15 @@ public class CampaignManager
 
         foreach (Jeepney jeepney in session.Fleet)
         {
+            if (jeepney == null)
+                continue;
+
             if (jeepney.IsPermanentlyLost)
-            {
                 lostUnits++;
-            }
         }
 
         if (lostUnits >= 2)
-        {
             session.HasFleetAttritionFailure = true;
-        }
     }
 
     private void CheckMechanicalAttrition()
@@ -502,9 +501,9 @@ public class CampaignManager
             return false;
         }
 
-        if (GetOperationalFleetCount() <= 0)
+        if (GetViableFleetCount() <= 0)
         {
-            Debug.Log("Campaign cannot continue: no operational vehicles.");
+            Debug.Log("Campaign cannot continue: no viable fleet units can return to service.");
 
             return false;
         }
@@ -518,7 +517,8 @@ public class CampaignManager
 
         return true;
     }
-    private int GetOperationalFleetCount()
+
+    private int GetViableFleetCount()
     {
         int count = 0;
 
@@ -527,7 +527,7 @@ public class CampaignManager
             if (jeepney == null)
                 continue;
 
-            if (jeepney.IsOperational())
+            if (jeepney.CanReturnToService)
                 count++;
         }
 
@@ -541,11 +541,12 @@ public class CampaignManager
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            if (!jeepney.IsOperational())
+            if (jeepney == null || !jeepney.CanReturnToService)
                 continue;
 
             viableUnits++;
-            requiredMaintenance += 500; // minimum maintenance cost
+
+            requiredMaintenance += 500;
         }
 
         if (viableUnits <= 0)
