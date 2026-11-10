@@ -7,7 +7,6 @@
       "Title": "A Call for Collective Action",
       "Description": "News of a planned transport stoppage is spreading among local drivers and operators. Your drivers have begun discussing whether the fleet should participate. They are waiting to hear your position.",
       "Enabled": true,
-      "ContentWeight": 1.0,
       "Choices": [
         {
           "ChoiceId": "support_stoppage",
@@ -109,7 +108,7 @@
       "Title": "The Stoppage Continues",
       "Description": "The transport stoppage continues, and your fleet remains off the road. The decision to support the drivers has already cost the operation another day of collections.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "maintain_support",
@@ -148,7 +147,7 @@
       "Title": "Drivers Remain Understanding",
       "Description": "Your drivers have acknowledged your decision. Although the stoppage has caused uncertainty, the fleet's working relationship remains relatively cooperative.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "acknowledge_understanding",
@@ -174,7 +173,7 @@
       "Title": "Drivers Raise Concerns",
       "Description": "Some of your drivers remain dissatisfied with how the stoppage was handled. They want to know whether their concerns will be taken seriously in future decisions.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "hear_concerns",
@@ -204,7 +203,7 @@
       "Title": "A Driver Is Becoming Drowsy",
       "Description": "{DriverName} reports difficulty staying alert while operating {JeepneyName}. This is more than ordinary tiredness. Keeping the unit on the road could put the driver and passengers at risk.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "pull_over_rest",
@@ -277,15 +276,119 @@
         }
       ]
     },
-    {"Id":"mechanical_trouble_moderate","Category":"Mechanical","Title":"Mechanical Trouble","Description":"{JeepneyName} is showing signs of serious mechanical trouble.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_emergency_repair","Text":"Pay for Emergency Repair","Summary":"{JeepneyName} received an emergency repair.","Consequences":[{"CapitalChange":-2000,"ConditionChange":50}]},{"ChoiceId":"keep_operating","Text":"Keep Operating","Summary":"{JeepneyName} continued operating.","Consequences":[{"ConditionChange":-10,"FatigueChange":5}]}]},
-    {"Id":"mechanical_trouble_critical","Category":"Mechanical","Title":"Mechanical Trouble","Description":"{JeepneyName} is showing signs of serious mechanical trouble.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_emergency_repair","Text":"Pay for Emergency Repair","Summary":"{JeepneyName} received an emergency repair.","Consequences":[{"CapitalChange":-2000,"ConditionChange":50}]},{"ChoiceId":"keep_operating","Text":"Keep Operating","Summary":"{JeepneyName} suffered a severe breakdown.","Consequences":[{"ConditionChange":-20,"FatigueChange":5,"PermanentlyLoseVehicle":true}]}]},
+    {
+      "Id": "mechanical_trouble_moderate",
+      "Category": "Mechanical",
+      "Title": "Mechanical Trouble",
+      "Description": "{JeepneyName} has developed a serious mechanical problem. The vehicle can still be operated, but continuing without repairs may cause further damage.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "pay_emergency_repair",
+          "Text": "Pay for Emergency Repairs",
+          "Summary": "You authorized emergency repairs for {JeepneyName}. The vehicle was taken off the road while the work was carried out.",
+          "Consequences": [
+            {
+              "CapitalChange": -2000,
+              "ConditionChange": 50,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Emergency mechanical repair"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "keep_operating",
+          "Text": "Keep Operating",
+          "Summary": "You allowed {JeepneyName} to continue operating despite the mechanical problem.",
+          "Consequences": [
+            {
+              "ConditionChange": -10,
+              "FatigueChange": 5,
+              "TrustChange": -3
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_critical",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 20
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_issue_unresolved",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "mechanical_trouble_critical",
+      "Category": "Mechanical",
+      "Title": "Critical Mechanical Failure",
+      "Description": "{JeepneyName} is in critical condition. The mechanic warns that the vehicle is at serious risk of breaking down completely if it continues operating.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "pay_emergency_repair",
+          "Text": "Authorize Emergency Repairs",
+          "Summary": "You authorized emergency repairs for {JeepneyName}. The vehicle was taken off the road.",
+          "Consequences": [
+            {
+              "CapitalChange": -2000,
+              "ConditionChange": 50,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Critical mechanical repair"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "keep_operating",
+          "Text": "Keep Operating",
+          "Summary": "You allowed {JeepneyName} to continue despite the critical mechanical condition. The vehicle suffered a complete mechanical failure and was permanently lost.",
+          "Consequences": [
+            {
+              "FatigueChange": 5,
+              "PermanentlyLoseVehicle": true,
+              "VehicleLossReason": 1
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
     {
       "Id": "driver_attrition_fatigue",
       "Category": "Driver",
       "Title": "A Driver Reaches Their Limit",
       "Description": "{DriverName} says the current pace is no longer sustainable. Fatigue has reached a severe level, and they are asking to be taken off the road before it gets worse.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "approve_recovery",
@@ -334,7 +437,7 @@
       "Title": "A Driver Is Ready to Leave",
       "Description": "{DriverName} says they can no longer continue under the current conditions and is considering leaving the operation. You can offer one final recovery period, or accept their resignation.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "offer_final_rest",
@@ -375,7 +478,7 @@
       "Title": "Driver Raises a Concern",
       "Description": "{DriverName} raises concerns about the current working conditions and asks whether the pace of work and opportunities for rest can be addressed.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "hear_them_out",
@@ -406,7 +509,7 @@
       "Title": "A Driver Asks for Rest",
       "Description": "{DriverName} has been feeling the strain of recent operating days and asks to be taken off the route for the rest of today's operations. If you grant the request, {JeepneyName} will miss today's boundary collection.",
       "Enabled": true,
-      "ContentWeight": 1.0,
+      
       "Choices": [
         {
           "ChoiceId": "grant_rest",
@@ -499,7 +602,6 @@
       "Title": "Back on the Road",
       "Description": "After the agreed period away, {DriverName} has returned to {JeepneyName}. The break has eased the immediate fatigue, but the working relationship still depends on how the operation is managed.",
       "Enabled": true,
-      "ContentWeight": 1.0,
       "Choices": [
         {
           "ChoiceId": "check_in",
@@ -519,18 +621,370 @@
         }
       ]
     },
-    {"Id":"engine_roughness","Category":"Mechanical","Title":"Engine Roughness","Description":"{DriverName} reports that {JeepneyName} has been making an unusual engine sound.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"have_checked","Text":"Have It Checked","Summary":"{JeepneyName} was checked before continuing.","Consequences":[{"CapitalChange":-600,"ConditionChange":15,"FatigueChange":-5}]},{"ChoiceId":"keep_running","Text":"Keep Running","Summary":"{JeepneyName} continued despite the rough engine sound.","Consequences":[{"ConditionChange":-8,"FatigueChange":5,"TrustChange":-3}]}]},
-    {"Id":"brake_concern","Category":"Mechanical","Title":"Brake Concern","Description":"{DriverName} reports that the brakes on {JeepneyName} do not feel right.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"pay_brake_repair","Text":"Pay for Brake Repair","Summary":"{JeepneyName} received brake repairs.","Consequences":[{"CapitalChange":-1000,"ConditionChange":20}]},{"ChoiceId":"continue_carefully","Text":"Continue Carefully","Summary":"{JeepneyName} continued operating with the brake issue.","Consequences":[{"ConditionChange":-5,"FatigueChange":5}]}]},
-    {"Id":"regulatory_inspection","Category":"Regulatory","Title":"Route Inspection","Description":"{JeepneyName} has been selected for a regulatory inspection while operating along the route.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"cooperate","Text":"Cooperate","Summary":"{DriverName} cooperated with the inspection.","Consequences":[{"CapitalChange":-300,"FatigueChange":5,"RegulatoryPressureChange":-3}]},{"ChoiceId":"dispute_inspection","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the route inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]},
-    {"Id":"enforcement_warning","Category":"Regulatory","Title":"Enforcement Warning","Description":"A formal warning has been issued regarding the operation's continuing regulatory exposure.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"address_warning","Text":"Address the Warning","Summary":"The operation addressed the regulatory warning.","Consequences":[{"CapitalChange":-400,"RegulatoryPressureChange":-8,"ModernizationReadinessChange":5}]},{"ChoiceId":"delay_action","Text":"Delay Action","Summary":"The regulatory warning was delayed.","Consequences":[{"CapitalChange":-100,"RegulatoryPressureChange":8}]}]},
-    {"Id":"passenger_complaint","Category":"Operational","Title":"Passenger Complaint","Description":"A passenger has raised a complaint regarding an incident involving {JeepneyName}.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"address_complaint","Text":"Address the Complaint","Summary":"{DriverName} was instructed to address the complaint.","Consequences":[{"CapitalChange":-150,"TrustChange":5,"RegulatoryPressureChange":-1}]},{"ChoiceId":"dismiss_it","Text":"Dismiss It","Summary":"The passenger complaint was dismissed.","Consequences":[{"TrustChange":-5,"RegulatoryPressureChange":2}]}]},
-    {"Id":"traffic_disruption","Category":"Operational","Title":"Traffic Disruption","Description":"{DriverName} reports severe traffic along the route. The delay may affect today's collections.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"wait_it_out","Text":"Wait It Out","Summary":"{JeepneyName} stayed on the current route despite the delay.","Consequences":[{"CapitalChange":-50,"FatigueChange":5}]},{"ChoiceId":"reroute","Text":"Reroute","Summary":"{JeepneyName} was rerouted around the disruption.","Consequences":[{"CapitalChange":-100,"FatigueChange":2,"ConditionChange":-2}]}]},
-    {"Id":"cooperative_meeting","Category":"Cooperative","Title":"Cooperative Meeting","Description":"The cooperative is holding a meeting regarding modernization plans and upcoming obligations.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"attend","Text":"Attend","Summary":"The operator attended the cooperative meeting.","Consequences":[{"CapitalChange":-150,"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_meeting","Text":"Skip the Meeting","Summary":"The operator skipped the cooperative meeting.","Consequences":[{"RegulatoryPressureChange":2}]}]},
-    {"Id":"cooperative_dispatch_update","Category":"Cooperative","Title":"Cooperative Dispatch Update","Description":"The cooperative has issued a change to the current dispatch arrangement.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"follow_arrangement","Text":"Follow the New Arrangement","Summary":"{DriverName} followed the cooperative's dispatch update.","Consequences":[{"CapitalChange":-100,"FatigueChange":-5,"TrustChange":2,"ModernizationReadinessChange":3}]},{"ChoiceId":"keep_current","Text":"Keep the Current Arrangement","Summary":"{DriverName} continued under the existing arrangement.","Consequences":[{"FatigueChange":5,"RegulatoryPressureChange":2}]}]},
-    {"Id":"modernization_notice","Category":"Milestone","Title":"Modernization Notice","Description":"A formal notice has arrived regarding the continuing modernization process. The operator is reminded that future operation will increasingly depend on compliance with the changing transport system.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"acknowledge_notice","Text":"Acknowledge the Notice","Summary":"The operator acknowledged the modernization notice.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":2}]},{"ChoiceId":"set_aside","Text":"Set It Aside for Now","Summary":"The modernization notice was deferred for now.","Consequences":[{"RegulatoryPressureChange":5}]}]},
-    {"Id":"consolidation_followup_cooperative","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The cooperative has provided follow-up information regarding its modernization pathway and upcoming obligations.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"attend_orientation","Text":"Attend the Orientation","Summary":"The operator attended the cooperative orientation.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_orientation","Text":"Skip the Orientation","Summary":"The operator skipped the cooperative orientation.","Consequences":[{"RegulatoryPressureChange":2}]}]},
-    {"Id":"consolidation_followup_independent","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The operator receives additional information about the consolidation pathway and the consequences of delaying a decision.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"review_information","Text":"Review the Information","Summary":"The operator reviewed the consolidation information.","Consequences":[{"ModernizationReadinessChange":5}]},{"ChoiceId":"defer_transition","Text":"Defer the Transition","Summary":"The operator deferred action despite receiving the consolidation information.","Consequences":[{"RegulatoryPressureChange":5}]}]},
-    {"Id":"ltfrb_checkpoint","Category":"Regulatory","Title":"LTFRB Checkpoint","Description":"An LTFRB checkpoint is being conducted along the route. {JeepneyName}, operated by {DriverName}, has been flagged for inspection.","Enabled":true,"ContentWeight":1.0,"Choices":[{"ChoiceId":"present_vehicle","Text":"Present the Vehicle","Summary":"{JeepneyName} was presented for inspection.","Consequences":[{"CapitalChange":-500,"FatigueChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"dispute_checkpoint","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the checkpoint inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]}
+    {
+      "Id": "engine_roughness",
+      "Category": "Mechanical",
+      "Title": "Engine Roughness",
+      "Description": "{DriverName} reports that {JeepneyName} has developed an uneven engine sound. The unit is still running, but the driver is concerned that the problem may worsen if it is ignored.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "inspect_engine",
+          "Text": "Take It to a Mechanic",
+          "Summary": "You arranged an engine inspection. {JeepneyName} was taken off the road for the rest of the operating day.",
+          "Consequences": [
+            {
+              "CapitalChange": -300,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Engine inspection"
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_inspection_major",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 60
+                }
+              ]
+            },
+            {
+              "EventId": "engine_inspection_minor",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "GreaterThan",
+                  "Value": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ChoiceId": "keep_running",
+          "Text": "Keep the Jeepney Operating",
+          "Summary": "You allowed {JeepneyName} to continue operating despite the engine noise.",
+          "Consequences": [
+            {
+              "ConditionChange": -8,
+              "FatigueChange": 5,
+              "TrustChange": -3
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_critical",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 20
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_moderate",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "GreaterThan",
+                  "Value": 20
+                },
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 40
+                }
+              ]
+            },
+            {
+              "EventId": "engine_mechanical_followup",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "engine_inspection_minor",
+      "Category": "Mechanical",
+      "Title": "A Minor Engine Issue",
+      "Description": "The mechanic found a worn engine component on {JeepneyName}. The issue is manageable for now, but replacing the component would reduce the risk of further deterioration.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "replace_component",
+          "Text": "Replace the Worn Component",
+          "Summary": "The mechanic replaced the worn component. {JeepneyName} underwent another day of repair work.",
+          "Consequences": [
+            {
+              "CapitalChange": -600,
+              "ConditionChange": 12,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Minor engine repair"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "monitor_component",
+          "Text": "Monitor the Engine for Now",
+          "Summary": "You chose to monitor the engine instead of authorizing additional repairs.",
+          "Consequences": [],
+          "FollowUpDelayDays": 2,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_critical",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 20
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_moderate",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "GreaterThan",
+                  "Value": 20
+                },
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 40
+                }
+              ]
+            },
+            {
+              "EventId": "engine_mechanical_followup",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "engine_inspection_major",
+      "Category": "Mechanical",
+      "Title": "Significant Engine Wear",
+      "Description": "The inspection found more substantial wear inside {JeepneyName}'s engine. The mechanic recommends carrying out repairs before the problem develops into a serious breakdown.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "authorize_major_repair",
+          "Text": "Authorize the Repairs",
+          "Summary": "You approved the necessary engine repairs. {JeepneyName} was taken off the road for the repair work.",
+          "Consequences": [
+            {
+              "CapitalChange": -1200,
+              "ConditionChange": 25,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Major engine repair"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "defer_major_repair",
+          "Text": "Defer the Repairs",
+          "Summary": "You postponed the recommended engine repairs and allowed {JeepneyName} to return to operation.",
+          "Consequences": [],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_critical",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 20
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_moderate",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "GreaterThan",
+                  "Value": 20
+                },
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 40
+                }
+              ]
+            },
+            {
+              "EventId": "engine_mechanical_followup",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "engine_mechanical_followup",
+      "Category": "Mechanical",
+      "Title": "The Engine Problem Persists",
+      "Description": "{DriverName} reports that the unusual engine sound has not gone away. The initial warning was not addressed, and the vehicle's condition remains a concern.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "arrange_repair",
+          "Text": "Arrange Repairs Now",
+          "Summary": "You approved further engine repairs and took {JeepneyName} off the road.",
+          "Consequences": [
+            {
+              "CapitalChange": -1000,
+              "ConditionChange": 20,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Engine repair"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "continue_operating",
+          "Text": "Continue Operating",
+          "Summary": "You chose to keep {JeepneyName} operating despite the unresolved mechanical problem.",
+          "Consequences": [
+            {
+              "ConditionChange": -8,
+              "FatigueChange": 5,
+              "TrustChange": -5
+            }
+          ],
+          "FollowUpDelayDays": 1,
+          "FollowUps": [
+            {
+              "EventId": "engine_breakdown_aftermath",
+              "Conditions": [
+                {
+                  "Property": "VehiclePermanentlyLost",
+                  "Operator": "Equal",
+                  "Value": 1
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_critical",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 20
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_trouble_moderate",
+              "Conditions": [
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "GreaterThan",
+                  "Value": 20
+                },
+                {
+                  "Property": "VehicleCondition",
+                  "Operator": "LessThanOrEqual",
+                  "Value": 40
+                }
+              ]
+            },
+            {
+              "EventId": "mechanical_issue_unresolved",
+              "Conditions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "mechanical_issue_unresolved",
+      "Category": "Mechanical",
+      "Title": "Mechanical Issue Remains",
+      "Description": "{JeepneyName} remains in service, but the mechanical concern has not been resolved. The immediate warning has not developed into a serious breakdown, although further deterioration may still make repairs unavoidable.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "continue_monitoring",
+          "Text": "Continue Monitoring the Vehicle",
+          "Summary": "You acknowledged the unresolved mechanical issue and continued monitoring {JeepneyName}.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "engine_breakdown_aftermath",
+      "Category": "Mechanical",
+      "Title": "The Engine Could Not Be Saved",
+      "Description": "{JeepneyName} suffered a mechanical failure and has been permanently removed from operation. The earlier warning was not enough to prevent the loss of the unit.",
+      "Enabled": true,
+      
+      "Choices": [
+        {
+          "ChoiceId": "acknowledge_loss",
+          "Text": "Acknowledge the Loss",
+          "Summary": "You acknowledged the permanent loss of {JeepneyName}.",
+          "Consequences": []
+        }
+      ]
+    },
+    {"Id":"regulatory_inspection","Category":"Regulatory","Title":"Route Inspection","Description":"{JeepneyName} has been selected for a regulatory inspection while operating along the route.","Enabled":true,"Choices":[{"ChoiceId":"cooperate","Text":"Cooperate","Summary":"{DriverName} cooperated with the inspection.","Consequences":[{"CapitalChange":-300,"FatigueChange":5,"RegulatoryPressureChange":-3}]},{"ChoiceId":"dispute_inspection","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the route inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]},
+    {"Id":"enforcement_warning","Category":"Regulatory","Title":"Enforcement Warning","Description":"A formal warning has been issued regarding the operation's continuing regulatory exposure.","Enabled":true,"Choices":[{"ChoiceId":"address_warning","Text":"Address the Warning","Summary":"The operation addressed the regulatory warning.","Consequences":[{"CapitalChange":-400,"RegulatoryPressureChange":-8,"ModernizationReadinessChange":5}]},{"ChoiceId":"delay_action","Text":"Delay Action","Summary":"The regulatory warning was delayed.","Consequences":[{"CapitalChange":-100,"RegulatoryPressureChange":8}]}]},
+    {"Id":"passenger_complaint","Category":"Operational","Title":"Passenger Complaint","Description":"A passenger has raised a complaint regarding an incident involving {JeepneyName}.","Enabled":true,"Choices":[{"ChoiceId":"address_complaint","Text":"Address the Complaint","Summary":"{DriverName} was instructed to address the complaint.","Consequences":[{"CapitalChange":-150,"TrustChange":5,"RegulatoryPressureChange":-1}]},{"ChoiceId":"dismiss_it","Text":"Dismiss It","Summary":"The passenger complaint was dismissed.","Consequences":[{"TrustChange":-5,"RegulatoryPressureChange":2}]}]},
+    {"Id":"traffic_disruption","Category":"Operational","Title":"Traffic Disruption","Description":"{DriverName} reports severe traffic along the route. The delay may affect today's collections.","Enabled":true,"Choices":[{"ChoiceId":"wait_it_out","Text":"Wait It Out","Summary":"{JeepneyName} stayed on the current route despite the delay.","Consequences":[{"CapitalChange":-50,"FatigueChange":5}]},{"ChoiceId":"reroute","Text":"Reroute","Summary":"{JeepneyName} was rerouted around the disruption.","Consequences":[{"CapitalChange":-100,"FatigueChange":2,"ConditionChange":-2}]}]},
+    {"Id":"cooperative_meeting","Category":"Cooperative","Title":"Cooperative Meeting","Description":"The cooperative is holding a meeting regarding modernization plans and upcoming obligations.","Enabled":true,"Choices":[{"ChoiceId":"attend","Text":"Attend","Summary":"The operator attended the cooperative meeting.","Consequences":[{"CapitalChange":-150,"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_meeting","Text":"Skip the Meeting","Summary":"The operator skipped the cooperative meeting.","Consequences":[{"RegulatoryPressureChange":2}]}]},
+    {"Id":"cooperative_dispatch_update","Category":"Cooperative","Title":"Cooperative Dispatch Update","Description":"The cooperative has issued a change to the current dispatch arrangement.","Enabled":true,"Choices":[{"ChoiceId":"follow_arrangement","Text":"Follow the New Arrangement","Summary":"{DriverName} followed the cooperative's dispatch update.","Consequences":[{"CapitalChange":-100,"FatigueChange":-5,"TrustChange":2,"ModernizationReadinessChange":3}]},{"ChoiceId":"keep_current","Text":"Keep the Current Arrangement","Summary":"{DriverName} continued under the existing arrangement.","Consequences":[{"FatigueChange":5,"RegulatoryPressureChange":2}]}]},
+    {"Id":"modernization_notice","Category":"Milestone","Title":"Modernization Notice","Description":"A formal notice has arrived regarding the continuing modernization process. The operator is reminded that future operation will increasingly depend on compliance with the changing transport system.","Enabled":true,"Choices":[{"ChoiceId":"acknowledge_notice","Text":"Acknowledge the Notice","Summary":"The operator acknowledged the modernization notice.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":2}]},{"ChoiceId":"set_aside","Text":"Set It Aside for Now","Summary":"The modernization notice was deferred for now.","Consequences":[{"RegulatoryPressureChange":5}]}]},
+    {"Id":"consolidation_followup_cooperative","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The cooperative has provided follow-up information regarding its modernization pathway and upcoming obligations.","Enabled":true,"Choices":[{"ChoiceId":"attend_orientation","Text":"Attend the Orientation","Summary":"The operator attended the cooperative orientation.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_orientation","Text":"Skip the Orientation","Summary":"The operator skipped the cooperative orientation.","Consequences":[{"RegulatoryPressureChange":2}]}]},
+    {"Id":"consolidation_followup_independent","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The operator receives additional information about the consolidation pathway and the consequences of delaying a decision.","Enabled":true,"Choices":[{"ChoiceId":"review_information","Text":"Review the Information","Summary":"The operator reviewed the consolidation information.","Consequences":[{"ModernizationReadinessChange":5}]},{"ChoiceId":"defer_transition","Text":"Defer the Transition","Summary":"The operator deferred action despite receiving the consolidation information.","Consequences":[{"RegulatoryPressureChange":5}]}]},
+    {"Id":"ltfrb_checkpoint","Category":"Regulatory","Title":"LTFRB Checkpoint","Description":"An LTFRB checkpoint is being conducted along the route. {JeepneyName}, operated by {DriverName}, has been flagged for inspection.","Enabled":true,"Choices":[{"ChoiceId":"present_vehicle","Text":"Present the Vehicle","Summary":"{JeepneyName} was presented for inspection.","Consequences":[{"CapitalChange":-500,"FatigueChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"dispute_checkpoint","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the checkpoint inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]}
   ],
   "Schedules": [
     {"EventId":"transport_strike_call","Category":"Operational","TargetScope":"Global","MinimumWeek":2,"MaximumWeek":2,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.2,"TriggerConditions":[{"Property":"CurrentWeek","Operator":"Equal","Value":2}]},
@@ -654,7 +1108,6 @@
     },
     {"EventId":"driver_concern","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":0.8,"TriggerConditions":[{"Property":"DriverTrust","Operator":"LessThanOrEqual","Value":30}],"WeightProperty":"DriverTrust","WeightMinimumValue":0,"WeightMaximumValue":40,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
     {"EventId":"engine_roughness","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8,"TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":40},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":80}],"WeightProperty":"VehicleCondition","WeightMinimumValue":40,"WeightMaximumValue":55,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
-    {"EventId":"brake_concern","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":2,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.6,"TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":20},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":60}],"WeightProperty":"VehicleCondition","WeightMinimumValue":20,"WeightMaximumValue":35,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
     {"EventId":"regulatory_inspection","Category":"Regulatory","TargetScope":"Vehicle","MinimumWeek":2,"MaximumWeek":6,"MinimumRegulatoryPressure":25,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.1},
     {"EventId":"enforcement_warning","Category":"Regulatory","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":6,"MinimumRegulatoryPressure":45,"MaximumRegulatoryPressure":100,"IndependentOnly":true,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8},
     {"EventId":"passenger_complaint","Category":"Operational","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.7},
