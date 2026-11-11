@@ -984,7 +984,37 @@
     {"Id":"modernization_notice","Category":"Milestone","Title":"Modernization Notice","Description":"A formal notice has arrived regarding the continuing modernization process. The operator is reminded that future operation will increasingly depend on compliance with the changing transport system.","Enabled":true,"Choices":[{"ChoiceId":"acknowledge_notice","Text":"Acknowledge the Notice","Summary":"The operator acknowledged the modernization notice.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":2}]},{"ChoiceId":"set_aside","Text":"Set It Aside for Now","Summary":"The modernization notice was deferred for now.","Consequences":[{"RegulatoryPressureChange":5}]}]},
     {"Id":"consolidation_followup_cooperative","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The cooperative has provided follow-up information regarding its modernization pathway and upcoming obligations.","Enabled":true,"Choices":[{"ChoiceId":"attend_orientation","Text":"Attend the Orientation","Summary":"The operator attended the cooperative orientation.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_orientation","Text":"Skip the Orientation","Summary":"The operator skipped the cooperative orientation.","Consequences":[{"RegulatoryPressureChange":2}]}]},
     {"Id":"consolidation_followup_independent","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The operator receives additional information about the consolidation pathway and the consequences of delaying a decision.","Enabled":true,"Choices":[{"ChoiceId":"review_information","Text":"Review the Information","Summary":"The operator reviewed the consolidation information.","Consequences":[{"ModernizationReadinessChange":5}]},{"ChoiceId":"defer_transition","Text":"Defer the Transition","Summary":"The operator deferred action despite receiving the consolidation information.","Consequences":[{"RegulatoryPressureChange":5}]}]},
-    {"Id":"ltfrb_checkpoint","Category":"Regulatory","Title":"LTFRB Checkpoint","Description":"An LTFRB checkpoint is being conducted along the route. {JeepneyName}, operated by {DriverName}, has been flagged for inspection.","Enabled":true,"Choices":[{"ChoiceId":"present_vehicle","Text":"Present the Vehicle","Summary":"{JeepneyName} was presented for inspection.","Consequences":[{"CapitalChange":-500,"FatigueChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"dispute_checkpoint","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the checkpoint inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]}
+    {
+      "Id": "ltfrb_checkpoint",
+      "Category": "Regulatory",
+      "Title": "Roadside Checkpoint",
+      "Description": "An LTFRB inspection team has stopped {JeepneyName} along its route. {DriverName} reports that the officers cannot verify one of the operating documents being presented. The operator's copy is available at the office, but resolving the discrepancy will take time.",
+      "Enabled": true,
+      "Choices": [
+        {
+          "ChoiceId": "arrange_document_delivery",
+          "Text": "Arrange for the Document to Be Delivered",
+          "Summary": "You arranged for the operator's copy to be brought to the checkpoint. The document was verified, but the urgent delivery delayed the unit.",
+          "Consequences": [
+            {
+              "CapitalChange": -200,
+              "FatigueChange": 3
+            }
+          ]
+        },
+        {
+          "ChoiceId": "request_formal_review",
+          "Text": "Request a Formal Review",
+          "Summary": "You disputed the discrepancy and requested further verification. The inspection took longer, and the unresolved matter attracted additional regulatory attention.",
+          "Consequences": [
+            {
+              "FatigueChange": 5,
+              "RegulatoryPressureChange": 5
+            }
+          ]
+        }
+      ]
+    }
   ],
   "Schedules": [
     {"EventId":"transport_strike_call","Category":"Operational","TargetScope":"Global","MinimumWeek":2,"MaximumWeek":2,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.2,"TriggerConditions":[{"Property":"CurrentWeek","Operator":"Equal","Value":2}]},
@@ -1117,6 +1147,19 @@
     {"EventId":"modernization_notice","Category":"Milestone","TargetScope":"Global","MinimumWeek":2,"MaximumWeek":2,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0},
     {"EventId":"consolidation_followup_cooperative","Category":"Milestone","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":3,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":true,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0,"OccurrenceGroup":"consolidation_followup"},
     {"EventId":"consolidation_followup_independent","Category":"Milestone","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":3,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":true,"CooperativeOnly":false,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0,"OccurrenceGroup":"consolidation_followup"},
-    {"EventId":"ltfrb_checkpoint","Category":"Regulatory","TargetScope":"Vehicle","MinimumWeek":2,"MaximumWeek":6,"MinimumRegulatoryPressure":10,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":2,"BaseWeight":1.5}
+    {
+      "EventId": "ltfrb_checkpoint",
+      "Category": "Regulatory",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 2,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 10,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.5
+    }
   ]
 }
