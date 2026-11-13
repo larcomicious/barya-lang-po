@@ -134,25 +134,84 @@ public class CampaignManager
 
     public string GetMilestoneDescription()
     {
+        bool isCooperativeMember = session.ConsolidationStatus == ConsolidationStatus.CooperativeMember;
+
         switch (GetCurrentMilestone())
         {
             case CampaignMilestone.Establishment:
-                return "Keep the operation running.";
+                return
+                    "Your operation begins with three traditional " +
+                    "jeepneys and limited capital. Establish a " +
+                    "sustainable operating plan and pay attention " +
+                    "to how maintenance, driver agreements, and " +
+                    "daily operations affect the fleet.";
 
             case CampaignMilestone.Pressure:
-                return "Maintain stability as operational pressures increase.";
+                return
+                    "The modernization transition is beginning " +
+                    "to affect the operating environment. Notices " +
+                    "and regulatory demands will become increasingly " +
+                    "relevant over the remaining weeks. Pay attention " +
+                    "to the information reaching your office.";
 
             case CampaignMilestone.ConsolidationDecision:
-                return "Decide how to approach the transition toward consolidation and modernization.";
+                return
+                    "Your operation must decide whether to enter " +
+                    "the cooperative pathway or continue independently. " +
+                    "Both choices carry different financial and " +
+                    "regulatory pressures.";
 
             case CampaignMilestone.Escalation:
-                return "Manage the consequences of your earlier decisions.";
+                if (isCooperativeMember)
+                {
+                    return
+                        "Your operation is now part of the cooperative " +
+                        "pathway. Regulatory pressure accumulates more " +
+                        "slowly, but recurring dues and share contributions " +
+                        "now compete with maintenance and other operating " +
+                        "expenses.";
+                }
+
+                return
+                    "Your operation remains independent. You retain " +
+                    "your autonomy and avoid cooperative obligations, " +
+                    "but regulatory scrutiny continues to increase " +
+                    "more quickly. Earlier decisions are beginning " +
+                    "to carry greater consequences.";
 
             case CampaignMilestone.Crisis:
-                return "Keep the fleet viable under increasing pressure.";
+                if (isCooperativeMember)
+                {
+                    return
+                        "The operation is facing the combined demands " +
+                        "of daily operations, vehicle maintenance, " +
+                        "driver wellbeing, and cooperative payments. " +
+                        "A single financial or mechanical setback can " +
+                        "make these obligations difficult to sustain.";
+                }
+
+                return
+                    "Regulatory scrutiny continues to intensify while " +
+                    "the operation must still cover maintenance, daily " +
+                    "operations, and driver needs. Financial and " +
+                    "operational setbacks are becoming harder to absorb.";
 
             case CampaignMilestone.FinalWindow:
-                return "Reach the end of the campaign and face the final outcome.";
+                if (isCooperativeMember)
+                {
+                    return
+                        "This is the final operating week. Keep the " +
+                        "fleet viable while meeting the remaining " +
+                        "cooperative obligations. There is no additional " +
+                        "week to recover from decisions deferred now.";
+                }
+
+                return
+                    "This is the final operating week. The regulatory " +
+                    "exposure and operational problems accumulated " +
+                    "throughout the campaign remain. Keep enough " +
+                    "capital and viable vehicles to reach the final " +
+                    "settlement.";
 
             default:
                 return "";
@@ -248,35 +307,7 @@ public class CampaignManager
 
     public string GetMilestoneAnnouncement()
     {
-        switch (GetCurrentMilestone())
-        {
-            case CampaignMilestone.Establishment:
-                return
-                    "WEEK 1 — ESTABLISHMENT\n" + "Keep the operation running.";
-
-            case CampaignMilestone.Pressure:
-                return
-                    "WEEK 2 — PRESSURE\n" + "Operational pressures are beginning to increase.";
-
-            case CampaignMilestone.ConsolidationDecision:
-                return
-                    "WEEK 3 — CONSOLIDATION DECISION\n" + "A cooperative pathway is now available.";
-
-            case CampaignMilestone.Escalation:
-                return
-                    "WEEK 4 — ESCALATION\n" + "The consequences of earlier decisions are becoming more significant.";
-
-            case CampaignMilestone.Crisis:
-                return
-                    "WEEK 5 — CRISIS\n" + "The operation is under increasing pressure.";
-
-            case CampaignMilestone.FinalWindow:
-                return
-                    "WEEK 6 — FINAL WINDOW\n" + "The campaign is approaching its final outcome.";
-
-            default:
-                return "";
-        }
+        return $"WEEK {session.CurrentWeek} — " + $"{GetMilestoneTitle()}\n" + GetMilestoneDescription();
     }
 
     public int GetDifficultyLevel() // to be used with event system

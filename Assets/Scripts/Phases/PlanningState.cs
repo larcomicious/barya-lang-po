@@ -35,7 +35,7 @@ public class PlanningState: IGameState
         planningUI.Show();
         planningUI.Initialize(this, session, plan);
 
-        ShowCampaignDecision();
+        ShowCampaignMilestone();
     }
     public void UpdateState()
     {
@@ -163,22 +163,31 @@ public class PlanningState: IGameState
         session.Capital -= plan.GetTotalMaintenanceCost();
     }
 
-    private void ShowCampaignDecision()
+    private void ShowCampaignMilestone()
     {
         switch (session.CurrentWeek)
         {
-            case 2:
-                ShowWeek2PressureNotice();
-                break;
-
             case 3:
                 ShowWeek3ConsolidationDecision();
                 break;
-
-            // case 4:
-            //     ShowWeek4FinancingDecision();
-            //     break;
+            case 1:
+            case 2:
+            case 4:
+            case 5:
+            case 6:
+                ShowMilestoneBriefing();
+                break;
         }
+    }
+
+    private void ShowMilestoneBriefing()
+    {
+        CampaignManager campaign = gameManager.CampaignManager;
+
+        string title = $"WEEK {session.CurrentWeek} — " + campaign.GetMilestoneTitle();
+        string description = campaign.GetMilestoneDescription(); 
+
+        planningUI.ShowInformation(title, description, "UNDERSTOOD", planningUI.HideCampaignDecision);
     }
 
     private void ShowWeek3ConsolidationDecision()
@@ -233,12 +242,15 @@ public class PlanningState: IGameState
 
         planningUI.ShowInformation(
             "CONTINUING INDEPENDENTLY",
-            "You have chosen to remain independent " +
-            "for now.\n\n" +
+            "You have chosen to continue operating independently " +
+            "for the remainder of this campaign.\n\n" +
 
-            "This preserves your current operating autonomy, " +
-            "but increases your exposure to regulatory pressure " +
-            "as the campaign progresses.",
+            "This avoids the cooperative share commitment and recurring " +
+            "dues while preserving your current operating autonomy. " +
+            "However, regulatory pressure will continue to rise more " +
+            "quickly than it would under cooperative membership.\n\n" +
+
+            "This campaign will not offer another consolidation decision.",
 
             "CONTINUE",
             planningUI.HideCampaignDecision
