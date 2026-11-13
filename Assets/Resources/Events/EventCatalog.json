@@ -292,7 +292,7 @@
             {
               "CapitalChange": -2000,
               "ConditionChange": 50,
-              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableDays": 2,
               "TemporaryUnavailableActivationDelayDays": 0,
               "TemporaryUnavailableReason": "Emergency mechanical repair"
             }
@@ -355,7 +355,7 @@
             {
               "CapitalChange": -2000,
               "ConditionChange": 50,
-              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableDays": 2,
               "TemporaryUnavailableActivationDelayDays": 0,
               "TemporaryUnavailableReason": "Critical mechanical repair"
             }
@@ -975,12 +975,125 @@
         }
       ]
     },
-    {"Id":"regulatory_inspection","Category":"Regulatory","Title":"Route Inspection","Description":"{JeepneyName} has been selected for a regulatory inspection while operating along the route.","Enabled":true,"Choices":[{"ChoiceId":"cooperate","Text":"Cooperate","Summary":"{DriverName} cooperated with the inspection.","Consequences":[{"CapitalChange":-300,"FatigueChange":5,"RegulatoryPressureChange":-3}]},{"ChoiceId":"dispute_inspection","Text":"Dispute the Inspection","Summary":"{DriverName} disputed the route inspection.","Consequences":[{"CapitalChange":-100,"TrustChange":-5,"RegulatoryPressureChange":5}]}]},
-    {"Id":"enforcement_warning","Category":"Regulatory","Title":"Enforcement Warning","Description":"A formal warning has been issued regarding the operation's continuing regulatory exposure.","Enabled":true,"Choices":[{"ChoiceId":"address_warning","Text":"Address the Warning","Summary":"The operation addressed the regulatory warning.","Consequences":[{"CapitalChange":-400,"RegulatoryPressureChange":-8,"ModernizationReadinessChange":5}]},{"ChoiceId":"delay_action","Text":"Delay Action","Summary":"The regulatory warning was delayed.","Consequences":[{"CapitalChange":-100,"RegulatoryPressureChange":8}]}]},
+    {
+      "Id": "regulatory_inspection",
+      "Category": "Regulatory",
+      "Title": "Operator Compliance Review",
+      "Description": "A formal regulatory review has been requested for your operation as a whole. The reviewing team has asked for the operator's records and supporting documents for the fleet, along with an update on the steps being taken toward the sector's modernization requirements. Some records are kept at the office and need to be gathered and organized before a complete submission can be made.",
+      "Enabled": true,
+      "Choices": [
+        {
+          "ChoiceId": "prepare_complete_submission",
+          "Text": "Prepare a Complete Submission",
+          "Summary": "You gathered and organized the available records for the fleet. Reproducing and delivering the documents cost ₱300, but the complete submission helped address the review and demonstrated progress in preparing the operation for changing requirements.",
+          "Consequences": [
+            {
+              "CapitalChange": -300,
+              "RegulatoryPressureChange": -5,
+              "ModernizationReadinessChange": 5
+            }
+          ]
+        },
+        {
+          "ChoiceId": "submit_available_records",
+          "Text": "Submit the Available Records",
+          "Summary": "You submitted only the records that were immediately available. This avoided the additional expense, but gaps remained in the submission and the operation attracted further regulatory scrutiny.",
+          "Consequences": [
+            {
+              "RegulatoryPressureChange": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": "enforcement_warning",
+      "Category": "Regulatory",
+      "Title": "Formal Enforcement Warning",
+      "Description": "With the operation continuing independently, earlier concerns surrounding the modernization process have not been resolved. A formal enforcement warning has now been issued to your operation. The notice requests a written response explaining what steps you intend to take toward meeting the changing requirements. Further delay may expose the operation to greater regulatory scrutiny.",
+      "Enabled": true,
+      "Choices": [
+        {
+          "ChoiceId": "address_warning",
+          "Text": "Submit a Written Response",
+          "Summary": "You prepared a formal response outlining the steps the operation intends to take. Gathering, reproducing, and submitting the supporting records cost ₱400. The response eased some of the immediate regulatory pressure and represented concrete progress in preparing for modernization.",
+          "Consequences": [
+            {
+              "CapitalChange": -400,
+              "RegulatoryPressureChange": -8,
+              "ModernizationReadinessChange": 5
+            }
+          ]
+        },
+        {
+          "ChoiceId": "delay_action",
+          "Text": "Defer the Response",
+          "Summary": "You chose not to prepare a response yet. The warning remains unresolved, and continued inaction increased regulatory scrutiny on the operation.",
+          "Consequences": [
+            {
+              "RegulatoryPressureChange": 8
+            }
+          ]
+        }
+      ]
+    },
     {"Id":"passenger_complaint","Category":"Operational","Title":"Passenger Complaint","Description":"A passenger has raised a complaint regarding an incident involving {JeepneyName}.","Enabled":true,"Choices":[{"ChoiceId":"address_complaint","Text":"Address the Complaint","Summary":"{DriverName} was instructed to address the complaint.","Consequences":[{"CapitalChange":-150,"TrustChange":5,"RegulatoryPressureChange":-1}]},{"ChoiceId":"dismiss_it","Text":"Dismiss It","Summary":"The passenger complaint was dismissed.","Consequences":[{"TrustChange":-5,"RegulatoryPressureChange":2}]}]},
     {"Id":"traffic_disruption","Category":"Operational","Title":"Traffic Disruption","Description":"{DriverName} reports severe traffic along the route. The delay may affect today's collections.","Enabled":true,"Choices":[{"ChoiceId":"wait_it_out","Text":"Wait It Out","Summary":"{JeepneyName} stayed on the current route despite the delay.","Consequences":[{"CapitalChange":-50,"FatigueChange":5}]},{"ChoiceId":"reroute","Text":"Reroute","Summary":"{JeepneyName} was rerouted around the disruption.","Consequences":[{"CapitalChange":-100,"FatigueChange":2,"ConditionChange":-2}]}]},
-    {"Id":"cooperative_meeting","Category":"Cooperative","Title":"Cooperative Meeting","Description":"The cooperative is holding a meeting regarding modernization plans and upcoming obligations.","Enabled":true,"Choices":[{"ChoiceId":"attend","Text":"Attend","Summary":"The operator attended the cooperative meeting.","Consequences":[{"CapitalChange":-150,"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_meeting","Text":"Skip the Meeting","Summary":"The operator skipped the cooperative meeting.","Consequences":[{"RegulatoryPressureChange":2}]}]},
-    {"Id":"cooperative_dispatch_update","Category":"Cooperative","Title":"Cooperative Dispatch Update","Description":"The cooperative has issued a change to the current dispatch arrangement.","Enabled":true,"Choices":[{"ChoiceId":"follow_arrangement","Text":"Follow the New Arrangement","Summary":"{DriverName} followed the cooperative's dispatch update.","Consequences":[{"CapitalChange":-100,"FatigueChange":-5,"TrustChange":2,"ModernizationReadinessChange":3}]},{"ChoiceId":"keep_current","Text":"Keep the Current Arrangement","Summary":"{DriverName} continued under the existing arrangement.","Consequences":[{"FatigueChange":5,"RegulatoryPressureChange":2}]}]},
+    {
+      "Id": "cooperative_meeting",
+      "Category": "Cooperative",
+      "Title": "Cooperative Members' Meeting",
+      "Description": "Following the first round of cooperative payments, the cooperative has called a members' meeting to discuss the progress of its modernization plans. The discussion also covers the recurring ₱250 dues and ₱5,000 share contributions required while the ₱20,000 share commitment remains outstanding. Several members have raised concerns about meeting these obligations while keeping their units operational.",
+      "Enabled": true,
+      "Choices": [
+        {
+          "ChoiceId": "attend",
+          "Text": "Attend the Members' Meeting",
+          "Summary": "You attended the meeting and took part in the discussion about the cooperative's modernization plans and financial obligations. Transportation and preparation of the necessary materials cost ₱150. The meeting provided a clearer understanding of the cooperative's ongoing requirements.",
+          "Consequences": [
+            {
+              "CapitalChange": -150,
+              "ModernizationReadinessChange": 5
+            }
+          ]
+        },
+        {
+          "ChoiceId": "skip_meeting",
+          "Text": "Focus on the Operation",
+          "Summary": "You decided to focus on keeping the fleet running instead of attending the meeting. You avoided the additional expense, but missed the opportunity to participate in the cooperative's discussions.",
+          "Consequences": []
+        }
+      ]
+    },
+    {
+      "Id": "cooperative_dispatch_update",
+      "Category": "Cooperative",
+      "Title": "Cooperative Workshop Referral",
+      "Description": "The cooperative has arranged access to a workshop used by its member operators. During a routine check, a mechanic noticed that {JeepneyName} would benefit from additional servicing and offered a discounted maintenance slot. The service can improve the vehicle's condition, but the unit will have to stay off the road for one operating day.",
+      "Enabled": true,
+      "Choices": [
+        {
+          "ChoiceId": "use_workshop_referral",
+          "Text": "Use the Cooperative Workshop Referral",
+          "Summary": "You accepted the discounted service offered through the cooperative. The workshop serviced {JeepneyName}, improving its condition. The unit missed one operating day while the work was completed.",
+          "Consequences": [
+            {
+              "CapitalChange": -500,
+              "ConditionChange": 10,
+              "TemporaryUnavailableDays": 1,
+              "TemporaryUnavailableActivationDelayDays": 0,
+              "TemporaryUnavailableReason": "Cooperative workshop servicing"
+            }
+          ]
+        },
+        {
+          "ChoiceId": "decline_service",
+          "Text": "Keep the Jeepney Operating",
+          "Summary": "You declined the workshop referral and kept {JeepneyName} on its operating schedule. You avoided the service expense and did not lose an operating day, but the vehicle received no additional maintenance.",
+          "Consequences": []
+        }
+      ]
+    },
     {"Id":"modernization_notice","Category":"Milestone","Title":"Modernization Notice","Description":"A formal notice has arrived regarding the continuing modernization process. The operator is reminded that future operation will increasingly depend on compliance with the changing transport system.","Enabled":true,"Choices":[{"ChoiceId":"acknowledge_notice","Text":"Acknowledge the Notice","Summary":"The operator acknowledged the modernization notice.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":2}]},{"ChoiceId":"set_aside","Text":"Set It Aside for Now","Summary":"The modernization notice was deferred for now.","Consequences":[{"RegulatoryPressureChange":5}]}]},
     {"Id":"consolidation_followup_cooperative","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The cooperative has provided follow-up information regarding its modernization pathway and upcoming obligations.","Enabled":true,"Choices":[{"ChoiceId":"attend_orientation","Text":"Attend the Orientation","Summary":"The operator attended the cooperative orientation.","Consequences":[{"ModernizationReadinessChange":5,"RegulatoryPressureChange":-2}]},{"ChoiceId":"skip_orientation","Text":"Skip the Orientation","Summary":"The operator skipped the cooperative orientation.","Consequences":[{"RegulatoryPressureChange":2}]}]},
     {"Id":"consolidation_followup_independent","Category":"Milestone","Title":"Consolidation Follow-up","Description":"The operator receives additional information about the consolidation pathway and the consequences of delaying a decision.","Enabled":true,"Choices":[{"ChoiceId":"review_information","Text":"Review the Information","Summary":"The operator reviewed the consolidation information.","Consequences":[{"ModernizationReadinessChange":5}]},{"ChoiceId":"defer_transition","Text":"Defer the Transition","Summary":"The operator deferred action despite receiving the consolidation information.","Consequences":[{"RegulatoryPressureChange":5}]}]},
@@ -1138,12 +1251,58 @@
     },
     {"EventId":"driver_concern","Category":"Driver","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":3,"BaseWeight":0.8,"TriggerConditions":[{"Property":"DriverTrust","Operator":"LessThanOrEqual","Value":30}],"WeightProperty":"DriverTrust","WeightMinimumValue":0,"WeightMaximumValue":40,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
     {"EventId":"engine_roughness","Category":"Mechanical","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8,"TriggerConditions":[{"Property":"VehicleCondition","Operator":"GreaterThan","Value":40},{"Property":"VehicleCondition","Operator":"LessThanOrEqual","Value":80}],"WeightProperty":"VehicleCondition","WeightMinimumValue":40,"WeightMaximumValue":55,"WeightAtMinimum":1.75,"WeightAtMaximum":0.75},
-    {"EventId":"regulatory_inspection","Category":"Regulatory","TargetScope":"Vehicle","MinimumWeek":2,"MaximumWeek":6,"MinimumRegulatoryPressure":25,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.1},
+    {
+      "EventId": "regulatory_inspection",
+      "Category": "Regulatory",
+      "TargetScope": "Global",
+      "MinimumWeek": 3,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 25,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": false,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.1
+    },
     {"EventId":"enforcement_warning","Category":"Regulatory","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":6,"MinimumRegulatoryPressure":45,"MaximumRegulatoryPressure":100,"IndependentOnly":true,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8},
     {"EventId":"passenger_complaint","Category":"Operational","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.7},
     {"EventId":"traffic_disruption","Category":"Operational","TargetScope":"Vehicle","MinimumWeek":1,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.9},
-    {"EventId":"cooperative_meeting","Category":"Cooperative","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":true,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":1.0},
-    {"EventId":"cooperative_dispatch_update","Category":"Cooperative","TargetScope":"Vehicle","MinimumWeek":4,"MaximumWeek":6,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":true,"Guaranteed":false,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.8},
+    {
+      "EventId": "cooperative_meeting",
+      "Category": "Cooperative",
+      "TargetScope": "Global",
+      "MinimumWeek": 4,
+      "MaximumWeek": 4,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": true,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 1.0
+    },
+    {
+      "EventId": "cooperative_dispatch_update",
+      "Category": "Cooperative",
+      "TargetScope": "Vehicle",
+      "MinimumWeek": 4,
+      "MaximumWeek": 6,
+      "MinimumRegulatoryPressure": 0,
+      "MaximumRegulatoryPressure": 100,
+      "IndependentOnly": false,
+      "CooperativeOnly": true,
+      "Guaranteed": false,
+      "MaximumOccurrencesPerWeek": 1,
+      "BaseWeight": 0.8,
+      "TriggerConditions": [
+        {
+          "Property": "VehicleCondition",
+          "Operator": "LessThanOrEqual",
+          "Value": 80
+        }
+      ]
+    },
     {"EventId":"modernization_notice","Category":"Milestone","TargetScope":"Global","MinimumWeek":2,"MaximumWeek":2,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":false,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0},
     {"EventId":"consolidation_followup_cooperative","Category":"Milestone","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":3,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":false,"CooperativeOnly":true,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0,"OccurrenceGroup":"consolidation_followup"},
     {"EventId":"consolidation_followup_independent","Category":"Milestone","TargetScope":"Global","MinimumWeek":3,"MaximumWeek":3,"MinimumRegulatoryPressure":0,"MaximumRegulatoryPressure":100,"IndependentOnly":true,"CooperativeOnly":false,"Guaranteed":true,"MaximumOccurrencesPerWeek":1,"BaseWeight":0.0,"OccurrenceGroup":"consolidation_followup"},
