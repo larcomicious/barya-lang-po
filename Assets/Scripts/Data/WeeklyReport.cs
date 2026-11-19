@@ -15,5 +15,10 @@ public class WeeklyReport
     public int EndingCapital;
     public List<string> Summary { get; set; } = new();
     public List<SimulationChange> ChangeLog = new();
+    public List<WeeklyEventRecord> EventHistory = new();
     public List<JeepneySnapshot> FleetSnapshot = new();
+
+    public CampaignMilestone Milestone;
+    public string MilestoneTitle;
+    public string MilestoneDescription;
 }

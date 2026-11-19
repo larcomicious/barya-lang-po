@@ -48,7 +48,11 @@ public class SimulationState : IGameState
     private CooperativeWeekResult cooperativeWeekResult;
 
     private readonly List<SimulationChange> weeklyChanges = new();
-    private readonly List<PendingVehicleUnavailability> pendingVehicleUnavailability = new();
+
+    private readonly List<WeeklyEventRecord> weeklyEventRecords = new();
+
+    private WeeklyEventRecord pendingEventRecord;
+    private WeeklyEventRecord activeEventRecord;
 
     // event system
     private float eventTimer;
@@ -57,6 +61,7 @@ public class SimulationState : IGameState
     private int eventsScheduledToday;
     private int dailyEventLimit;
     private SimulationEventQueue eventQueue;
+    private readonly List<PendingVehicleUnavailability> pendingVehicleUnavailability = new();
 
     // speed settings
     private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f};
@@ -173,6 +178,10 @@ public class SimulationState : IGameState
         weeklyEventExpenses = 0;
 
         weeklyChanges.Clear();
+        weeklyEventRecords.Clear();
+
+        pendingEventRecord = null;
+        activeEventRecord = null;
 
         eventsScheduledThisWeek = 0;
         eventsScheduledToday = 0;
@@ -355,14 +364,29 @@ public class SimulationState : IGameState
         if (choiceIndex < 0 || choiceIndex >= pendingEvent.Choices.Count)
             return;
 
-        EventChoice choice = pendingEvent.Choices[choiceIndex];
+        GameEvent resolvedEvent = pendingEvent;
+        EventChoice choice = resolvedEvent.Choices[choiceIndex];
 
-        ApplyChoice(pendingEvent, choice);
+        // Preserve the actual choice made by the player.
+        if (pendingEventRecord != null)
+        {
+            pendingEventRecord.ChoiceId = choice.ChoiceId;
+            pendingEventRecord.ChoiceText = choice.Text;
+            pendingEventRecord.ChoiceSummary = choice.Summary;
+        }
 
-        // simulationUI.AddTerminalMessage($"EVENT RESOLVED: {choice.Summary}");
-        RecordChange("EVENT", choice.Summary);
+        // Changes recorded while applying this choice will
+        // also be associated with this event.
+        activeEventRecord = pendingEventRecord;
+
+        ApplyChoice(resolvedEvent, choice);
+
+        activeEventRecord = null;
+
+        RecordChange("EVENT", $"{resolvedEvent.Title}: {choice.Text}. {choice.Summary}", false);
 
         pendingEvent = null;
+        pendingEventRecord = null;
 
         simulationUI.CloseEventPanel();
 
@@ -762,11 +786,22 @@ public class SimulationState : IGameState
     }
 
 
-    private void RecordChange(string category,string message)
+    private void RecordChange(string category, string message, bool associateWithActiveEvent = true)
     {
         SimulationChange change = new SimulationChange(currentDay, category, message);
 
         weeklyChanges.Add(change);
+
+        if (associateWithActiveEvent && activeEventRecord != null)
+        {
+            activeEventRecord.AppliedChanges.Add(
+                new SimulationChange(
+                    change.Day,
+                    change.Category,
+                    change.Message
+                )
+            );
+        }
 
         simulationUI.AddTerminalMessage(change.GetDisplayText());
     }
@@ -827,6 +862,8 @@ public class SimulationState : IGameState
 
     private WeeklyReport GenerateWeeklyReport()
     {
+        CampaignManager campaign = gameManager.CampaignManager;
+
         weeklyReport = new WeeklyReport
         {
             WeekNumber = plan.WeekNumber,
@@ -838,7 +875,10 @@ public class SimulationState : IGameState
             NetIncome = weeklyIncome + weeklyEventIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
             // NetIncome = weeklyIncome - plan.GetTotalMaintenanceCost() - weeklyEventExpenses - (cooperativeWeekResult != null ? cooperativeWeekResult.TotalExpenses : 0),
             StartingCapital = plan.StartingCapital,
-            EndingCapital = session.Capital
+            EndingCapital = session.Capital,
+            Milestone = campaign.GetCurrentMilestone(),
+            MilestoneTitle = campaign.GetMilestoneTitle(),
+            MilestoneDescription = campaign.GetMilestoneDescription()
         };
 
         Debug.Log($"Weekly Report - Week {weeklyReport.WeekNumber}");
@@ -849,6 +889,7 @@ public class SimulationState : IGameState
         Debug.Log($"Net Income: {weeklyReport.NetIncome}");
         Debug.Log($"Starting Capital: {weeklyReport.StartingCapital}");
         Debug.Log($"Ending Capital: {weeklyReport.EndingCapital}");
+        Debug.Log($"[WeeklyReport] Week {weeklyReport.WeekNumber} | " + $"{weeklyReport.MilestoneTitle}\n" + weeklyReport.MilestoneDescription);
 
         return weeklyReport;
     }
@@ -999,15 +1040,36 @@ public class SimulationState : IGameState
     {
         if (queuedEvent == null)
         {
+            pendingEventRecord = null;
             eventQueue.MarkCurrentEventResolved();
             return;
         }
+
         pendingEvent = queuedEvent;
+        Jeepney target = queuedEvent.TargetJeepney;
+
+        pendingEventRecord = new WeeklyEventRecord
+        {
+            Day = currentDay,
+
+            EventId = queuedEvent.Id,
+            Category = queuedEvent.Category,
+            Title = queuedEvent.Title,
+            Description = queuedEvent.Description,
+
+            TargetJeepneyId = target != null ? target.Id : "",
+            TargetJeepneyName = target != null ? target.Name : "",
+            TargetDriverName =
+                target != null && target.AssignedDriver != null
+                    ? target.AssignedDriver.Name
+                    : ""
+        };
+
+        weeklyEventRecords.Add(pendingEventRecord);
 
         isPaused = true;
 
         simulationUI.AddTerminalMessage($"ALERT: {queuedEvent.Title}");
-
         simulationUI.ShowEventNotification(queuedEvent);
     }
 
@@ -1059,6 +1121,9 @@ public class SimulationState : IGameState
         report.ChangeLog.Clear();
         report.ChangeLog.AddRange(weeklyChanges);
 
+        report.EventHistory.Clear();
+        report.EventHistory.AddRange(weeklyEventRecords);
+
         if (!string.IsNullOrEmpty(cooperativeWeekResult.Summary))
         {
             report.Summary.Add(cooperativeWeekResult.Summary);
@@ -1069,6 +1134,29 @@ public class SimulationState : IGameState
         gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);
+
+        Debug.Log(
+            $"[Weekly Event History] " +
+            $"Week {report.WeekNumber}: " +
+            $"{report.EventHistory.Count} event(s)"
+        );
+
+        foreach (WeeklyEventRecord record in report.EventHistory)
+        {
+            Debug.Log(
+                $"DAY {record.Day} | {record.Title}\n" +
+                $"Target: {record.TargetJeepneyName}\n" +
+                $"Choice: {record.ChoiceText}\n" +
+                $"Summary: {record.ChoiceSummary}"
+            );
+
+            foreach (SimulationChange change in record.AppliedChanges)
+            {
+                Debug.Log(
+                    $"  [{change.Category}] {change.Message}"
+                );
+            }
+        }
     }
 
     public void ResetForNewCampaign()
@@ -1110,6 +1198,11 @@ public class SimulationState : IGameState
 
         // Start each new campaign at normal speed.
         simulationSpeedIndex = 0;
+
+        weeklyEventRecords.Clear();
+
+        pendingEventRecord = null;
+        activeEventRecord = null;
 
         Debug.Log("[SimulationState] Campaign data reset.");
     }
