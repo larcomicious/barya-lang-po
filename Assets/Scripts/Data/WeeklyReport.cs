@@ -21,4 +21,7 @@ public class WeeklyReport
     public CampaignMilestone Milestone;
     public string MilestoneTitle;
     public string MilestoneDescription;
+
+    public WeeklyStateSnapshot WeekStartState;
+    public WeeklyStateSnapshot WeekEndState;
 }

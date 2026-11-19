@@ -53,6 +53,7 @@ public class SimulationState : IGameState
 
     private WeeklyEventRecord pendingEventRecord;
     private WeeklyEventRecord activeEventRecord;
+    private WeeklyStateSnapshot weekStartSnapshot;
 
     // event system
     private float eventTimer;
@@ -192,6 +193,8 @@ public class SimulationState : IGameState
         eventQueue = simulationUI.EventQueue;
         eventQueue.Initialize(OnEventReady);
         eventManager.BeginWeek(session.CurrentWeek);
+
+        weekStartSnapshot = CaptureStateSnapshot(WeeklySnapshotMoment.WeekStartAfterPlanning, 0);
     }
 
     private void StartSimulation()
@@ -860,6 +863,115 @@ public class SimulationState : IGameState
         }
     }
 
+
+    private WeeklyStateSnapshot CaptureStateSnapshot(WeeklySnapshotMoment moment, int dayNumber)
+    {
+        WeeklyStateSnapshot snapshot = new WeeklyStateSnapshot
+        {
+            WeekNumber = session.CurrentWeek,
+            DayNumber = dayNumber,
+            Moment = moment,
+
+            // General operation
+            Capital = session.Capital,
+            CampaignStatus = session.CampaignStatus,
+            CampaignOutcome = session.CampaignOutcome,
+
+            // Campaign conditions
+            HasRegulatoryFailure = session.HasRegulatoryFailure,
+            HasCooperativeDebtFailure = session.HasCooperativeDebtFailure,
+            HasFleetAttritionFailure = session.HasFleetAttritionFailure,
+            HasMechanicalAttritionFailure = session.HasMechanicalAttritionFailure,
+
+            RegulatoryPressure = session.RegulatoryPressure,
+            ModernizationReadiness = session.ModernizationReadiness,
+
+            // Consolidation
+            ConsolidationStatus = session.ConsolidationStatus,
+            IsCooperativeMember = session.IsCooperativeMember,
+            ConsolidationDecisionMade = session.ConsolidationDecisionMade,
+
+            CooperativeSharePaid = session.CooperativeSharePaid,
+            CooperativeShareRemaining = session.CooperativeShareRemaining,
+            CooperativeDebt = session.CooperativeDebt,
+            CooperativeShareRequirementMet = session.CooperativeShareRequirementMet,
+
+            // Fleet-wide suspension
+            IsFleetSuspended = session.IsFleetSuspended,
+            FleetSuspensionDaysRemaining = session.FleetSuspensionDaysRemaining,
+            FleetSuspensionReason = session.FleetSuspensionReason
+        };
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            if (jeepney == null)
+                continue;
+
+            Driver driver = jeepney.AssignedDriver;
+
+            JeepneyStateSnapshot vehicleSnapshot =
+                new JeepneyStateSnapshot
+                {
+                    Id = jeepney.Id,
+                    Name = jeepney.Name,
+
+                    // Mechanical state
+                    ConditionValue = jeepney.ConditionValue,
+                    Condition = jeepney.Condition,
+
+                    MaintenanceTier = jeepney.MaintenanceTier,
+                    MaintenanceCost = jeepney.MaintenanceCost,
+
+                    // Availability and loss
+                    IsPermanentlyLost = jeepney.IsPermanentlyLost,
+                    PermanentLossReason = jeepney.PermanentLossReason,
+
+                    IsTemporarilyUnavailable = jeepney.IsTemporarilyUnavailable,
+                    TemporaryUnavailableDaysRemaining = jeepney.TemporaryUnavailableDaysRemaining,
+
+                    TemporaryUnavailableReason = jeepney.TemporaryUnavailableReason,
+
+                    UnavailableReason = jeepney.UnavailableReason,
+
+                    CanOperateToday = jeepney.CanOperateToday,
+                    CanReturnToService = jeepney.CanReturnToService,
+
+                    // Financial and operational state
+                    CurrentEarnings = jeepney.CurrentEarnings,
+                    DailyBoundary = jeepney.DailyBoundary,
+
+                    LastDailyGrossEarnings = jeepney.LastDailyGrossEarnings,
+                    LastDailyBoundaryRemittance = jeepney.LastDailyBoundaryRemittance,
+
+                    LastDailyDriverSurplus = jeepney.LastDailyDriverSurplus,
+                    LastDailyBoundaryShortfall = jeepney.LastDailyBoundaryShortfall,
+
+                    LastDailyBoundaryMet = jeepney.LastDailyBoundaryMet
+                };
+
+            if (driver != null)
+            {
+                vehicleSnapshot.Driver = new DriverStateSnapshot
+                {
+                    Name = driver.Name,
+
+                    Trust = driver.Trust,
+                    Fatigue = driver.Fatigue,
+
+                    Agreement = driver.Agreement,
+
+                    IsAvailable = driver.IsAvailable,
+                    HasResigned = driver.HasResigned
+                };
+            }
+
+            snapshot.Fleet.Add(vehicleSnapshot);
+        }
+
+        return snapshot;
+    }
+
+
     private WeeklyReport GenerateWeeklyReport()
     {
         CampaignManager campaign = gameManager.CampaignManager;
@@ -1116,22 +1228,34 @@ public class SimulationState : IGameState
             );
         }
 
+        // Evaluate campaign failure conditions before
+        // capturing the final state of the week.
+        gameManager.CampaignManager.CheckFailureConditions();
+
+        // Generate the weekly report.
         WeeklyReport report = GenerateWeeklyReport();
 
+        // Attach the historical snapshots.
+        report.WeekStartState = weekStartSnapshot;
+
+        report.WeekEndState = CaptureStateSnapshot(WeeklySnapshotMoment.WeekEndAfterSettlement, numberOfDays);
+
+        // Preserve the existing weekly change log.
         report.ChangeLog.Clear();
         report.ChangeLog.AddRange(weeklyChanges);
 
+        // Preserve your structured event history.
         report.EventHistory.Clear();
         report.EventHistory.AddRange(weeklyEventRecords);
 
+        // Preserve cooperative settlement summary.
         if (!string.IsNullOrEmpty(cooperativeWeekResult.Summary))
         {
             report.Summary.Add(cooperativeWeekResult.Summary);
         }
 
+        // Save the completed report.
         session.WeeklyReports.Add(report);
-
-        gameManager.CampaignManager.CheckFailureConditions();
 
         gameManager.SwitchState(gameManager.SettlementState);
 
@@ -1186,6 +1310,7 @@ public class SimulationState : IGameState
 
         weeklyReport = null;
         cooperativeWeekResult = null;
+        weekStartSnapshot = null;
         weeklyChanges.Clear();
         pendingVehicleUnavailability.Clear();
 
