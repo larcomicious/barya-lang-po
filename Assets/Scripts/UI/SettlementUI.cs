@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Linq;
 
 public class SettlementUI : MonoBehaviour
 {
@@ -90,33 +91,64 @@ public class SettlementUI : MonoBehaviour
         }
     }
 
+    
     private string BuildSummary(WeeklyReport report)
     {
-        if (session.CampaignStatus == CampaignStatus.Degraded)
+        if (report.Assessment == null)
         {
+            // Fallback for reports created before assessments existed.
+            if (session.CampaignStatus == CampaignStatus.Degraded)
+            {
+                return
+                    "The operation is continuing in a degraded state. " +
+                    "Resources are limited and future planning may become " +
+                    "increasingly difficult.";
+            }
+
+            if (report.NetIncome > 0)
+            {
+                return
+                    "The fleet ended the week with a positive " +
+                    "operating result.";
+            }
+
+            if (report.NetIncome == 0)
+            {
+                return "The fleet broke even this week.";
+            }
+
             return
-                "The operation is continuing in a degraded state. " +
-                "Resources are limited and future planning may become " +
-                "increasingly difficult.";
-        }
-    
-        if (report.NetIncome > 0)
-        {
-            return
-                "The fleet ended the week with a positive " + "operating result.";
+                "The fleet ended the week at a loss. " +
+                "Review your maintenance, driver agreements, " +
+                "and responses to operational events.";
         }
 
-        if (report.NetIncome == 0)
+        WeeklyAssessment assessment = report.Assessment;
+
+        string result = assessment.Headline + "\n\n" + assessment.Overview;
+
+        if (assessment.Findings == null || assessment.Findings.Count == 0)
+            return result;
+
+        // Prioritize serious concerns over positive findings.
+        var orderedFindings = assessment.Findings
+            .OrderBy(f => f.Severity)
+            .Take(4)
+            .ToList();
+
+        result += "\n\n";
+
+        foreach (WeeklyAssessmentFinding finding in orderedFindings)
         {
-            return
-                "The fleet broke even this week.";
+            result +=
+                "[" + finding.Category + "] " +
+                finding.Title + "\n" +
+                finding.Description + "\n\n";
         }
 
-        return
-            "The fleet ended the week at a loss. " +
-            "Review your maintenance, driver agreements, " +
-            "and responses to operational events.";
+        return result.Trim();
     }
+
 
     private void BuildFleetRows()
     {

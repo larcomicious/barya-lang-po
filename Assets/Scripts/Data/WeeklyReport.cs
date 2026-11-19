@@ -24,4 +24,5 @@ public class WeeklyReport
 
     public WeeklyStateSnapshot WeekStartState;
     public WeeklyStateSnapshot WeekEndState;
+    public WeeklyAssessment Assessment;
 }

@@ -1240,6 +1240,9 @@ public class SimulationState : IGameState
 
         report.WeekEndState = CaptureStateSnapshot(WeeklySnapshotMoment.WeekEndAfterSettlement, numberOfDays);
 
+        // Generate the weekly assessment from the completed report.
+        report.Assessment = WeeklyAssessmentGenerator.Generate(report);
+
         // Preserve the existing weekly change log.
         report.ChangeLog.Clear();
         report.ChangeLog.AddRange(weeklyChanges);
