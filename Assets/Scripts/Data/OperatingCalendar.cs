@@ -13,13 +13,13 @@ public static class OperatingCalendar
 
     private static readonly string[] WeekdayNames =
     {
-        "MONDAY",
-        "TUESDAY",
-        "WEDNESDAY",
-        "THURSDAY",
-        "FRIDAY",
-        "SATURDAY",
-        "SUNDAY"
+        "MON",
+        "TUES",
+        "WED",
+        "THURS",
+        "FRI",
+        "SAT",
+        "SUN"
     };
 
     // dayOfWeek uses Monday = 1 through Sunday = 7.

@@ -59,8 +59,9 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private TMP_Text speedButtonText;
 
     [Header("Simulation Controls")]
-    [SerializeField] private Button pauseButton;
-    [SerializeField] private TMP_Text pauseButtonText;
+    [SerializeField] private Button pauseResumeButton;
+    [SerializeField] private Sprite[] pauseResumeSprites;
+    private int pauseResumeSpriteIndex = 0;
 
     [Header("Week Complete")]
     [SerializeField] private GameObject weekCompletePanel;
@@ -100,11 +101,11 @@ public class SimulationUI : MonoBehaviour
 
         RefreshSpeedControl(simulationState.SimulationSpeed);
 
-        if (pauseButton != null)
+        if (pauseResumeButton != null)
         {
-            pauseButton.onClick.RemoveListener(OnPauseButtonClicked);
-            pauseButton.onClick.AddListener(OnPauseButtonClicked);
-            pauseButton.interactable = true;
+            pauseResumeButton.onClick.RemoveListener(OnPauseButtonClicked);
+            pauseResumeButton.onClick.AddListener(OnPauseButtonClicked);
+            pauseResumeButton.interactable = true;
         }
 
         RefreshPauseControl(false);
@@ -134,7 +135,7 @@ public class SimulationUI : MonoBehaviour
 
         weekText.text = $"WEEK {session.CurrentWeek}";
 
-        dayText.text = simulationState.CurrentCalendarLabel;
+        dayText.text = simulationState.CurrentWeekdayName;
 
         capitalText.text = $"₱{session.Capital:N0}";
 
@@ -337,8 +338,8 @@ public class SimulationUI : MonoBehaviour
         if (weekCompletePanel != null)
             weekCompletePanel.SetActive(true);
 
-        if (pauseButton != null)
-            pauseButton.interactable = false;
+        if (pauseResumeButton != null)
+            pauseResumeButton.interactable = false;
     }
 
     private void OnContinueToSettlementClicked()
@@ -406,8 +407,8 @@ public class SimulationUI : MonoBehaviour
             speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
         }
 
-        if (pauseButton != null)
-            pauseButton.onClick.RemoveListener(OnPauseButtonClicked);
+        if (pauseResumeButton != null)
+            pauseResumeButton.onClick.RemoveListener(OnPauseButtonClicked);
 
         if (continueToSettlementButton != null)
         {
@@ -458,7 +459,7 @@ public class SimulationUI : MonoBehaviour
         if (speedButtonText == null)
             return;
 
-        speedButtonText.text = $"SPEED {speed:0.#}×";
+        speedButtonText.text = $"{speed:0.#}x";
     }
 
     private void OnPauseButtonClicked()
@@ -466,15 +467,20 @@ public class SimulationUI : MonoBehaviour
         if (simulationState == null)
             return;
 
+        pauseResumeSpriteIndex++;
+
+        if (pauseResumeSpriteIndex >= 2)
+            pauseResumeSpriteIndex = 0;
+
         simulationState.ToggleSimulationPause();
     }
 
     public void RefreshPauseControl(bool manuallyPaused)
     {
-        if (pauseButtonText == null)
+        if (pauseResumeButton == null)
             return;
 
-        pauseButtonText.text = manuallyPaused ? "RESUME" : "PAUSE";
+        pauseResumeButton.image.sprite = pauseResumeSprites[pauseResumeSpriteIndex];
     }
 
 // ┌────────────────────────────────────────────────────┐
