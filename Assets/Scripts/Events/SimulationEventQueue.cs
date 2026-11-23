@@ -5,11 +5,31 @@ using UnityEngine;
 public class SimulationEventQueue : MonoBehaviour
 {
     public const int MaximumActiveEvents = 3;
+
     private readonly List<GameEvent> activeEvents = new();
     private Action<GameEvent> onEventAdded;
 
     public int ActiveCount => activeEvents.Count;
     public bool HasCapacity => ActiveCount < MaximumActiveEvents;
+
+    // Allows SimulationState to inspect and update all active events.
+    public IReadOnlyList<GameEvent> ActiveEvents => activeEvents;
+
+    public int ActiveUrgentCount
+    {
+        get
+        {
+            int count = 0;
+
+            foreach (GameEvent gameEvent in activeEvents)
+            {
+                if (gameEvent != null && gameEvent.Urgency == EventUrgency.Urgent)
+                    count++;
+            }
+
+            return count;
+        }
+    }
 
     public bool Contains(GameEvent gameEvent)
     {

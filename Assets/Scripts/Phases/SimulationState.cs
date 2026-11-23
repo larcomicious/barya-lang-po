@@ -35,10 +35,22 @@ public class SimulationState : IGameState
 
     private bool isRunning;
     private bool isPaused;
+    private bool isManuallyPaused;
+    private bool weekEndingPending;
+    private float pendingHandlingMinutes;
+
+    private const int MaximumActiveUrgentEvents = 2;
+    private const float TimeStepEpsilon = 0.0001f;
+
+    // Events waiting for an urgent slot to become available.
+    // Their response windows do not start until they are presented.
+    private readonly Queue<GameEvent> pendingEventPresentations = new();
 
     private int weeklyIncome;
     private int weeklyEventIncome;
     private int weeklyEventExpenses;
+
+    public bool IsManuallyPaused => isManuallyPaused;
 
     public int CurrentDay => currentDay;
     public int NumberOfDays => numberOfDays;
@@ -139,6 +151,11 @@ public class SimulationState : IGameState
         selectedEvent = null;
         eventRecords.Clear();
         eventQueue?.Clear();
+        pendingEventPresentations.Clear();
+
+        pendingHandlingMinutes = 0f;
+        weekEndingPending = false;
+        isManuallyPaused = false;
 
         if (simulationUI != null)
         {
@@ -151,30 +168,69 @@ public class SimulationState : IGameState
         isPaused = false;
     }
 
+    // public void UpdateState()
+    // {
+    //     if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
+    //         return;
+
+    //     float simulationDeltaTime = Time.deltaTime * SimulationSpeed;
+
+    //     dayTimer -= simulationDeltaTime;
+
+    //     if (dayTimer < 0f)
+    //         dayTimer = 0f;
+
+    //     UpdateEventScheduler();
+        
+    //     if (dayTimer <= 0f)
+    //     {
+    //         CompleteCurrentDay();
+    //     }
+
+    //     simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
+
+    //     // Fleet dispatch progress should remain stopped
+    //     // while the entire operation is suspended.
+    //     if (session.IsFleetSuspended)
+    //     {
+    //         simulationUI.RefreshDispatchProgress(0f);
+    //     }
+    //     else
+    //     {
+    //         simulationUI.RefreshDispatchProgress(
+    //             1f - (dayTimer / dayDuration)
+    //         );
+    //     }
+    // }
     public void UpdateState()
     {
         if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
             return;
 
-        float simulationDeltaTime = Time.deltaTime * SimulationSpeed;
-
-        dayTimer -= simulationDeltaTime;
-
-        if (dayTimer < 0f)
-            dayTimer = 0f;
-
-        UpdateEventScheduler();
-        
-        if (dayTimer <= 0f)
+        if (weekEndingPending)
         {
-            CompleteCurrentDay();
+            TryCompleteWeekEndIfReady();
+            RefreshOperatingUI();
+            return;
         }
 
-        simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
+        float simulationDeltaTime = Time.deltaTime * SimulationSpeed;
 
-        // Fleet dispatch progress should remain stopped
-        // while the entire operation is suspended.
-        if (session.IsFleetSuspended)
+        AdvanceSimulationSeconds(simulationDeltaTime);
+    }
+
+    private void RefreshOperatingUI()
+    {
+        if (simulationUI == null || dayDuration <= 0f)
+            return;
+
+        simulationUI.RefreshTimer(
+            dayTimer,
+            dayDuration,
+            SimulationSpeed
+        );
+
+        if (session != null && session.IsFleetSuspended)
         {
             simulationUI.RefreshDispatchProgress(0f);
         }
@@ -185,6 +241,7 @@ public class SimulationState : IGameState
             );
         }
     }
+
 
     private void SetupSimulation()
     {
@@ -209,6 +266,11 @@ public class SimulationState : IGameState
         selectedEvent = null;
         eventRecords.Clear();
         activeEventRecord = null;
+        pendingEventPresentations.Clear();
+
+        pendingHandlingMinutes = 0f;
+        weekEndingPending = false;
+        isManuallyPaused = false;
 
         eventsScheduledThisWeek = 0;
         eventsScheduledToday = 0;
@@ -226,17 +288,37 @@ public class SimulationState : IGameState
     private void StartSimulation()
     {
         isRunning = true;
+        isManuallyPaused = false;
         isPaused = false;
     }
 
     public void PauseSimulation()
     {
+        isManuallyPaused = true;
         isPaused = true;
+
+        // simulationUI.RefreshPauseControl(true);
     }
 
     public void ResumeSimulation()
     {
-        isPaused = false;
+        isManuallyPaused = false;
+
+        // An open event decision panel still requires the simulation to pause.
+        isPaused = selectedEvent != null;
+
+        // simulationUI.RefreshPauseControl(false);
+
+        if (!isPaused)
+            ConsumePendingHandlingTime();
+    }
+
+    public void ToggleSimulationPause()
+    {
+        if (isManuallyPaused)
+            ResumeSimulation();
+        else
+            PauseSimulation();
     }
 
     private void ApplyCurrentDailyBoundary()
@@ -267,18 +349,12 @@ public class SimulationState : IGameState
 
     private void CompleteCurrentDay()
     {
-        if (!isRunning || selectedEvent != null || currentPhase != SimulationPhase.Operating || dayTimer > 0f)
+        if (!isRunning || currentPhase != SimulationPhase.Operating || dayTimer > TimeStepEpsilon)
             return;
 
-        // M2 temporary rule:
-        // The operating day cannot close while incidents remain unresolved.
-        if (eventQueue != null && eventQueue.ActiveCount > 0)
-            return;
-
+        // Daily operations settle even if incidents remain unresolved.
+        // Their response windows pause overnight.
         SimulateDay();
-
-        if (selectedEvent != null)
-            return;
 
         FinishDay();
     }
@@ -413,7 +489,7 @@ public class SimulationState : IGameState
 
         selectedEvent = gameEvent;
 
-        // Opening a decision panel pauses the entire simulation.
+        // Opening a decision panel pauses all operating-time systems.
         isPaused = true;
 
         simulationUI.OpenEventPanel(gameEvent);
@@ -424,12 +500,15 @@ public class SimulationState : IGameState
         if (selectedEvent == null)
             return;
 
-        // Closing without choosing leaves the incident active.
         selectedEvent = null;
 
         simulationUI.CloseEventPanel();
 
-        isPaused = false;
+        // Preserve a manually activated global pause.
+        isPaused = isManuallyPaused;
+
+        if (!isPaused)
+            ConsumePendingHandlingTime();
     }
 
     public void ResolveEvent(GameEvent gameEvent, int choiceIndex)
@@ -440,7 +519,8 @@ public class SimulationState : IGameState
         if (choiceIndex < 0 || choiceIndex >= gameEvent.Choices.Count)
             return;
 
-        if (!eventRecords.TryGetValue(gameEvent, out WeeklyEventRecord eventRecord)) {
+        if (!eventRecords.TryGetValue(gameEvent, out WeeklyEventRecord eventRecord))
+        {
             Debug.LogError($"[SimulationState] Missing event record for {gameEvent.Title}.");
 
             return;
@@ -448,12 +528,19 @@ public class SimulationState : IGameState
 
         EventChoice choice = gameEvent.Choices[choiceIndex];
 
-        // Preserve the choice associated with this particular event.
+        int handlingTime = Mathf.Max(0, choice.HandlingTimeMinutes);
+
+        // Record the player's decision and when it was made.
         eventRecord.ChoiceId = choice.ChoiceId;
         eventRecord.ChoiceText = choice.Text;
         eventRecord.ChoiceSummary = choice.Summary;
+        eventRecord.HandlingTimeMinutes = handlingTime;
 
-        // Consequence changes will be recorded against the correct event.
+        eventRecord.ResolutionWeek = session.CurrentWeek;
+        eventRecord.ResolutionDay = currentDay;
+        eventRecord.ResolutionTime = GetCurrentClockTime();
+
+        // Apply the selected consequences immediately.
         activeEventRecord = eventRecord;
 
         ApplyChoice(gameEvent, choice);
@@ -466,17 +553,30 @@ public class SimulationState : IGameState
             false
         );
 
-        // Remove only the event that was resolved.
+        // Resolve only the selected incident.
         eventQueue.Remove(gameEvent);
         eventRecords.Remove(gameEvent);
 
         simulationUI.RemoveEventNotification(gameEvent);
 
         selectedEvent = null;
-
         simulationUI.CloseEventPanel();
 
-        isPaused = false;
+        isPaused = isManuallyPaused;
+
+        // A waiting event may now be presented.
+        // Its response window begins before this action's handling time.
+        TryPresentPendingEvents();
+
+        pendingHandlingMinutes += handlingTime;
+
+        if (!isPaused)
+            ConsumePendingHandlingTime();
+
+        if (weekEndingPending)
+            TryCompleteWeekEndIfReady();
+
+        simulationUI.Refresh();
     }
 
     private void ApplyChoice(GameEvent gameEvent, EventChoice choice)
@@ -896,6 +996,22 @@ public class SimulationState : IGameState
         {
             ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay() + 1);
 
+            // Do not carry active incidents into the next week's planning phase.
+            // Remaining events can be resolved during the end-of-week closeout.
+            if (GetOutstandingEventCount() > 0)
+            {
+                weekEndingPending = true;
+                dayTimer = 0f;
+
+                simulationUI.AddTerminalMessage(
+                    "OPERATING WEEK CLOSED. Resolve remaining incidents " +
+                    "before weekly settlement. Response windows are paused."
+                );
+
+                simulationUI.Refresh();
+                return;
+            }
+
             EnterWeekCompleteState();
             return;
         }
@@ -908,12 +1024,11 @@ public class SimulationState : IGameState
         eventsScheduledToday = 0;
 
         dayTimer = dayDuration;
-
-        isPaused = false;
+        isPaused = isManuallyPaused;
 
         simulationUI.AddTerminalMessage($"DAY {currentDay}: Dispatch beginning.");
-        LogOperatingDayDetails();
 
+        LogOperatingDayDetails();
         simulationUI.Refresh();
     }
 
@@ -1152,50 +1267,193 @@ public class SimulationState : IGameState
         // return 1f;
     }
 
-    private void UpdateEventScheduler()
+    // private void UpdateEventScheduler()
+    // {
+    //     if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
+    //         return;
+
+    //     // Do not generate additional events if the active-event limit is reached.
+    //     if (eventQueue == null || !eventQueue.HasCapacity)
+    //         return;
+
+    //     // Never generate events outside operating hours.
+    //     if (dayTimer <= 0f)
+    //         return;
+
+    //     // PRIORITY 1: Guaranteed milestones and due follow-ups.
+    //     if (eventManager.TryGetPriorityEvent(session.Fleet, currentDay, out GameEvent priorityEvent))
+    //     {
+    //         QueueScheduledEvent(priorityEvent);
+    //         return;
+    //     }
+
+    //     // Ordinary event scheduling retains its existing limits.
+    //     if (eventsScheduledThisWeek >= eventsTargetThisWeek)
+    //         return;
+
+    //     if (eventsScheduledToday >= dailyEventLimit)
+    //         return;
+
+    //     eventTimer -= Time.deltaTime * SimulationSpeed;
+
+    //     if (eventTimer > 0f)
+    //         return;
+
+    //     TryScheduleEvent();
+    // }
+
+    // private void TryScheduleEvent()
+    // {
+    //     int difficulty = gameManager.CampaignManager.GetDifficultyLevel();
+
+    //     if (eventManager.TryGetRegularEvent(
+    //         session.Fleet,
+    //         currentDay,
+    //         difficulty,
+    //         out GameEvent gameEvent))
+    //     {
+    //         QueueScheduledEvent(gameEvent);
+    //     }
+    //     else
+    //     {
+    //         // No eligible event. Retry without consuming an event slot.
+    //         eventTimer = Mathf.Min(1.0f, dayDuration * 0.25f);
+    //     }
+    // }
+
+    // private void QueueScheduledEvent(GameEvent gameEvent)
+    // {
+    //     if (gameEvent == null || eventQueue == null)
+    //         return;
+
+    //     if (!eventQueue.TryAdd(gameEvent))
+    //         return;
+
+    //     // All accepted events count toward existing weekly and daily targets.
+    //     eventsScheduledThisWeek++;
+    //     eventsScheduledToday++;
+
+    //     eventTimer = GetNextEventDelay();
+
+    //     simulationUI.AddTerminalMessage($"EVENT RECEIVED: {gameEvent.Title}");
+
+    //     Debug.Log(
+    //         $"[EventScheduler] Added '{gameEvent.Title}'. " +
+    //         $"Active: {eventQueue.ActiveCount}/{SimulationEventQueue.MaximumActiveEvents} | " +
+    //         $"Weekly: {eventsScheduledThisWeek}/{eventsTargetThisWeek} | " +
+    //         $"Daily: {eventsScheduledToday}/{dailyEventLimit}"
+    //     );
+    // }
+
+    // private void OnEventReady(GameEvent queuedEvent)
+    // {
+    //     if (queuedEvent == null)
+    //         return;
+
+    //     Jeepney target = queuedEvent.TargetJeepney;
+
+    //     WeeklyEventRecord eventRecord = new WeeklyEventRecord
+    //     {
+    //         Day = currentDay,
+
+    //         EventId = queuedEvent.Id,
+    //         Category = queuedEvent.Category,
+    //         Title = queuedEvent.Title,
+    //         Description = queuedEvent.Description,
+
+    //         TargetJeepneyId = target != null ? target.Id : "",
+    //         TargetJeepneyName = target != null ? target.Name : "",
+
+    //         TargetDriverName =
+    //             target != null && target.AssignedDriver != null
+    //                 ? target.AssignedDriver.Name
+    //                 : ""
+    //     };
+
+    //     // Each event gets its own record.
+    //     weeklyEventRecords.Add(eventRecord);
+    //     eventRecords[queuedEvent] = eventRecord;
+
+    //     // Show the new event without pausing the simulation.
+    //     simulationUI.ShowEventNotification(queuedEvent);
+    // }
+    private int GetOutstandingEventCount()
     {
-        if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating)
+        int activeCount = eventQueue != null ? eventQueue.ActiveCount : 0;
+
+        return activeCount + pendingEventPresentations.Count;
+    }
+
+    private bool HasTotalEventCapacity()
+    {
+        return GetOutstandingEventCount() < SimulationEventQueue.MaximumActiveEvents;
+    }
+
+    private bool CanPresentEventImmediately(GameEvent gameEvent)
+    {
+        if (gameEvent == null || eventQueue == null || !eventQueue.HasCapacity)
+            return false;
+
+        if (gameEvent.Urgency == EventUrgency.Urgent && eventQueue.ActiveUrgentCount >= MaximumActiveUrgentEvents)
+            return false;
+
+        return true;
+    }
+
+    private void TryPresentPendingEvents()
+    {
+        if (eventQueue == null)
             return;
 
-        // Do not generate additional events if the active-event limit is reached.
-        if (eventQueue == null || !eventQueue.HasCapacity)
+        while (pendingEventPresentations.Count > 0)
+        {
+            GameEvent nextEvent = pendingEventPresentations.Peek();
+
+            if (!CanPresentEventImmediately(nextEvent))
+                break;
+
+            pendingEventPresentations.Dequeue();
+
+            if (!eventQueue.TryAdd(nextEvent))
+            {
+                pendingEventPresentations.Enqueue(nextEvent);
+                break;
+            }
+        }
+    }
+
+    private bool CanAdvanceRegularEventTimer()
+    {
+        return !weekEndingPending &&
+            HasTotalEventCapacity() &&
+            eventsScheduledThisWeek < eventsTargetThisWeek &&
+            eventsScheduledToday < dailyEventLimit;
+    }
+
+    private void TryScheduleEventsAtCurrentTime()
+    {
+        if (!isRunning || isPaused || currentPhase != SimulationPhase.Operating || weekEndingPending || dayTimer <= TimeStepEpsilon || !HasTotalEventCapacity())
             return;
 
-        // Never generate events outside operating hours.
-        if (dayTimer <= 0f)
-            return;
-
-        // PRIORITY 1: Guaranteed milestones and due follow-ups.
+        // Preserve the existing priority system.
         if (eventManager.TryGetPriorityEvent(session.Fleet, currentDay, out GameEvent priorityEvent))
         {
             QueueScheduledEvent(priorityEvent);
             return;
         }
 
-        // Ordinary event scheduling retains its existing limits.
-        if (eventsScheduledThisWeek >= eventsTargetThisWeek)
+        if (eventsScheduledThisWeek >= eventsTargetThisWeek || eventsScheduledToday >= dailyEventLimit)
             return;
 
-        if (eventsScheduledToday >= dailyEventLimit)
-            return;
-
-        eventTimer -= Time.deltaTime * SimulationSpeed;
-
-        if (eventTimer > 0f)
-            return;
-
-        TryScheduleEvent();
+        if (eventTimer <= TimeStepEpsilon)
+            TryScheduleEvent();
     }
 
     private void TryScheduleEvent()
     {
         int difficulty = gameManager.CampaignManager.GetDifficultyLevel();
 
-        if (eventManager.TryGetRegularEvent(
-            session.Fleet,
-            currentDay,
-            difficulty,
-            out GameEvent gameEvent))
+        if (eventManager.TryGetRegularEvent(session.Fleet, currentDay, difficulty, out GameEvent gameEvent))
         {
             QueueScheduledEvent(gameEvent);
         }
@@ -1208,26 +1466,45 @@ public class SimulationState : IGameState
 
     private void QueueScheduledEvent(GameEvent gameEvent)
     {
-        if (gameEvent == null || eventQueue == null)
+        if (gameEvent == null || eventQueue == null || !HasTotalEventCapacity())
             return;
 
-        if (!eventQueue.TryAdd(gameEvent))
-            return;
-
-        // All accepted events count toward existing weekly and daily targets.
         eventsScheduledThisWeek++;
         eventsScheduledToday++;
 
         eventTimer = GetNextEventDelay();
 
-        simulationUI.AddTerminalMessage($"EVENT RECEIVED: {gameEvent.Title}");
+        if (CanPresentEventImmediately(gameEvent))
+        {
+            eventQueue.TryAdd(gameEvent);
+        }
+        else
+        {
+            // The event is generated, but waits until an urgent slot is available.
+            // Its response window has not started.
+            pendingEventPresentations.Enqueue(gameEvent);
+
+            simulationUI.AddTerminalMessage($"EVENT WAITING FOR DISPATCH CAPACITY: {gameEvent.Title}");
+        }
 
         Debug.Log(
-            $"[EventScheduler] Added '{gameEvent.Title}'. " +
-            $"Active: {eventQueue.ActiveCount}/{SimulationEventQueue.MaximumActiveEvents} | " +
-            $"Weekly: {eventsScheduledThisWeek}/{eventsTargetThisWeek} | " +
+            $"[EventScheduler] Generated '{gameEvent.Title}'. " +
+            $"Active: {eventQueue.ActiveCount}, " +
+            $"Waiting: {pendingEventPresentations.Count}, " +
+            $"Urgent: {eventQueue.ActiveUrgentCount}/{MaximumActiveUrgentEvents}, " +
+            $"Weekly: {eventsScheduledThisWeek}/{eventsTargetThisWeek}, " +
             $"Daily: {eventsScheduledToday}/{dailyEventLimit}"
         );
+    }
+
+    private string GetCurrentClockTime()
+    {
+        if (dayDuration <= 0f)
+            return "5:00 AM";
+
+        float progress = 1f - (dayTimer / dayDuration);
+
+        return OperatingCalendar.FormatClockTime(progress);
     }
 
     private void OnEventReady(GameEvent queuedEvent)
@@ -1235,16 +1512,25 @@ public class SimulationState : IGameState
         if (queuedEvent == null)
             return;
 
+        // Response windows begin only when the event becomes visible.
+        queuedEvent.RemainingResponseMinutes = Mathf.Max(0f, queuedEvent.ResponseWindowMinutes);
+
+        queuedEvent.ResponseWindowStarted = queuedEvent.HasResponseDeadline;
+
         Jeepney target = queuedEvent.TargetJeepney;
 
         WeeklyEventRecord eventRecord = new WeeklyEventRecord
         {
+            Week = session.CurrentWeek,
             Day = currentDay,
+            TriggerTime = GetCurrentClockTime(),
 
             EventId = queuedEvent.Id,
             Category = queuedEvent.Category,
+            Urgency = queuedEvent.Urgency,
             Title = queuedEvent.Title,
             Description = queuedEvent.Description,
+            ResponseWindowMinutes = queuedEvent.ResponseWindowMinutes,
 
             TargetJeepneyId = target != null ? target.Id : "",
             TargetJeepneyName = target != null ? target.Name : "",
@@ -1255,12 +1541,319 @@ public class SimulationState : IGameState
                     : ""
         };
 
-        // Each event gets its own record.
+        queuedEvent.EventRecord = eventRecord;
+
         weeklyEventRecords.Add(eventRecord);
         eventRecords[queuedEvent] = eventRecord;
 
-        // Show the new event without pausing the simulation.
         simulationUI.ShowEventNotification(queuedEvent);
+
+        Debug.Log(
+            $"[Event] Presented '{queuedEvent.Id}' at " +
+            $"{eventRecord.TriggerTime}. Urgency: {queuedEvent.Urgency}; " +
+            (queuedEvent.HasResponseDeadline
+                ? $"response window: {queuedEvent.ResponseWindowMinutes} operating minutes."
+                : "no response deadline.")
+        );
+    }
+
+    private float GetSecondsUntilNextResponseDeadline(float operatingMinutesPerSecond)
+    {
+        if (eventQueue == null || operatingMinutesPerSecond <= 0f)
+            return float.MaxValue;
+
+        float nextDeadlineSeconds = float.MaxValue;
+
+        foreach (GameEvent gameEvent in eventQueue.ActiveEvents)
+        {
+            if (gameEvent == null || !gameEvent.ResponseWindowStarted || !gameEvent.HasResponseDeadline)
+                continue;
+
+            float remainingMinutes = Mathf.Max(0f, gameEvent.RemainingResponseMinutes);
+            float secondsUntilDeadline = remainingMinutes / operatingMinutesPerSecond;
+            nextDeadlineSeconds = Mathf.Min(nextDeadlineSeconds, secondsUntilDeadline);
+        }
+
+        return nextDeadlineSeconds;
+    }
+
+    private void ProcessExpiredResponseWindows()
+    {
+        if (eventQueue == null)
+            return;
+
+        List<GameEvent> expiredEvents = new List<GameEvent>();
+
+        foreach (GameEvent gameEvent in eventQueue.ActiveEvents)
+        {
+            if (gameEvent != null &&
+                gameEvent.ResponseWindowStarted &&
+                gameEvent.HasResponseDeadline &&
+                gameEvent.RemainingResponseMinutes <= TimeStepEpsilon)
+            {
+                expiredEvents.Add(gameEvent);
+            }
+        }
+
+        foreach (GameEvent gameEvent in expiredEvents)
+            ApplyTimeoutOutcome(gameEvent);
+    }
+
+    private void ApplyTimeoutOutcome(GameEvent gameEvent)
+    {
+        if (gameEvent == null || eventQueue == null || !eventQueue.Contains(gameEvent))
+            return;
+
+        if (!eventRecords.TryGetValue(gameEvent, out WeeklyEventRecord eventRecord))
+        {
+            Debug.LogError(
+                $"[SimulationState] Missing event record for timed-out event '{gameEvent.Title}'."
+            );
+
+            return;
+        }
+
+        eventRecord.TimedOut = true;
+        eventRecord.ResolutionWeek = session.CurrentWeek;
+        eventRecord.ResolutionDay = currentDay;
+        eventRecord.ResolutionTime = GetCurrentClockTime();
+
+        eventRecord.TimeoutSummary = "The response window expired without a decision.";
+
+        // Associate timeout consequences with this event's history.
+        activeEventRecord = eventRecord;
+
+        if (gameEvent.TimeoutConsequences != null)
+        {
+            foreach (EventConsequence consequence
+                    in gameEvent.TimeoutConsequences)
+            {
+                if (consequence == null)
+                    continue;
+
+                ApplyConsequence(gameEvent, consequence);
+            }
+        }
+
+        activeEventRecord = null;
+
+        RecordChange(
+            "EVENT",
+            $"TIMEOUT: {gameEvent.Title}. The response window expired.",
+            false
+        );
+
+        simulationUI.AddTerminalMessage(
+            $"RESPONSE MISSED: {gameEvent.Title}"
+        );
+
+        eventQueue.Remove(gameEvent);
+        eventRecords.Remove(gameEvent);
+
+        simulationUI.RemoveEventNotification(gameEvent);
+
+        TryPresentPendingEvents();
+
+        simulationUI.Refresh();
+
+        if (weekEndingPending)
+            TryCompleteWeekEndIfReady();
+    }
+
+    private void AdvanceResponseWindows(float elapsedOperatingMinutes)
+    {
+        if (eventQueue == null || elapsedOperatingMinutes <= 0f)
+            return;
+
+        foreach (GameEvent gameEvent in eventQueue.ActiveEvents)
+        {
+            if (gameEvent == null ||
+                !gameEvent.ResponseWindowStarted ||
+                !gameEvent.HasResponseDeadline)
+            {
+                continue;
+            }
+
+            gameEvent.RemainingResponseMinutes = Mathf.Max(
+                0f,
+                gameEvent.RemainingResponseMinutes - elapsedOperatingMinutes
+            );
+        }
+    }
+
+    private float AdvanceSimulationSeconds(float requestedSimulationSeconds)
+    {
+        if (requestedSimulationSeconds <= 0f ||
+            dayDuration <= 0f ||
+            weekEndingPending)
+        {
+            return requestedSimulationSeconds;
+        }
+
+        float remainingSeconds = requestedSimulationSeconds;
+        int iterationCount = 0;
+
+        while (remainingSeconds > TimeStepEpsilon &&
+            isRunning &&
+            !isPaused &&
+            currentPhase == SimulationPhase.Operating &&
+            !weekEndingPending)
+        {
+            iterationCount++;
+
+            if (iterationCount > 10000)
+            {
+                Debug.LogError(
+                    "[SimulationState] Time advancement exceeded its safety limit. " +
+                    "Remaining simulation time was not processed."
+                );
+
+                break;
+            }
+
+            TryPresentPendingEvents();
+            ProcessExpiredResponseWindows();
+            TryScheduleEventsAtCurrentTime();
+
+            if (dayTimer <= TimeStepEpsilon)
+            {
+                CompleteCurrentDay();
+                continue;
+            }
+
+            // Find the next point where something important happens.
+            float stepSeconds = Mathf.Min(
+                remainingSeconds,
+                dayTimer
+            );
+
+            bool advanceEventTimer = CanAdvanceRegularEventTimer();
+
+            if (advanceEventTimer)
+            {
+                stepSeconds = Mathf.Min(
+                    stepSeconds,
+                    Mathf.Max(0f, eventTimer)
+                );
+            }
+
+            float operatingMinutesPerSecond =
+                OperatingCalendar.OperatingMinutesPerDay / dayDuration;
+
+            float secondsUntilDeadline =
+                GetSecondsUntilNextResponseDeadline(
+                    operatingMinutesPerSecond
+                );
+
+            if (secondsUntilDeadline <= TimeStepEpsilon)
+            {
+                ProcessExpiredResponseWindows();
+                continue;
+            }
+
+            stepSeconds = Mathf.Min(
+                stepSeconds,
+                secondsUntilDeadline
+            );
+
+            if (stepSeconds <= TimeStepEpsilon)
+            {
+                ProcessExpiredResponseWindows();
+
+                if (dayTimer <= TimeStepEpsilon)
+                    CompleteCurrentDay();
+
+                continue;
+            }
+
+            // Advance the operating clock.
+            dayTimer = Mathf.Max(
+                0f,
+                dayTimer - stepSeconds
+            );
+
+            // Advance regular event scheduling.
+            if (advanceEventTimer)
+            {
+                eventTimer = Mathf.Max(
+                    0f,
+                    eventTimer - stepSeconds
+                );
+            }
+
+            // Convert elapsed simulation seconds into operating minutes.
+            float elapsedOperatingMinutes =
+                stepSeconds * operatingMinutesPerSecond;
+
+            AdvanceResponseWindows(elapsedOperatingMinutes);
+
+            remainingSeconds = Mathf.Max(
+                0f,
+                remainingSeconds - stepSeconds
+            );
+
+            // Handle timeouts before daily settlement if both occur together.
+            ProcessExpiredResponseWindows();
+
+            if (dayTimer <= TimeStepEpsilon)
+                CompleteCurrentDay();
+        }
+
+        RefreshOperatingUI();
+
+        return remainingSeconds;
+    }
+
+    private void ConsumePendingHandlingTime()
+    {
+        if (pendingHandlingMinutes <= 0f ||
+            isPaused ||
+            !isRunning ||
+            currentPhase != SimulationPhase.Operating)
+        {
+            return;
+        }
+
+        float handlingMinutes = pendingHandlingMinutes;
+        pendingHandlingMinutes = 0f;
+
+        simulationUI.AddTerminalMessage(
+            $"OPERATOR HANDLING TIME: {handlingMinutes:0.#} operating minute(s)."
+        );
+
+        // Convert handling minutes into the same simulation-time units used
+        // by dayTimer. The current simulation speed does not multiply this cost.
+        float handlingSimulationSeconds =
+            handlingMinutes * dayDuration /
+            OperatingCalendar.OperatingMinutesPerDay;
+
+        float unprocessedSeconds = AdvanceSimulationSeconds(
+            handlingSimulationSeconds
+        );
+
+        if (unprocessedSeconds > TimeStepEpsilon)
+        {
+            float afterHoursMinutes =
+                unprocessedSeconds *
+                OperatingCalendar.OperatingMinutesPerDay /
+                dayDuration;
+
+            simulationUI.AddTerminalMessage(
+                $"AFTER-HOURS CLOSEOUT: {afterHoursMinutes:0.#} minute(s) " +
+                "occurred after the operating week closed. Response windows " +
+                "and the operating clock remain paused."
+            );
+        }
+    }
+
+    private void TryCompleteWeekEndIfReady()
+    {
+        if (!weekEndingPending || GetOutstandingEventCount() > 0)
+            return;
+
+        weekEndingPending = false;
+
+        EnterWeekCompleteState();
     }
 
     private void EndSimulation()
@@ -1372,6 +1965,11 @@ public class SimulationState : IGameState
         // Clear active event state.
         selectedEvent = null;
         eventRecords.Clear();
+        pendingEventPresentations.Clear();
+
+        pendingHandlingMinutes = 0f;
+        weekEndingPending = false;
+        isManuallyPaused = false;
 
         // Stop simulation.
         isRunning = false;
