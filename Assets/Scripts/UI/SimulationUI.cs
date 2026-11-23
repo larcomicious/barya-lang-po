@@ -58,6 +58,10 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private Button speedButton;
     [SerializeField] private TMP_Text speedButtonText;
 
+    [Header("Simulation Controls")]
+    [SerializeField] private Button pauseButton;
+    [SerializeField] private TMP_Text pauseButtonText;
+
     [Header("Week Complete")]
     [SerializeField] private GameObject weekCompletePanel;
     [SerializeField] private TMP_Text weekCompleteTitleText;
@@ -95,6 +99,15 @@ public class SimulationUI : MonoBehaviour
         }
 
         RefreshSpeedControl(simulationState.SimulationSpeed);
+
+        if (pauseButton != null)
+        {
+            pauseButton.onClick.RemoveListener(OnPauseButtonClicked);
+            pauseButton.onClick.AddListener(OnPauseButtonClicked);
+            pauseButton.interactable = true;
+        }
+
+        RefreshPauseControl(false);
 
         ClearEventNotifications();
 
@@ -192,37 +205,29 @@ public class SimulationUI : MonoBehaviour
             return;
         }
 
-        // Clone the notification template.
         GameObject notification = Instantiate(eventNotification, container);
 
         notification.name = $"EventNotification_{gameEvent.Id}";
         notification.SetActive(true);
 
-        TMP_Text notificationText = notification.GetComponentInChildren<TMP_Text>(true);
-
+        EventNotificationUI notificationUI = notification.GetComponent<EventNotificationUI>();
         Button notificationButton = notification.GetComponentInChildren<Button>(true);
 
-        if (notificationText == null || notificationButton == null)
+        if (notificationUI == null || notificationButton == null)
         {
             Debug.LogError(
-                "[SimulationUI] Notification template requires a TMP_Text and Button."
+                "[SimulationUI] Notification requires an EventNotificationUI " +
+                "component and a Button."
             );
 
             Destroy(notification);
             return;
         }
 
-        string targetName = "DISPATCH";
+        notificationUI.Initialize(gameEvent);
 
-        if (gameEvent.TargetJeepney != null)
-        {
-            targetName = gameEvent.TargetJeepney.AssignedDriver != null
-                ? gameEvent.TargetJeepney.AssignedDriver.Name
-                : gameEvent.TargetJeepney.Name;
-        }
-
-        notificationText.text = $"{targetName}: {gameEvent.Title}";
         notificationButton.onClick.RemoveAllListeners();
+
         notificationButton.onClick.AddListener(() =>
         {
             simulationState.OpenEvent(gameEvent);
@@ -243,6 +248,20 @@ public class SimulationUI : MonoBehaviour
             Destroy(notification);
 
         eventNotificationInstances.Remove(gameEvent);
+    }
+
+    public void RefreshEventNotifications()
+    {
+        foreach (GameObject notification in eventNotificationInstances.Values)
+        {
+            if (notification == null)
+                continue;
+
+            EventNotificationUI notificationUI = notification.GetComponent<EventNotificationUI>();
+
+            if (notificationUI != null)
+                notificationUI.Refresh();
+        }
     }
 
     private void ClearEventNotifications()
@@ -270,8 +289,7 @@ public class SimulationUI : MonoBehaviour
                     ? gameEvent.TargetJeepney.AssignedDriver.Name
                     : "No assigned driver";
 
-            eventTargetText.text =
-                $"{gameEvent.TargetJeepney.Name} - {driverName}";
+            eventTargetText.text = $"{gameEvent.TargetJeepney.Name} - {driverName}";
         }
         else
             eventTargetText.text = "";
@@ -284,7 +302,7 @@ public class SimulationUI : MonoBehaviour
 
             EventChoiceButtonUI button = Instantiate(eventChoicePrefab, choiceContainer);
 
-            button.Initialize(gameEvent.Choices[i].Text, () =>
+            button.Initialize(gameEvent.Choices[i], () =>
             {
                 simulationState.ResolveEvent(gameEvent, index);
             });
@@ -311,20 +329,16 @@ public class SimulationUI : MonoBehaviour
     public void ShowWeekComplete(int weekNumber)
     {
         if (weekCompleteTitleText != null)
-        {
-            weekCompleteTitleText.text =
-                $"WEEK {weekNumber} COMPLETE";
-        }
+            weekCompleteTitleText.text = $"WEEK {weekNumber} COMPLETE";
 
         if (speedButton != null)
-        {
             speedButton.interactable = false;
-        }
 
         if (weekCompletePanel != null)
-        {
             weekCompletePanel.SetActive(true);
-        }
+
+        if (pauseButton != null)
+            pauseButton.interactable = false;
     }
 
     private void OnContinueToSettlementClicked()
@@ -392,6 +406,9 @@ public class SimulationUI : MonoBehaviour
             speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
         }
 
+        if (pauseButton != null)
+            pauseButton.onClick.RemoveListener(OnPauseButtonClicked);
+
         if (continueToSettlementButton != null)
         {
             continueToSettlementButton.onClick.RemoveListener(
@@ -442,6 +459,22 @@ public class SimulationUI : MonoBehaviour
             return;
 
         speedButtonText.text = $"SPEED {speed:0.#}×";
+    }
+
+    private void OnPauseButtonClicked()
+    {
+        if (simulationState == null)
+            return;
+
+        simulationState.ToggleSimulationPause();
+    }
+
+    public void RefreshPauseControl(bool manuallyPaused)
+    {
+        if (pauseButtonText == null)
+            return;
+
+        pauseButtonText.text = manuallyPaused ? "RESUME" : "PAUSE";
     }
 
 // ┌────────────────────────────────────────────────────┐

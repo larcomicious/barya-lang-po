@@ -204,7 +204,7 @@
       "Description": "{DriverName} reports difficulty staying alert while operating {JeepneyName}. This is more than ordinary tiredness. Keeping the unit on the road could put the driver and passengers at risk.",
       "Enabled": true,
       "Urgency": "Urgent",
-      "ResponseWindowMinutes": 60,
+      "ResponseWindowMinutes": 600,
       "TimeoutConsequences": [
         {
           "FatigueChange": 10,
@@ -293,7 +293,7 @@
       "Description": "{JeepneyName} has developed a serious mechanical problem. The vehicle can still be operated, but continuing without repairs may cause further damage.",
       "Enabled": true,
       "Urgency": "TimeSensitive",
-      "ResponseWindowMinutes": 120,
+      "ResponseWindowMinutes": 1200,
       "TimeoutConsequences": [
         {
           "ConditionChange": -10,
@@ -366,7 +366,7 @@
       "Description": "{JeepneyName} is in critical condition. The mechanic warns that the vehicle is at serious risk of breaking down completely if it continues operating.",
       "Enabled": true,
       "Urgency": "Urgent",
-      "ResponseWindowMinutes": 60,
+      "ResponseWindowMinutes": 600,
       "TimeoutConsequences": [
         {
           "ConditionChange": -5,
@@ -419,7 +419,7 @@
       "Description": "{DriverName} says the current pace is no longer sustainable. Fatigue has reached a severe level, and they are asking to be taken off the road before it gets worse.",
       "Enabled": true,
       "Urgency": "TimeSensitive",
-      "ResponseWindowMinutes": 120,
+      "ResponseWindowMinutes": 1200,
       "TimeoutConsequences": [
         {
           "FatigueChange": 5,
@@ -549,7 +549,7 @@
       "Description": "{DriverName} has been feeling the strain of recent operating days and asks to be taken off the route for the rest of today's operations. If you grant the request, {JeepneyName} will miss today's boundary collection.",
       "Enabled": true,
       "Urgency": "TimeSensitive",
-      "ResponseWindowMinutes": 180,
+      "ResponseWindowMinutes": 1800,
       "TimeoutConsequences": [
         {
           "FatigueChange": 8,
@@ -676,7 +676,7 @@
       "Description": "{DriverName} reports that {JeepneyName} has developed an uneven engine sound. The unit is still running, but the driver is concerned that the problem may worsen if it is ignored.",
       "Enabled": true,
       "Urgency": "TimeSensitive",
-      "ResponseWindowMinutes": 180,
+      "ResponseWindowMinutes": 1800,
       "TimeoutConsequences": [
         {
           "ConditionChange": -8,
@@ -1162,7 +1162,7 @@
       "Description": "An LTFRB inspection team has stopped {JeepneyName} along its route. {DriverName} reports that the officers cannot verify one of the operating documents being presented. The operator's copy is available at the office, but resolving the discrepancy will take time.",
       "Enabled": true,
       "Urgency": "Urgent",
-      "ResponseWindowMinutes": 60,
+      "ResponseWindowMinutes": 600,
       "TimeoutConsequences": [
         {
           "CapitalChange": -1500,

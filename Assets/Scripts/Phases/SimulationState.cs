@@ -224,22 +224,14 @@ public class SimulationState : IGameState
         if (simulationUI == null || dayDuration <= 0f)
             return;
 
-        simulationUI.RefreshTimer(
-            dayTimer,
-            dayDuration,
-            SimulationSpeed
-        );
+        simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
 
         if (session != null && session.IsFleetSuspended)
-        {
             simulationUI.RefreshDispatchProgress(0f);
-        }
         else
-        {
-            simulationUI.RefreshDispatchProgress(
-                1f - (dayTimer / dayDuration)
-            );
-        }
+            simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
+        
+        simulationUI.RefreshEventNotifications();
     }
 
 
@@ -290,14 +282,19 @@ public class SimulationState : IGameState
         isRunning = true;
         isManuallyPaused = false;
         isPaused = false;
+
+        simulationUI.RefreshPauseControl(false);
     }
 
     public void PauseSimulation()
     {
+        if (!isRunning || currentPhase != SimulationPhase.Operating)
+            return;
+
         isManuallyPaused = true;
         isPaused = true;
 
-        // simulationUI.RefreshPauseControl(true);
+        simulationUI.RefreshPauseControl(true);
     }
 
     public void ResumeSimulation()
@@ -307,7 +304,7 @@ public class SimulationState : IGameState
         // An open event decision panel still requires the simulation to pause.
         isPaused = selectedEvent != null;
 
-        // simulationUI.RefreshPauseControl(false);
+        simulationUI.RefreshPauseControl(false);
 
         if (!isPaused)
             ConsumePendingHandlingTime();
