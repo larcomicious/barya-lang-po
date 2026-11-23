@@ -28,8 +28,6 @@ public class EventContentDefinition
     public string Title;
     public string Description;
     public bool Enabled = true;
-    public float ContentWeight = 1f;
-
     public List<EventContentChoice> Choices = new List<EventContentChoice>();
 
 }
@@ -513,14 +511,6 @@ public sealed class EventContentCatalog
         if (definition.Choices == null || definition.Choices.Count == 0)
         {
             Debug.LogError($"Event '{definition.Id}' has no choices.");
-            return;
-        }
-
-        if (definition.ContentWeight < 0f)
-        {
-            Debug.LogError(
-                $"Event '{definition.Id}' has a negative ContentWeight."
-            );
             return;
         }
 
@@ -1181,30 +1171,30 @@ public sealed class EventContentCatalog
         };
     }
 
-    private static EventContentDefinition SelectByWeight(
-        List<EventContentDefinition> definitions)
-    {
-        float totalWeight = 0f;
+    // private static EventContentDefinition SelectByWeight(
+    //     List<EventContentDefinition> definitions)
+    // {
+    //     float totalWeight = 0f;
 
-        foreach (EventContentDefinition definition in definitions)
-            totalWeight += definition.ContentWeight;
+    //     foreach (EventContentDefinition definition in definitions)
+    //         totalWeight += definition.ContentWeight;
 
-        if (totalWeight <= 0f)
-            return null;
+    //     if (totalWeight <= 0f)
+    //         return null;
 
-        float roll = UnityEngine.Random.value * totalWeight;
+    //     float roll = UnityEngine.Random.value * totalWeight;
 
-        foreach (EventContentDefinition definition in definitions)
-        {
-            roll -= definition.ContentWeight;
+    //     foreach (EventContentDefinition definition in definitions)
+    //     {
+    //         roll -= definition.ContentWeight;
 
-            if (roll <= 0f)
-                return definition;
-        }
+    //         if (roll <= 0f)
+    //             return definition;
+    //     }
 
-        // Protect against floating-point edge cases.
-        return definitions[definitions.Count - 1];
-    }
+    //     // Protect against floating-point edge cases.
+    //     return definitions[definitions.Count - 1];
+    // }
 
     private static string ApplyTokens(string text, Jeepney target)
     {

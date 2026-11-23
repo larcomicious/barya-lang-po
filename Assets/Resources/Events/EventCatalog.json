@@ -203,12 +203,21 @@
       "Title": "A Driver Is Becoming Drowsy",
       "Description": "{DriverName} reports difficulty staying alert while operating {JeepneyName}. This is more than ordinary tiredness. Keeping the unit on the road could put the driver and passengers at risk.",
       "Enabled": true,
-      
+      "Urgency": "Urgent",
+      "ResponseWindowMinutes": 60,
+      "TimeoutConsequences": [
+        {
+          "FatigueChange": 10,
+          "TrustChange": -8,
+          "ConditionChange": -5
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "pull_over_rest",
           "Text": "Take the Jeepney Off the Road",
           "Summary": "You took {DriverName} off the road for the remainder of today and the next operating day. {JeepneyName} will miss its boundary collections while unavailable.",
+          "HandlingTimeMinutes": 15,
           "Consequences": [
             {
               "TemporaryUnavailableDays": 2,
@@ -229,6 +238,7 @@
           "ChoiceId": "keep_running",
           "Text": "Keep the Jeepney Operating",
           "Summary": "You asked {DriverName} to continue despite reporting dangerous drowsiness.",
+          "HandlingTimeMinutes": 5,
           "Consequences": [
             {
               "FatigueChange": 10,
@@ -282,12 +292,21 @@
       "Title": "Mechanical Trouble",
       "Description": "{JeepneyName} has developed a serious mechanical problem. The vehicle can still be operated, but continuing without repairs may cause further damage.",
       "Enabled": true,
-      
+      "Urgency": "TimeSensitive",
+      "ResponseWindowMinutes": 120,
+      "TimeoutConsequences": [
+        {
+          "ConditionChange": -10,
+          "FatigueChange": 5,
+          "TrustChange": -3
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "pay_emergency_repair",
           "Text": "Pay for Emergency Repairs",
           "Summary": "You authorized emergency repairs for {JeepneyName}. The vehicle was taken off the road while the work was carried out.",
+          "HandlingTimeMinutes": 30,
           "Consequences": [
             {
               "CapitalChange": -2000,
@@ -302,6 +321,7 @@
           "ChoiceId": "keep_operating",
           "Text": "Keep Operating",
           "Summary": "You allowed {JeepneyName} to continue operating despite the mechanical problem.",
+          "HandlingTimeMinutes": 10,
           "Consequences": [
             {
               "ConditionChange": -10,
@@ -345,12 +365,21 @@
       "Title": "Critical Mechanical Failure",
       "Description": "{JeepneyName} is in critical condition. The mechanic warns that the vehicle is at serious risk of breaking down completely if it continues operating.",
       "Enabled": true,
-      
+      "Urgency": "Urgent",
+      "ResponseWindowMinutes": 60,
+      "TimeoutConsequences": [
+        {
+          "ConditionChange": -5,
+          "TemporaryUnavailableDays": 1,
+          "TemporaryUnavailableReason": "Unattended critical mechanical failure"
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "pay_emergency_repair",
           "Text": "Authorize Emergency Repairs",
           "Summary": "You authorized emergency repairs for {JeepneyName}. The vehicle was taken off the road.",
+          "HandlingTimeMinutes": 40,
           "Consequences": [
             {
               "CapitalChange": -2000,
@@ -365,6 +394,7 @@
           "ChoiceId": "keep_operating",
           "Text": "Keep Operating",
           "Summary": "You allowed {JeepneyName} to continue despite the critical mechanical condition. The vehicle suffered a complete mechanical failure and was permanently lost.",
+          "HandlingTimeMinutes": 5,
           "Consequences": [
             {
               "FatigueChange": 5,
@@ -388,12 +418,20 @@
       "Title": "A Driver Reaches Their Limit",
       "Description": "{DriverName} says the current pace is no longer sustainable. Fatigue has reached a severe level, and they are asking to be taken off the road before it gets worse.",
       "Enabled": true,
-      
+      "Urgency": "TimeSensitive",
+      "ResponseWindowMinutes": 120,
+      "TimeoutConsequences": [
+        {
+          "FatigueChange": 5,
+          "TrustChange": -10
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "approve_recovery",
           "Text": "Give Them Two Days to Recover",
           "Summary": "{DriverName} was given two operating days away from the route to recover.",
+          "HandlingTimeMinutes": 15,
           "Consequences": [
             {
               "TemporaryUnavailableDays": 2,
@@ -415,6 +453,7 @@
           "ChoiceId": "insist_continue",
           "Text": "Insist They Continue",
           "Summary": "You insisted that {DriverName} continue despite severe fatigue. The driver warned that they may not be able to continue under these conditions.",
+          "HandlingTimeMinutes": 5,
           "Consequences": [
             {
               "FatigueChange": 5,
@@ -509,12 +548,20 @@
       "Title": "A Driver Asks for Rest",
       "Description": "{DriverName} has been feeling the strain of recent operating days and asks to be taken off the route for the rest of today's operations. If you grant the request, {JeepneyName} will miss today's boundary collection.",
       "Enabled": true,
-      
+      "Urgency": "TimeSensitive",
+      "ResponseWindowMinutes": 180,
+      "TimeoutConsequences": [
+        {
+          "FatigueChange": 8,
+          "TrustChange": -5
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "grant_rest",
           "Text": "Give Them the Rest of Today",
           "Summary": "You took {DriverName} off the route for the rest of the day. {JeepneyName} did not collect today's boundary remittance.",
+          "HandlingTimeMinutes": 10,
           "Consequences": [
             {
               "TemporaryUnavailableDays": 1,
@@ -535,6 +582,7 @@
           "ChoiceId": "ask_continue",
           "Text": "Ask Them to Finish the Day",
           "Summary": "You asked {DriverName} to continue operating for the rest of the day.",
+          "HandlingTimeMinutes": 5,
           "Consequences": [
             {
               "FatigueChange": 8,
@@ -627,12 +675,21 @@
       "Title": "Engine Roughness",
       "Description": "{DriverName} reports that {JeepneyName} has developed an uneven engine sound. The unit is still running, but the driver is concerned that the problem may worsen if it is ignored.",
       "Enabled": true,
-      
+      "Urgency": "TimeSensitive",
+      "ResponseWindowMinutes": 180,
+      "TimeoutConsequences": [
+        {
+          "ConditionChange": -8,
+          "FatigueChange": 5,
+          "TrustChange": -3
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "inspect_engine",
           "Text": "Take It to a Mechanic",
           "Summary": "You arranged an engine inspection. {JeepneyName} was taken off the road for the rest of the operating day.",
+          "HandlingTimeMinutes": 25,
           "Consequences": [
             {
               "CapitalChange": -300,
@@ -669,6 +726,7 @@
           "ChoiceId": "keep_running",
           "Text": "Keep the Jeepney Operating",
           "Summary": "You allowed {JeepneyName} to continue operating despite the engine noise.",
+          "HandlingTimeMinutes": 5,
           "Consequences": [
             {
               "ConditionChange": -8,
@@ -1103,11 +1161,20 @@
       "Title": "Roadside Checkpoint",
       "Description": "An LTFRB inspection team has stopped {JeepneyName} along its route. {DriverName} reports that the officers cannot verify one of the operating documents being presented. The operator's copy is available at the office, but resolving the discrepancy will take time.",
       "Enabled": true,
+      "Urgency": "Urgent",
+      "ResponseWindowMinutes": 60,
+      "TimeoutConsequences": [
+        {
+          "CapitalChange": -1500,
+          "RegulatoryPressureChange": 10
+        }
+      ],
       "Choices": [
         {
           "ChoiceId": "arrange_document_delivery",
           "Text": "Arrange for the Document to Be Delivered",
           "Summary": "You arranged for the operator's copy to be brought to the checkpoint. The document was verified, but the urgent delivery delayed the unit.",
+          "HandlingTimeMinutes": 15,
           "Consequences": [
             {
               "CapitalChange": -200,
@@ -1119,6 +1186,7 @@
           "ChoiceId": "request_formal_review",
           "Text": "Request a Formal Review",
           "Summary": "You disputed the discrepancy and requested further verification. The inspection took longer, and the unresolved matter attracted additional regulatory attention.",
+          "HandlingTimeMinutes": 20,
           "Consequences": [
             {
               "FatigueChange": 5,
