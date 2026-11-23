@@ -9,6 +9,8 @@ public class GameSessionData : ScriptableObject
     public int Capital;
     public int CurrentWeek;
 
+    private int[] holidayOperatingDays = Array.Empty<int>();
+
     public List<Jeepney> Fleet = new();
     private WeeklyPlan currentPlan;
     public WeeklyPlan CurrentPlan => currentPlan;
@@ -87,7 +89,22 @@ public class GameSessionData : ScriptableObject
     public void SetSimulationVariables(float dur, int num)
     {
         DayDuration = dur;
-        NumberOfDays= num;
+        NumberOfDays = num;
+    }
+
+    public void SetHolidayOperatingDays(int[] days)
+    {
+        holidayOperatingDays = days == null
+            ? Array.Empty<int>()
+            : (int[])days.Clone();
+    }
+
+    public bool IsHoliday(int absoluteOperatingDay)
+    {
+        return OperatingCalendar.IsHoliday(
+            absoluteOperatingDay,
+            holidayOperatingDays
+        );
     }
 
     private void CreateFleet()

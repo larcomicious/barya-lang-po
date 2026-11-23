@@ -7,7 +7,14 @@ public static class SimulationBalance // prototype class for testing values
 
     public static int GetBaseDailyBoundary()
     {
+        // Default boundary retained for newly created jeepneys before
+        // the first operating day's calendar value is applied.
         return 500;
+    }
+
+    public static int GetDailyBoundary(bool isWeekendOrHoliday)
+    {
+        return isWeekendOrHoliday ? 500 : 650;
     }
     public static float GetIncomeMultiplier(DriverAgreement agreement)
     {

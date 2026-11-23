@@ -9,9 +9,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] private SettlementUI settlementUI;
     [SerializeField] private EndingUI endingUI;
 
-    [Header("Simulation Variables")] 
-    [SerializeField] private float dayDuration;
-    [SerializeField] private int numberOfDays;
+    [Header("Simulation Variables")]
+    [Tooltip("Real-time seconds required for one operating day at 1x speed.")]
+    [SerializeField] private float dayDuration = 30f;
+    [SerializeField] private int numberOfDays = OperatingCalendar.DaysPerWeek;
+
+    [Header("Operating Calendar")]
+    [Tooltip("Absolute campaign operating days treated as holidays. Week 1 Monday = 1. Default test holidays: Day 3 (Wednesday, Week 1) and Day 34 (Saturday, Week 5).")]
+    [SerializeField] private int[] holidayOperatingDays = { 3, 34 };
 
     [Header("Campaign Settings")]
     [SerializeField] private bool allowPostFailureContinuation = true;
@@ -37,6 +42,27 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        if (numberOfDays != OperatingCalendar.DaysPerWeek)
+        {
+            Debug.LogWarning(
+                $"[GameManager] The operating calendar requires " +
+                $"{OperatingCalendar.DaysPerWeek} days per week. " +
+                $"Overriding the Inspector value ({numberOfDays})."
+            );
+
+            numberOfDays = OperatingCalendar.DaysPerWeek;
+        }
+
+        if (dayDuration <= 0f)
+        {
+            Debug.LogWarning(
+                "[GameManager] Day Duration must be greater than zero. " +
+                "Using 30 seconds instead."
+            );
+
+            dayDuration = 30f;
+        }
+
         MainMenuState = new MainMenuState();
         PlanningState = new PlanningState();
         simulationStateController = new SimulationState();
@@ -46,6 +72,7 @@ public class GameManager : MonoBehaviour
 
         gameSession = ScriptableObject.CreateInstance<GameSessionData>();
         gameSession.SetSimulationVariables(dayDuration, numberOfDays);
+        gameSession.SetHolidayOperatingDays(holidayOperatingDays);
         gameSession.InitializeGameElements();
 
         campaignManager = new CampaignManager(gameSession, allowPostFailureContinuation);

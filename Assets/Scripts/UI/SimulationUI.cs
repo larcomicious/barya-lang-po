@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,8 +14,10 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private Transform fleetContainer;
     [SerializeField] private SimulationFleetRowUI fleetRowPrefab;
 
-    [Header("Timer")]
+    [Header("Operating Clock")]
     [SerializeField] private TMP_Text timerText;
+    [Tooltip("Optional text label showing operating hours and real-time day length.")]
+    [SerializeField] private TMP_Text clockRateText;
     [SerializeField] private Slider dayProgressBar;
 
     [Header("Terminal")]
@@ -110,7 +111,7 @@ public class SimulationUI : MonoBehaviour
 
         weekText.text = $"WEEK {session.CurrentWeek}";
 
-        dayText.text = $"DAY {simulationState.CurrentDay} / " + $"{simulationState.NumberOfDays}";
+        dayText.text = simulationState.CurrentCalendarLabel;
 
         capitalText.text = $"₱{session.Capital:N0}";
 
@@ -119,14 +120,20 @@ public class SimulationUI : MonoBehaviour
         RefreshFleetRows();
     }
 
-    public void RefreshTimer(float remaining, float total)
+    public void RefreshTimer(float remaining, float total, float simulationSpeed)
     {
         if (total <= 0f)
             return;
 
         float progress = 1f - (remaining / total);
 
-        timerText.text = TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
+        timerText.text = OperatingCalendar.FormatClockTime(progress);
+
+        if (clockRateText != null)
+        {
+            float realTimePerDay = total / Mathf.Max(0.01f, simulationSpeed);
+            clockRateText.text = $"5 AM–10 PM · 1 DAY = {realTimePerDay:0.#}s";
+        }
 
         dayProgressBar.value = Mathf.Clamp01(progress);
     }

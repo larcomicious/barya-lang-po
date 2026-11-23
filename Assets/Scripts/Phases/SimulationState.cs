@@ -44,6 +44,26 @@ public class SimulationState : IGameState
     public float DayTimer => dayTimer;
     public int WeeklyIncome => weeklyIncome;
 
+    public string CurrentWeekdayName => OperatingCalendar.GetWeekdayName(currentDay);
+
+    public bool IsCurrentDayWeekend => OperatingCalendar.IsWeekend(currentDay);
+
+    public bool IsCurrentDayHoliday => session != null && session.IsHoliday(GetAbsoluteOperatingDay());
+
+    public int CurrentDailyBoundary => SimulationBalance.GetDailyBoundary(IsCurrentDayWeekend || IsCurrentDayHoliday);
+
+    public string CurrentCalendarLabel
+    {
+        get
+        {
+            string dayType = IsCurrentDayHoliday
+                ? " · HOLIDAY"
+                : IsCurrentDayWeekend ? " · WEEKEND" : string.Empty;
+
+            return $"{CurrentWeekdayName} · DAY {currentDay}/{numberOfDays}{dayType}";
+        }
+    }
+
     private WeeklyReport weeklyReport;
     private CooperativeWeekResult cooperativeWeekResult;
 
@@ -65,7 +85,7 @@ public class SimulationState : IGameState
     private readonly List<PendingVehicleUnavailability> pendingVehicleUnavailability = new();
 
     // speed settings
-    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f, 20f};
+    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f};
     private int simulationSpeedIndex = 0;
     public float SimulationSpeed => SimulationSpeedOptions[simulationSpeedIndex];
 
@@ -99,9 +119,11 @@ public class SimulationState : IGameState
         Debug.Log($"Milestone: " + $"{gameManager.CampaignManager.GetMilestoneTitle()}");
 
         simulationUI.Show();
-        simulationUI.Initialize(this,session);
+        simulationUI.Initialize(this, session);
+        simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
         simulationUI.AddTerminalMessage($"WEEK {session.CurrentWeek} — DISPATCH STARTED");
         simulationUI.AddTerminalMessage($"Fleet: {session.Fleet.Count} jeepneys");
+        LogOperatingDayDetails();
 
         simulationUI.HideImpactPopup();
         StartSimulation();
@@ -146,7 +168,7 @@ public class SimulationState : IGameState
             CompleteCurrentDay();
         }
 
-        simulationUI.RefreshTimer(dayTimer, dayDuration);
+        simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
 
         // Fleet dispatch progress should remain stopped
         // while the entire operation is suspended.
@@ -171,6 +193,7 @@ public class SimulationState : IGameState
 
         currentDay = 1;
         dayTimer = dayDuration;
+        ApplyCurrentDailyBoundary();
 
         ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay());
 
@@ -211,6 +234,32 @@ public class SimulationState : IGameState
     public void ResumeSimulation()
     {
         isPaused = false;
+    }
+
+    private void ApplyCurrentDailyBoundary()
+    {
+        if (session == null || session.Fleet == null)
+            return;
+
+
+        foreach (Jeepney jeepney in session.Fleet)
+        {
+            if (jeepney == null)
+                continue;
+
+            jeepney.SetDailyBoundary(CurrentDailyBoundary);
+        }
+    }
+
+    private void LogOperatingDayDetails()
+    {
+        string holidayLabel = IsCurrentDayHoliday ? " (HOLIDAY)" : string.Empty;
+
+        simulationUI.AddTerminalMessage(
+            $"{CurrentWeekdayName}{holidayLabel} | " +
+            $"Operating hours: 5:00 AM–10:00 PM | " +
+            $"Daily boundary per jeepney: ₱{CurrentDailyBoundary:N0}"
+        );
     }
 
     private void CompleteCurrentDay()
@@ -821,6 +870,7 @@ public class SimulationState : IGameState
 
         currentDay++;
 
+        ApplyCurrentDailyBoundary();
         ActivatePendingVehicleUnavailability(GetAbsoluteOperatingDay());
 
         eventsScheduledToday = 0;
@@ -830,6 +880,7 @@ public class SimulationState : IGameState
         isPaused = false;
 
         simulationUI.AddTerminalMessage($"DAY {currentDay}: Dispatch beginning.");
+        LogOperatingDayDetails();
 
         simulationUI.Refresh();
     }
@@ -1239,9 +1290,6 @@ public class SimulationState : IGameState
         report.WeekStartState = weekStartSnapshot;
 
         report.WeekEndState = CaptureStateSnapshot(WeeklySnapshotMoment.WeekEndAfterSettlement, numberOfDays);
-
-        // Generate the weekly assessment from the completed report.
-        report.Assessment = WeeklyAssessmentGenerator.Generate(report);
 
         // Preserve the existing weekly change log.
         report.ChangeLog.Clear();

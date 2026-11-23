@@ -102,6 +102,11 @@ public class Jeepney
         AssignedDriver = driver;
     }
 
+    public void SetDailyBoundary(int boundary)
+    {
+        DailyBoundary = Mathf.Max(0, boundary);
+    }
+
     // prototype balancing values
     public void SetMaintenanceTier(MaintenanceTier tier)
     {
