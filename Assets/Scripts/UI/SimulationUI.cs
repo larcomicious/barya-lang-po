@@ -26,8 +26,8 @@ public class SimulationUI : MonoBehaviour
 
     [Header("Event Notification")]
     [SerializeField] private GameObject eventNotification;
-    [SerializeField] private TMP_Text eventNotificationText;
-    [SerializeField] private Button eventNotificationButton;
+
+    [SerializeField] private Transform eventNotificationContainer;
 
     [Header("Event Panel")]
     [SerializeField] private GameObject eventPanel;
@@ -35,6 +35,7 @@ public class SimulationUI : MonoBehaviour
     [SerializeField] private TMP_Text eventDescriptionText;
     [SerializeField] private TMP_Text eventTargetText;
     [SerializeField] private Transform choiceContainer;
+    [SerializeField] private Button closeEventPanelButton;
 
     [Header("Event Choice")]
     [SerializeField] private EventChoiceButtonUI eventChoicePrefab;
@@ -50,6 +51,7 @@ public class SimulationUI : MonoBehaviour
 
     private readonly List<SimulationFleetRowUI> fleetRows = new();
 
+    private readonly Dictionary<GameEvent, GameObject> eventNotificationInstances = new();
     private readonly List<EventChoiceButtonUI> choiceButtons = new();
 
     [Header("Simulation Speed")]
@@ -94,8 +96,16 @@ public class SimulationUI : MonoBehaviour
 
         RefreshSpeedControl(simulationState.SimulationSpeed);
 
+        ClearEventNotifications();
+
         eventNotification.SetActive(false);
         eventPanel.SetActive(false);
+
+        if (closeEventPanelButton != null)
+        {
+            closeEventPanelButton.onClick.RemoveListener(OnCloseEventPanelClicked);
+            closeEventPanelButton.onClick.AddListener(OnCloseEventPanelClicked);
+        }
 
         BuildFleetRows();
 
@@ -165,41 +175,106 @@ public class SimulationUI : MonoBehaviour
 
     public void ShowEventNotification(GameEvent gameEvent)
     {
-        eventNotification.SetActive(true);
+        if (gameEvent == null || eventNotification == null)
+            return;
 
-        string driverName = gameEvent.TargetJeepney != null && gameEvent.TargetJeepney.AssignedDriver != null
+        if (eventNotificationInstances.ContainsKey(gameEvent))
+            return;
+
+        Transform container = eventNotificationContainer != null
+            ? eventNotificationContainer
+            : eventNotification.transform.parent;
+
+        if (container == null)
+        {
+            Debug.LogError("[SimulationUI] Event notification has no container.");
+
+            return;
+        }
+
+        // Clone the notification template.
+        GameObject notification = Instantiate(eventNotification, container);
+
+        notification.name = $"EventNotification_{gameEvent.Id}";
+        notification.SetActive(true);
+
+        TMP_Text notificationText = notification.GetComponentInChildren<TMP_Text>(true);
+
+        Button notificationButton = notification.GetComponentInChildren<Button>(true);
+
+        if (notificationText == null || notificationButton == null)
+        {
+            Debug.LogError(
+                "[SimulationUI] Notification template requires a TMP_Text and Button."
+            );
+
+            Destroy(notification);
+            return;
+        }
+
+        string targetName = "DISPATCH";
+
+        if (gameEvent.TargetJeepney != null)
+        {
+            targetName = gameEvent.TargetJeepney.AssignedDriver != null
                 ? gameEvent.TargetJeepney.AssignedDriver.Name
-                : "DISPATCH";
+                : gameEvent.TargetJeepney.Name;
+        }
 
-        eventNotificationText.text = $"{driverName}: {gameEvent.Title}";
+        notificationText.text = $"{targetName}: {gameEvent.Title}";
+        notificationButton.onClick.RemoveAllListeners();
+        notificationButton.onClick.AddListener(() =>
+        {
+            simulationState.OpenEvent(gameEvent);
+        });
 
-        eventNotificationButton.onClick.RemoveAllListeners();
-
-        eventNotificationButton.onClick.AddListener(OpenPendingEvent);
+        eventNotificationInstances.Add(gameEvent, notification);
     }
 
-    private void OpenPendingEvent()
+    public void RemoveEventNotification(GameEvent gameEvent)
     {
-        simulationState.OpenPendingEvent();
+        if (gameEvent == null)
+            return;
+
+        if (!eventNotificationInstances.TryGetValue(gameEvent, out GameObject notification))
+            return;
+
+        if (notification != null)
+            Destroy(notification);
+
+        eventNotificationInstances.Remove(gameEvent);
+    }
+
+    private void ClearEventNotifications()
+    {
+        foreach (GameObject notification in eventNotificationInstances.Values)
+        {
+            if (notification != null)
+                Destroy(notification);
+        }
+
+        eventNotificationInstances.Clear();
     }
 
     public void OpenEventPanel(GameEvent gameEvent)
     {
-        eventNotification.SetActive(false);
         eventPanel.SetActive(true);
 
         eventTitleText.text = gameEvent.Title;
-
         eventDescriptionText.text = gameEvent.Description;
 
         if (gameEvent.TargetJeepney != null)
         {
-            eventTargetText.text = $"{gameEvent.TargetJeepney.Name} - " + $"{gameEvent.TargetJeepney.AssignedDriver.Name}";
+            string driverName =
+                gameEvent.TargetJeepney.AssignedDriver != null
+                    ? gameEvent.TargetJeepney.AssignedDriver.Name
+                    : "No assigned driver";
+
+            eventTargetText.text =
+                $"{gameEvent.TargetJeepney.Name} - {driverName}";
         }
         else
-        {
             eventTargetText.text = "";
-        }
 
         ClearChoiceButtons();
 
@@ -210,10 +285,9 @@ public class SimulationUI : MonoBehaviour
             EventChoiceButtonUI button = Instantiate(eventChoicePrefab, choiceContainer);
 
             button.Initialize(gameEvent.Choices[i].Text, () =>
-                {
-                    simulationState.ResolvePendingEvent(index);
-                }
-            );
+            {
+                simulationState.ResolveEvent(gameEvent, index);
+            });
 
             choiceButtons.Add(button);
         }
@@ -224,8 +298,14 @@ public class SimulationUI : MonoBehaviour
         ClearChoiceButtons();
 
         eventPanel.SetActive(false);
+    }
 
-        eventNotification.SetActive(false);
+    private void OnCloseEventPanelClicked()
+    {
+        if (simulationState == null)
+            return;
+
+        simulationState.CloseSelectedEvent();
     }
 
     public void ShowWeekComplete(int weekNumber)
@@ -318,6 +398,11 @@ public class SimulationUI : MonoBehaviour
                 OnContinueToSettlementClicked
             );
         }
+
+        ClearEventNotifications();
+
+        if (closeEventPanelButton != null)
+            closeEventPanelButton.onClick.RemoveListener(OnCloseEventPanelClicked);
 
         simulationState = null;
         session = null;
