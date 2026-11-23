@@ -65,7 +65,7 @@ public class SimulationState : IGameState
     private readonly List<PendingVehicleUnavailability> pendingVehicleUnavailability = new();
 
     // speed settings
-    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f};
+    private static readonly float[] SimulationSpeedOptions = {1f, 2f, 3f, 5f, 20f};
     private int simulationSpeedIndex = 0;
     public float SimulationSpeed => SimulationSpeedOptions[simulationSpeedIndex];
 
