@@ -12,10 +12,8 @@ public enum EventTargetScope
 public class EventCatalogFile
 {
     public int SchemaVersion = 1;
-    public List<EventContentDefinition> Events =
-        new List<EventContentDefinition>();
-    public List<EventScheduleContentDefinition> Schedules =
-        new List<EventScheduleContentDefinition>();
+    public List<EventContentDefinition> Events = new List<EventContentDefinition>();
+    public List<EventScheduleContentDefinition> Schedules = new List<EventScheduleContentDefinition>();
 }
 
 [Serializable]
@@ -23,13 +21,17 @@ public class EventContentDefinition
 {
     public string Id;
     public string Category;
+    public string Urgency = "Normal";
+    public int ResponseWindowMinutes;
+    public List<EventConsequence> TimeoutConsequences = new List<EventConsequence>();
+    
     public string Title;
     public string Description;
     public bool Enabled = true;
     public float ContentWeight = 1f;
 
-    public List<EventContentChoice> Choices =
-        new List<EventContentChoice>();
+    public List<EventContentChoice> Choices = new List<EventContentChoice>();
+
 }
 
 [Serializable]
@@ -38,6 +40,7 @@ public class EventContentChoice
     public string ChoiceId;
     public string Text;
     public string Summary;
+    public int HandlingTimeMinutes;
 
     public List<EventConsequence> Consequences = new List<EventConsequence>();
 
@@ -1027,6 +1030,11 @@ public sealed class EventContentCatalog
 
         string targetId = target != null ? target.Id : "global";
 
+        EventUrgency urgency;
+
+        if (!Enum.TryParse(definition.Urgency, true, out urgency))
+            urgency = EventUrgency.Normal;
+
         gameEvent = new GameEvent
         {
             Id = $"{definition.Id}_{targetId}",
@@ -1034,8 +1042,22 @@ public sealed class EventContentCatalog
             Title = ApplyTokens(definition.Title, target),
             Description = ApplyTokens(definition.Description, target),
             TargetJeepney = target,
-            Choices = new List<EventChoice>()
+            Choices = new List<EventChoice>(),
+            Urgency = urgency,
+            ResponseWindowMinutes = Mathf.Max(0, definition.ResponseWindowMinutes),
+            TimeoutConsequences = new List<EventConsequence>()
         };
+
+        if (definition.TimeoutConsequences != null)
+        {
+            foreach (EventConsequence consequence in definition.TimeoutConsequences)
+            {
+                if (consequence == null)
+                    continue;
+
+                gameEvent.TimeoutConsequences.Add(CloneConsequence(consequence));
+            }
+        }
 
         foreach (EventContentChoice contentChoice in definition.Choices)
         {
@@ -1044,12 +1066,13 @@ public sealed class EventContentCatalog
                 ChoiceId = contentChoice.ChoiceId,
                 Text = ApplyTokens(contentChoice.Text, target),
                 Summary = ApplyTokens(contentChoice.Summary, target),
+                HandlingTimeMinutes = Mathf.Max(0, contentChoice.HandlingTimeMinutes),
 
                 FollowUpEventId = contentChoice.FollowUpEventId,
                 FollowUpDelayDays = contentChoice.FollowUpDelayDays,
 
                 Consequences = new List<EventConsequence>(),
-                FollowUps = new List<EventFollowUp>()
+                FollowUps = new List<EventFollowUp>(),
             };
 
             if (contentChoice.FollowUps != null && contentChoice.FollowUps.Count > 0)
@@ -1131,6 +1154,31 @@ public sealed class EventContentCatalog
         }
 
         return gameEvent.Choices.Count > 0;
+    }
+
+    private static EventConsequence CloneConsequence(EventConsequence consequence)
+    {
+        return new EventConsequence
+        {
+            CapitalChange = consequence.CapitalChange,
+            ConditionChange = consequence.ConditionChange,
+            TrustChange = consequence.TrustChange,
+            FleetDriverTrustChange = consequence.FleetDriverTrustChange,
+            FatigueChange = consequence.FatigueChange,
+
+            PermanentlyLoseVehicle = consequence.PermanentlyLoseVehicle,
+            VehicleLossReason = consequence.VehicleLossReason,
+            DriverResigns = consequence.DriverResigns,
+
+            TemporaryUnavailableDays = consequence.TemporaryUnavailableDays,
+            TemporaryUnavailableActivationDelayDays = consequence.TemporaryUnavailableActivationDelayDays,
+            TemporaryUnavailableReason = consequence.TemporaryUnavailableReason,
+
+            FleetSuspensionDays = consequence.FleetSuspensionDays,
+            FleetSuspensionReason = consequence.FleetSuspensionReason,
+            RegulatoryPressureChange = consequence.RegulatoryPressureChange,
+            ModernizationReadinessChange = consequence.ModernizationReadinessChange
+        };
     }
 
     private static EventContentDefinition SelectByWeight(
