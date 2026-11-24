@@ -43,7 +43,7 @@ public class ImpactPopupItem : MonoBehaviour
         string resource,
         int change,
         Vector2 startPosition,
-        Action<ImpactPopupItem> onFinished)
+        Action<ImpactPopupItem> onFinished, float speed)
     {
         if (rect == null)
             rect = (RectTransform)transform;
@@ -67,27 +67,22 @@ public class ImpactPopupItem : MonoBehaviour
         if (changeIcon != null)
             changeIcon.SetActive(true);
 
-        playRoutine = StartCoroutine(Animate(startPosition, onFinished));
+        playRoutine = StartCoroutine(Animate(startPosition, onFinished, speed));
     }
 
-    private IEnumerator Animate(
-        Vector2 startPosition,
-        Action<ImpactPopupItem> onFinished)
+    private IEnumerator Animate(Vector2 startPosition, Action<ImpactPopupItem> onFinished, float speed)
     {
         float elapsed = 0f;
 
         while (elapsed < displayDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.deltaTime * speed;
 
             float progress = Mathf.Clamp01(elapsed / displayDuration);
 
-            rect.anchoredPosition =
-                startPosition + Vector2.up * (moveDistance * progress);
+            rect.anchoredPosition = startPosition + Vector2.up * (moveDistance * progress);
 
-            float fadeProgress = Mathf.Clamp01(
-                (elapsed - (displayDuration - fadeDuration)) / fadeDuration
-            );
+            float fadeProgress = Mathf.Clamp01((elapsed - (displayDuration - fadeDuration)) / fadeDuration);
 
             canvasGroup.alpha = 1f - fadeProgress;
 

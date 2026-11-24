@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,6 +11,8 @@ public class ImpactPopupUI : MonoBehaviour
 
     [Header("Spawning")]
     [SerializeField] private float spawnInterval = 0.4f;
+
+    private float animationSpeed = 1.0f;
 
     private struct PopupRequest
     {
@@ -53,13 +56,18 @@ public class ImpactPopupUI : MonoBehaviour
             queueRoutine = StartCoroutine(ProcessQueue());
     }
 
+    public void SetAnimationSpeed(float speed)
+    {
+        animationSpeed = speed;
+    }
+
     private IEnumerator ProcessQueue()
     {
         float cooldown = 0f;
 
         while (queue.Count > 0 || active.Count > 0)
         {
-            cooldown -= Time.deltaTime;
+            cooldown -= Time.deltaTime * animationSpeed;
 
             if (queue.Count > 0 && cooldown <= 0f)
             {
@@ -87,7 +95,8 @@ public class ImpactPopupUI : MonoBehaviour
             request.Resource,
             request.Change,
             spawnPosition,
-            Release
+            Release,
+            animationSpeed
         );
     }
 

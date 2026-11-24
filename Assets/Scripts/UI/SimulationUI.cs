@@ -139,7 +139,7 @@ public class SimulationUI : MonoBehaviour
 
         capitalText.text = $"₱{session.Capital:N0}";
 
-        dailyIncomeText.text = $"INCOME ₱{simulationState.WeeklyIncome:N0}";
+        // dailyIncomeText.text = $"INCOME ₱{simulationState.WeeklyIncome:N0}";
 
         RefreshFleetRows();
     }
@@ -452,6 +452,7 @@ public class SimulationUI : MonoBehaviour
             return;
 
         simulationState.CycleSimulationSpeed();
+        impactPopupUI.SetAnimationSpeed(simulationState.SimulationSpeed);
     }
 
     public void RefreshSpeedControl(float speed)
