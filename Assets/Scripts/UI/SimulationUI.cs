@@ -436,9 +436,9 @@ public class SimulationUI : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public void ShowImpact(string message)
+    public void ShowImpact(string message, string resource = null, int change = 0)
     {
-        impactPopupUI.Show(message);
+        impactPopupUI.Show(message, resource, change);
     }
 
     public void HideImpactPopup()

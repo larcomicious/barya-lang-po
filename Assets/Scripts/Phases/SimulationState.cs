@@ -442,8 +442,9 @@ public class SimulationState : IGameState
                     $"{jeepney.Name} suffered a mechanical failure and is now permanently lost."
                 );
 
-                simulationUI.ShowImpact($"{jeepney.Name} LOST");
+                simulationUI.ShowImpact($"{jeepney.Name} LOST", "jeepney", 1);
             }
+            simulationUI.ShowImpact($"INCOME: ₱{boundaryRemittance:N0}", "capital", 0);
 
             simulationUI.AddTerminalMessage(
                 $"{jeepney.AssignedDriver.Name}: " +
@@ -651,10 +652,9 @@ public class SimulationState : IGameState
             );
 
             simulationUI.ShowImpact(
-                capitalChange > 0
-                    ? $"+₱{capitalChange:N0}"
-                    : $"-₱{-capitalChange:N0}"
-            );
+                capitalChange > 0 ? $"+₱{capitalChange:N0}": $"-₱{-capitalChange:N0}", 
+                "capital",
+                capitalChange > 0 ? 0 : 1);
         }
         /* CAMPAIGN-LEVEL EFFECTS
         * These effects also apply to global events with no target jeepney.
@@ -679,8 +679,9 @@ public class SimulationState : IGameState
             simulationUI.ShowImpact(
                 consequence.RegulatoryPressureChange > 0
                     ? $"+{consequence.RegulatoryPressureChange} REG. PRESSURE"
-                    : $"{consequence.RegulatoryPressureChange} REG. PRESSURE"
-            );
+                    : $"{consequence.RegulatoryPressureChange} REG. PRESSURE",
+                "pressure",
+                consequence.RegulatoryPressureChange > 0 ? 1 : 0);
         }
 
         if (consequence.ModernizationReadinessChange != 0)
@@ -697,7 +698,9 @@ public class SimulationState : IGameState
             simulationUI.ShowImpact(
                 consequence.ModernizationReadinessChange > 0
                     ? $"+{consequence.ModernizationReadinessChange} READINESS"
-                    : $"{consequence.ModernizationReadinessChange} READINESS"
+                    : $"{consequence.ModernizationReadinessChange} READINESS",
+                "modernization",
+                consequence.ModernizationReadinessChange > 0 ? 0 : 1
             );
         }
 
@@ -724,7 +727,9 @@ public class SimulationState : IGameState
             );
 
             simulationUI.ShowImpact(
-                "FLEET OPERATIONS SUSPENDED"
+                "FLEET OPERATIONS SUSPENDED",
+                "fleet",
+                2
             );
         }
 
@@ -773,7 +778,9 @@ public class SimulationState : IGameState
                 simulationUI.ShowImpact(
                     consequence.FleetDriverTrustChange > 0
                         ? $"+{consequence.FleetDriverTrustChange} FLEET TRUST"
-                        : $"{consequence.FleetDriverTrustChange} FLEET TRUST"
+                        : $"{consequence.FleetDriverTrustChange} FLEET TRUST",
+                    "fleet",
+                    consequence.FleetDriverTrustChange > 0 ? 0 : 1
                 );
             }
 
@@ -815,7 +822,7 @@ public class SimulationState : IGameState
                     $"{unavailableDays} operating day(s). {reason}"
                 );
 
-                simulationUI.ShowImpact($"{target.Name} OFFLINE");
+                simulationUI.ShowImpact($"{target.Name} OFFLINE", "jeepney", 2);
             }
             else
             {
@@ -839,7 +846,7 @@ public class SimulationState : IGameState
                     $"{unavailableDays} operating day(s). {reason}"
                 );
 
-                simulationUI.ShowImpact($"{target.Name} OFFLINE SOON");
+                simulationUI.ShowImpact($"{target.Name} OFFLINE SOON", "jeepney", 2);
             }
         }
 
@@ -861,7 +868,9 @@ public class SimulationState : IGameState
                 simulationUI.ShowImpact(
                     consequence.TrustChange > 0
                         ? $"+{consequence.TrustChange} TRUST"
-                        : $"{consequence.TrustChange} TRUST"
+                        : $"{consequence.TrustChange} TRUST",
+                    "trust",
+                    consequence.TrustChange > 0 ? 0 : 1
                 );
             }
 
@@ -881,7 +890,9 @@ public class SimulationState : IGameState
                 simulationUI.ShowImpact(
                     consequence.FatigueChange > 0
                         ? $"+{consequence.FatigueChange} FATIGUE"
-                        : $"{consequence.FatigueChange} FATIGUE"
+                        : $"{consequence.FatigueChange} FATIGUE",
+                    "fatigue",
+                    consequence.FatigueChange > 0 ? 1 : 0
                 );
             }
         }
@@ -903,7 +914,9 @@ public class SimulationState : IGameState
             simulationUI.ShowImpact(
                 consequence.ConditionChange > 0
                     ? $"+{consequence.ConditionChange} CONDITION"
-                    : $"{consequence.ConditionChange} CONDITION"
+                    : $"{consequence.ConditionChange} CONDITION",
+                "condition",
+                consequence.ConditionChange > 0 ? 0 : 1
             );
 
             if (mechanicalLossOccurred)
@@ -913,7 +926,7 @@ public class SimulationState : IGameState
                     $"{target.Name} suffered a mechanical failure and is now permanently lost."
                 );
 
-                simulationUI.ShowImpact($"{target.Name} LOST");
+                simulationUI.ShowImpact($"{target.Name} LOST", "jeepney", 1);
             }
                 
         }
@@ -936,7 +949,7 @@ public class SimulationState : IGameState
             );
 
             simulationUI.ShowImpact(
-                $"{target.Name} LOST"
+                $"{target.Name} LOST", "jeepney", 1
             );
         }
 
@@ -959,9 +972,7 @@ public class SimulationState : IGameState
                     $"{target.Name} is no longer operational."
                 );
 
-                simulationUI.ShowImpact(
-                    "DRIVER RESIGNED"
-                );
+                simulationUI.ShowImpact("DRIVER RESIGNED", "driver", 1);
             }
         }
     }

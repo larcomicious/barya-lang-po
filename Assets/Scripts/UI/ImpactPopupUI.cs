@@ -1,127 +1,110 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public class ImpactPopupUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private GameObject root;
-    [SerializeField] private RectTransform popupTransform;
-    [SerializeField] private CanvasGroup canvasGroup;
-    [SerializeField] private TMP_Text messageText;
+    [SerializeField] private ImpactPopupItem popupPrefab;
+    [SerializeField] private RectTransform container;
 
-    [Header("Animation")]
-    [SerializeField] private float displayDuration = 1.25f;
-    [SerializeField] private float moveDistance = 60f;
-    [SerializeField] private float fadeDuration = 0.35f;
+    [Header("Spawning")]
+    [SerializeField] private float spawnInterval = 0.4f;
 
-    private readonly Queue<string> messageQueue = new();
+    private struct PopupRequest
+    {
+        public string Message;
+        public string Resource;
+        public int Change;
+    }
 
+    private readonly Queue<PopupRequest> queue = new();
+    private readonly Stack<ImpactPopupItem> pool = new();
+    private readonly List<ImpactPopupItem> active = new();
+
+    private Vector2 spawnPosition;
     private Coroutine queueRoutine;
-
-    private Vector2 originalPosition;
 
     private void Awake()
     {
-        originalPosition =
-            popupTransform.anchoredPosition;
-
-        HideVisualImmediate();
+        // The prefab's own anchored position is the spawn point.
+        spawnPosition =
+            ((RectTransform)popupPrefab.transform).anchoredPosition;
     }
 
-    public void Show(string message)
+    private void OnDisable()
+    {
+        HideImmediate();
+    }
+
+    public void Show(string message, string resource = null, int change = 0)
     {
         if (string.IsNullOrWhiteSpace(message))
             return;
 
-        messageQueue.Enqueue(message);
-
+        queue.Enqueue(new PopupRequest
+        {
+            Message = message,
+            Resource = resource,
+            Change = change
+        });
 
         if (queueRoutine == null)
-        {
-            queueRoutine =
-                StartCoroutine(ProcessQueue());
-        }
+            queueRoutine = StartCoroutine(ProcessQueue());
     }
 
     private IEnumerator ProcessQueue()
     {
-        while (messageQueue.Count > 0)
+        float cooldown = 0f;
+
+        while (queue.Count > 0 || active.Count > 0)
         {
-            string message = messageQueue.Dequeue();
+            cooldown -= Time.deltaTime;
 
-            yield return PlayPopup(message);
-        }
-
-        // Debug.Log("[ImpactPopup] Queue finished.");
-
-        queueRoutine = null;
-
-        HideVisualImmediate();
-    }
-
-    private IEnumerator PlayPopup(string message)
-    {
-        root.SetActive(true);
-
-        messageText.text = message;
-
-        popupTransform.anchoredPosition =
-            originalPosition;
-
-        canvasGroup.alpha = 1f;
-
-        float elapsed = 0f;
-
-        while (elapsed < displayDuration)
-        {
-            elapsed += Time.deltaTime;
-
-            float progress =
-                Mathf.Clamp01(
-                    elapsed / displayDuration
-                );
-
-            popupTransform.anchoredPosition =
-                originalPosition +
-                Vector2.up *
-                (moveDistance * progress);
-
-            float fadeProgress =
-                Mathf.Clamp01(
-                    (elapsed -
-                     (displayDuration - fadeDuration))
-                    / fadeDuration
-                );
-
-            canvasGroup.alpha =
-                1f - fadeProgress;
+            if (queue.Count > 0 && cooldown <= 0f)
+            {
+                Spawn(queue.Dequeue());
+                cooldown = spawnInterval;
+            }
 
             yield return null;
         }
 
-
-        HideVisualImmediate();
+        queueRoutine = null;
     }
 
-    private void HideVisualImmediate()
+    private void Spawn(PopupRequest request)
     {
-        if (popupTransform != null)
-        {
-            popupTransform.anchoredPosition =
-                originalPosition;
-        }
+        ImpactPopupItem item = GetFromPool();
 
-        if (canvasGroup != null)
-        {
-            canvasGroup.alpha = 0f;
-        }
+        // Newest popup draws on top of older ones.
+        item.transform.SetAsLastSibling();
 
-        if (root != null)
-        {
-            root.SetActive(false);
-        }
+        active.Add(item);
+
+        item.Play(
+            request.Message,
+            request.Resource,
+            request.Change,
+            spawnPosition,
+            Release
+        );
+    }
+
+    private ImpactPopupItem GetFromPool()
+    {
+        if (pool.Count > 0)
+            return pool.Pop();
+
+        ImpactPopupItem item = Instantiate(popupPrefab, container, false);
+        item.gameObject.SetActive(false);
+        return item;
+    }
+
+    private void Release(ImpactPopupItem item)
+    {
+        active.Remove(item);
+        pool.Push(item);
     }
 
     public void HideImmediate()
@@ -132,8 +115,14 @@ public class ImpactPopupUI : MonoBehaviour
             queueRoutine = null;
         }
 
-        messageQueue.Clear();
+        queue.Clear();
 
-        HideVisualImmediate();
+        foreach (ImpactPopupItem item in active)
+        {
+            item.ResetImmediate();
+            pool.Push(item);
+        }
+
+        active.Clear();
     }
 }
