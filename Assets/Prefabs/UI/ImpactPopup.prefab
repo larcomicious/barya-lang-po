@@ -65,9 +65,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ImpactPopupItem
   canvasGroup: {fileID: 7506768896143522988}
   messageText: {fileID: 7401137964471154636}
-  displayDuration: 4
+  displayDuration: 3.5
   moveDistance: 70
-  fadeDuration: 2
+  fadeDuration: 1.5
   icons: {fileID: 8923039263782960374}
   capitalIcon: {fileID: 3261205947489427454}
   trustIcon: {fileID: 5108484217404878218}
