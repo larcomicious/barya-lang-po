@@ -13,6 +13,7 @@ public class SimulationUI : MonoBehaviour
     [Header("Fleet")]
     [SerializeField] private Transform fleetContainer;
     [SerializeField] private SimulationJeepCard jeepCardPrefab;
+    [SerializeField] private SimulationJeepneyProfileUI jeepneyProfileUI;
 
     [Header("Operating Clock")]
     [SerializeField] private TMP_Text timerText;
@@ -63,6 +64,7 @@ public class SimulationUI : MonoBehaviour
 
     [Header("Simulation Controls")]
     [SerializeField] private Button pauseResumeButton;
+    [SerializeField] private GameObject pausePanel;
     [SerializeField] private Sprite[] pauseResumeSprites;
     private int pauseResumeSpriteIndex = 0;
 
@@ -126,6 +128,9 @@ public class SimulationUI : MonoBehaviour
 
         BuildJeepCards();
 
+        if (jeepneyProfileUI != null)
+            jeepneyProfileUI.Initialize();
+
         if (terminalToggleButton != null)
         {
             terminalToggleButton.onClick.RemoveListener(ToggleTerminal);
@@ -149,6 +154,8 @@ public class SimulationUI : MonoBehaviour
         capitalText.text = $"₱{session.Capital:N0}";
 
         // dailyIncomeText.text = $"INCOME ₱{simulationState.WeeklyIncome:N0}";
+        if (jeepneyProfileUI != null)
+            jeepneyProfileUI.Refresh();
 
         RefreshFleetRows();
     }
@@ -386,12 +393,14 @@ public class SimulationUI : MonoBehaviour
         {
             SimulationJeepCard card = Instantiate(jeepCardPrefab, fleetContainer);
 
-            card.Initialize(jeepney);
+            card.Initialize(jeepney, () =>
+            {
+                OpenJeepneyProfile(jeepney);
+            });
 
             fleetRows.Add(card);
         }
     }
-
     private void RefreshFleetRows()
     {
         for (int i = 0; i < session.Fleet.Count && i < fleetRows.Count; i++)
@@ -411,6 +420,14 @@ public class SimulationUI : MonoBehaviour
         }
 
         fleetRows.Clear();
+    }
+
+    private void OpenJeepneyProfile(Jeepney jeepney)
+    {
+        if (jeepneyProfileUI == null || jeepney == null)
+            return;
+
+        jeepneyProfileUI.Show(jeepney);
     }
 
     private void ClearChoiceButtons()
@@ -446,6 +463,12 @@ public class SimulationUI : MonoBehaviour
 
         if (terminalToggleButton != null)
             terminalToggleButton.onClick.RemoveListener(ToggleTerminal);
+        
+        if (jeepneyProfileUI != null)
+        {
+            jeepneyProfileUI.Hide();
+            jeepneyProfileUI.Cleanup();
+        }
 
         simulationState = null;
         session = null;
@@ -499,6 +522,7 @@ public class SimulationUI : MonoBehaviour
             pauseResumeSpriteIndex = 0;
 
         simulationState.ToggleSimulationPause();
+        HandlePausePanel();
     }
 
     public void RefreshPauseControl(bool manuallyPaused)
@@ -507,5 +531,13 @@ public class SimulationUI : MonoBehaviour
             return;
 
         pauseResumeButton.image.sprite = pauseResumeSprites[pauseResumeSpriteIndex];
+    }
+
+    private void HandlePausePanel()
+    {
+        if (pausePanel.activeSelf)
+            pausePanel.SetActive(false);
+        else
+            pausePanel.SetActive(true);
     }
 }

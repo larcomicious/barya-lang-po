@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using TMPro;
 
 public class SimulationJeepCard : MonoBehaviour
@@ -23,9 +24,29 @@ public class SimulationJeepCard : MonoBehaviour
     [SerializeField] private GameObject unavailableOverlay;
     [SerializeField] private GameObject tempUnavailableOverlay;
 
-    public void Initialize(Jeepney jeepney)
+    [Header("Interaction")]
+    [SerializeField] private Button cardButton;
+
+    private UnityAction onCardClicked;
+
+    public void Initialize(Jeepney jeepney, UnityAction onClick)
     {
+        onCardClicked = onClick;
+
+        if (cardButton != null)
+        {
+            cardButton.onClick.RemoveListener(HandleCardClicked);
+            cardButton.onClick.AddListener(HandleCardClicked);
+        }
+        else
+            Debug.LogError($"[SimulationJeepCard] No Button assigned on {gameObject.name}.");
+
         Refresh(jeepney);
+    }
+
+    private void HandleCardClicked()
+    {
+        onCardClicked?.Invoke();
     }
 
     public void Refresh(Jeepney jeepney)
@@ -33,31 +54,25 @@ public class SimulationJeepCard : MonoBehaviour
         if (jeepney == null)
             return;
 
-        jeepneyNameText.text = jeepney.Name;
-
-        if (jeepney.AssignedDriver != null)
-            driverNameText.text = jeepney.AssignedDriver.Name;
-
         bool canReturn = jeepney.CanReturnToService;
         bool canOperate = jeepney.CanOperateToday;
 
-        ResolveFatigueStatus(jeepney.AssignedDriver.Fatigue, canReturn); 
+        jeepneyNameText.text = jeepney.Name;
+
+        if (jeepney.AssignedDriver != null)
+        {
+            driverNameText.text = jeepney.AssignedDriver.Name;
+            ResolveFatigueStatus(jeepney.AssignedDriver.Fatigue, canReturn); 
+        }
+        else
+        {
+            driverNameText.text = "NO ASSIGNED DRIVER";
+            ResolveFatigueStatus(0, false);
+        }
+
         ResolveConditionStatus(jeepney.ConditionValue, jeepney.Condition, canReturn);
         ResolveBackground(canOperate);
         ResolveOverlay(canOperate, canReturn);
-    }
-
-    private GameObject GetIcon(int fatigueIcon)
-    {
-        switch (fatigueIcon)
-        {
-            case 1: return fatigueIcon1;
-            case 2: return fatigueIcon2;
-            case 3: return fatigueIcon3;
-            case 4: return fatigueIcon4;
-            case 5: return fatigueIcon5;
-            default: return fatigueIcon1;
-        }
     }
 
     private void ResolveFatigueStatus(int driverFatigue, bool canReturn)
@@ -159,4 +174,9 @@ public class SimulationJeepCard : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (cardButton != null)
+            cardButton.onClick.RemoveListener(HandleCardClicked);
+    }
 }
