@@ -9,7 +9,7 @@ public static class OperatingCalendar
 
     public const int OperatingMinutesPerDay = (ClosingHour - OpeningHour) * 60;
 
-    private const int ClockStepMinutes = 30;
+    // private const int ClockStepMinutes = 30;
 
     private static readonly string[] WeekdayNames =
     {
@@ -55,13 +55,21 @@ public static class OperatingCalendar
     }
 
     // dayProgress is 0 at 5:00 AM and 1 at 10:00 PM.
-    public static string FormatClockTime(float dayProgress)
+    public static string FormatClockTime(float dayProgress, float simulationSpeed)
     {
+        int clockStepMinutes = 10;
+        if (simulationSpeed <= 1f)
+            clockStepMinutes = 5;
+        else if (simulationSpeed <= 3f)
+            clockStepMinutes = 10;
+        else if (simulationSpeed <= 5f)
+            clockStepMinutes = 30;
+
         dayProgress = Mathf.Clamp01(dayProgress);
 
         int elapsedMinutes = Mathf.FloorToInt(dayProgress * OperatingMinutesPerDay);
 
-        elapsedMinutes = (elapsedMinutes / ClockStepMinutes) * ClockStepMinutes;
+        elapsedMinutes = (elapsedMinutes / clockStepMinutes) * clockStepMinutes;
 
         int totalMinutes = OpeningHour * 60 + elapsedMinutes;
 

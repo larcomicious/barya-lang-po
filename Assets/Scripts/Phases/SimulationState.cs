@@ -1512,7 +1512,7 @@ public class SimulationState : IGameState
 
         float progress = 1f - (dayTimer / dayDuration);
 
-        return OperatingCalendar.FormatClockTime(progress);
+        return OperatingCalendar.FormatClockTime(progress, SimulationSpeed);
     }
 
     private void OnEventReady(GameEvent queuedEvent)

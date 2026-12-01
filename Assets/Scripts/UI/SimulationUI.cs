@@ -167,7 +167,7 @@ public class SimulationUI : MonoBehaviour
 
         float progress = 1f - (remaining / total);
 
-        timerText.text = OperatingCalendar.FormatClockTime(progress);
+        timerText.text = OperatingCalendar.FormatClockTime(progress, simulationSpeed);
 
         if (clockRateText != null)
         {
