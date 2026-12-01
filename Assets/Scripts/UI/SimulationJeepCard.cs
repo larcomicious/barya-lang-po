@@ -10,9 +10,11 @@ public class SimulationJeepCard : MonoBehaviour
     [SerializeField] private TMP_Text jeepneyNameText;
     [SerializeField] private TMP_Text driverNameText;
 
-    [SerializeField] private Slider routeProgressBar;
+    // [SerializeField] private Slider routeProgressBar;
     [SerializeField] private Slider conditionSlider;
     [SerializeField] private Image conditionFillImage;
+    [SerializeField] private Slider trustSlider;
+    [SerializeField] private Image trustFillImage;
 
     private GameObject currentActiveIcon;
     [SerializeField] private GameObject fatigueIcon1;
@@ -63,11 +65,13 @@ public class SimulationJeepCard : MonoBehaviour
         {
             driverNameText.text = jeepney.AssignedDriver.Name;
             ResolveFatigueStatus(jeepney.AssignedDriver.Fatigue, canReturn); 
+            ResolveTrustStatus(jeepney.AssignedDriver.Trust, canReturn);
         }
         else
         {
             driverNameText.text = "NO ASSIGNED DRIVER";
             ResolveFatigueStatus(0, false);
+            ResolveTrustStatus(0, false);
         }
 
         ResolveConditionStatus(jeepney.ConditionValue, jeepney.Condition, canReturn);
@@ -135,6 +139,40 @@ public class SimulationJeepCard : MonoBehaviour
                 break;
             case JeepCondition.Critical:
                 conditionFillImage.color = Color.red;
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void ResolveTrustStatus(float value, bool canReturn)
+    {
+        if (!canReturn)
+        {
+            trustSlider.value = 100f;
+            trustFillImage.color = Color.black;
+            return;
+        }
+
+        float trustPercent = value / 100f;
+        trustSlider.value = Mathf.Clamp01(trustPercent);
+
+        switch (value)
+        {
+            case <= 20:
+                trustFillImage.color = Color.red;
+                break;
+            case <= 40:
+                trustFillImage.color = Color.orange;
+                break;
+            case <= 60:
+                trustFillImage.color = Color.yellow;
+                break;
+            case <= 80:
+                trustFillImage.color = Color.greenYellow;
+                break;
+            case <= 100:
+                trustFillImage.color = Color.limeGreen;
                 break;
             default:
                 break;
