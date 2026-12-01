@@ -226,10 +226,10 @@ public class SimulationState : IGameState
 
         simulationUI.RefreshTimer(dayTimer, dayDuration, SimulationSpeed);
 
-        if (session != null && session.IsFleetSuspended)
-            simulationUI.RefreshDispatchProgress(0f);
-        else
-            simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
+        // if (session != null && session.IsFleetSuspended)
+        //     simulationUI.RefreshDispatchProgress(0f);
+        // else
+        //     simulationUI.RefreshDispatchProgress(1f - (dayTimer / dayDuration));
         
         simulationUI.RefreshEventNotifications();
     }

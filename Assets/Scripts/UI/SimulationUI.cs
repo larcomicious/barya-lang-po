@@ -12,7 +12,7 @@ public class SimulationUI : MonoBehaviour
 
     [Header("Fleet")]
     [SerializeField] private Transform fleetContainer;
-    [SerializeField] private SimulationFleetRowUI fleetRowPrefab;
+    [SerializeField] private SimulationJeepCard jeepCardPrefab;
 
     [Header("Operating Clock")]
     [SerializeField] private TMP_Text timerText;
@@ -23,6 +23,9 @@ public class SimulationUI : MonoBehaviour
     [Header("Terminal")]
     [SerializeField] private TMP_Text terminalFeedText;
     [SerializeField] private ScrollRect terminalScroll;
+
+    [SerializeField] private GameObject terminalPanel;
+    [SerializeField] private Button terminalToggleButton;
 
     [Header("Event Notification")]
     [SerializeField] private GameObject eventNotification;
@@ -49,7 +52,7 @@ public class SimulationUI : MonoBehaviour
     private SimulationState simulationState;
     private GameSessionData session;
 
-    private readonly List<SimulationFleetRowUI> fleetRows = new();
+    private readonly List<SimulationJeepCard> fleetRows = new();
 
     private readonly Dictionary<GameEvent, GameObject> eventNotificationInstances = new();
     private readonly List<EventChoiceButtonUI> choiceButtons = new();
@@ -121,7 +124,13 @@ public class SimulationUI : MonoBehaviour
             closeEventPanelButton.onClick.AddListener(OnCloseEventPanelClicked);
         }
 
-        BuildFleetRows();
+        BuildJeepCards();
+
+        if (terminalToggleButton != null)
+        {
+            terminalToggleButton.onClick.RemoveListener(ToggleTerminal);
+            terminalToggleButton.onClick.AddListener(ToggleTerminal);
+        }
 
         terminalFeedText.text = "";
 
@@ -162,15 +171,15 @@ public class SimulationUI : MonoBehaviour
         dayProgressBar.value = Mathf.Clamp01(progress);
     }
 
-    public void RefreshDispatchProgress(float progress)
-    {
-        progress = Mathf.Clamp01(progress);
+    // public void RefreshDispatchProgress(float progress)
+    // {
+    //     progress = Mathf.Clamp01(progress);
 
-        foreach (SimulationFleetRowUI row in fleetRows)
-        {
-            row.SetProgress(progress);
-        }
-    }
+    //     foreach (SimulationFleetRowUI row in fleetRows)
+    //     {
+    //         row.SetProgress(progress);
+    //     }
+    // }
 
     public void AddTerminalMessage(string message)
     {
@@ -319,6 +328,25 @@ public class SimulationUI : MonoBehaviour
         eventPanel.SetActive(false);
     }
 
+    private void ToggleTerminal()
+    {
+        if (terminalPanel == null)
+            return;
+
+        bool shouldShow = !terminalPanel.activeSelf;
+
+        terminalPanel.SetActive(shouldShow);
+
+        if (shouldShow)
+        {
+            Canvas.ForceUpdateCanvases();
+
+            if (terminalScroll != null)
+                terminalScroll.verticalNormalizedPosition = 0f;
+        }
+
+    }
+
     private void OnCloseEventPanelClicked()
     {
         if (simulationState == null)
@@ -350,17 +378,17 @@ public class SimulationUI : MonoBehaviour
         simulationState.ContinueToSettlement();
     }
 
-    private void BuildFleetRows()
+    private void BuildJeepCards()
     {
         ClearFleetRows();
 
         foreach (Jeepney jeepney in session.Fleet)
         {
-            SimulationFleetRowUI row = Instantiate(fleetRowPrefab, fleetContainer);
+            SimulationJeepCard card = Instantiate(jeepCardPrefab, fleetContainer);
 
-            row.Initialize(jeepney);
+            card.Initialize(jeepney);
 
-            fleetRows.Add(row);
+            fleetRows.Add(card);
         }
     }
 
@@ -403,24 +431,21 @@ public class SimulationUI : MonoBehaviour
         ClearChoiceButtons();
 
         if (speedButton != null)
-        {
             speedButton.onClick.RemoveListener(OnSpeedButtonClicked);
-        }
 
         if (pauseResumeButton != null)
             pauseResumeButton.onClick.RemoveListener(OnPauseButtonClicked);
 
         if (continueToSettlementButton != null)
-        {
-            continueToSettlementButton.onClick.RemoveListener(
-                OnContinueToSettlementClicked
-            );
-        }
+            continueToSettlementButton.onClick.RemoveListener(OnContinueToSettlementClicked);
 
         ClearEventNotifications();
 
         if (closeEventPanelButton != null)
             closeEventPanelButton.onClick.RemoveListener(OnCloseEventPanelClicked);
+
+        if (terminalToggleButton != null)
+            terminalToggleButton.onClick.RemoveListener(ToggleTerminal);
 
         simulationState = null;
         session = null;
@@ -483,23 +508,4 @@ public class SimulationUI : MonoBehaviour
 
         pauseResumeButton.image.sprite = pauseResumeSprites[pauseResumeSpriteIndex];
     }
-
-// ┌────────────────────────────────────────────────────┐
-// │ WEEK 3             DAY 4 / 7                ₱14,320│
-// ├───────────────────────────────────────┬────────────┤
-// │                                       │  MESSENGER │
-// │          ACTIVE DISPATCH              │            │
-// │                                       │ [Tani]     │
-// │ Bulalakaw  ───────●───────●────       │ [Cora]     │
-// │ PUSH        Route A       72%         │ [Noel]     │
-// │                                       │            │
-// │ Bagsik     ──●──────────●──────       │ RADIO FEED │
-// │ BALANCED   Route B       61%          │            │
-// │                                       │ Tani: ...  │
-// │ Jeepersion ─────●──────────────       │ Cora: ...  │
-// │ PROTECT    Route C       48%          │            │
-// │                                       │[ ! ALERT  ]│
-// ├───────────────────────────────────────┴────────────┤
-// │ DAY ███████████████░░░   INCOME ₱182   RES ₱1,400  │
-// └────────────────────────────────────────────────────┘
 }
